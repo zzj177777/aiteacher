@@ -8,20 +8,22 @@ import type {NarrationMessage,SpeechCue,SyncState} from './digitalNarrator';
 import {useBoardAttention,AttentionStatus} from './useBoardAttention';
 import BoardRecovery,{type RecoveryReport} from './BoardRecovery';
 import type {TeacherStyle} from './TeacherStylePicker';
+import type {StepDebugContent} from './StepDebugPanel';
 
 export type ReturnAnchor={step_id:string;index:number;page:number;revealed:number;text_mode:'sentence'|'blocks';title:string};
 export type Detour={teacher_style?:TeacherStyle;recovery?:RecoveryReport;id:string;status:string;resolution:string;anchor:ReturnAnchor;quote:string;question:string;error?:string;result:null|{title:string;intro:string;return_transition:string;steps:{id:string;title:string;board:string;focus:string;narration:string}[]}};
 
-export default function DetourBoard({record,credential,boardId,messageId,voiceEnabled,autoPlay,busy,onSpeak,onStop,onHelp,onReturn}:{record:Detour;credential:{session_id:string;token:string};boardId:string;messageId:string;voiceEnabled:boolean;autoPlay:boolean;busy:boolean;onSpeak:(message:NarrationMessage)=>void;onStop:()=>void;onHelp:(contextKey:string)=>void;onReturn:(understood:boolean)=>void}){
+export default function DetourBoard({record,credential,boardId,messageId,voiceEnabled,autoPlay,busy,onSpeak,onStop,onHelp,onReturn,onDebug}:{record:Detour;credential:{session_id:string;token:string};boardId:string;messageId:string;voiceEnabled:boolean;autoPlay:boolean;busy:boolean;onSpeak:(message:NarrationMessage)=>void;onStop:()=>void;onHelp:(contextKey:string)=>void;onReturn:(understood:boolean)=>void;onDebug?:(content:StepDebugContent|null)=>void}){
  const key=`aiteacher.digital.detour.view.${record.id}`;
  const [saved]=useState(()=>{try{return JSON.parse(localStorage.getItem(key)||'{}');}catch{return {};}});
  const [index,setIndex]=useState(()=>Math.max(0,Math.min(Number.isInteger(saved.index)?saved.index:0,Math.max(0,(record.result?.steps.length||1)-1)))),[revealed,setRevealed]=useState(()=>Math.max(1,Number.isInteger(saved.revealed)?saved.revealed:1));
- const entered=useRef(false),callbacks=useRef({onSpeak,onStop});callbacks.current={onSpeak,onStop};
+ const entered=useRef(false),callbacks=useRef({onSpeak,onStop,onDebug});callbacks.current={onSpeak,onStop,onDebug};
  const [spokenRange,setSpokenRange]=useState<SpeechCue|null>(null),[syncState,setSyncState]=useState<SyncState|'idle'>('idle');
  const generation=useRef(0),live=useRef(true);
  const steps=record.result?.steps||[],step=steps[index],units=attentionSentences(step?.board||'');
  const attention=useBoardAttention(credential,boardId,record.id,record.status==='completed');
  const teachingMarks=attention.record?.result?.steps.find(s=>s.step_id===step?.id)?.marks||[];
+ useEffect(()=>{callbacks.current.onDebug?.(record.status==='completed'&&step?{sessionId:credential.session_id,messageId,boardId,stepId:step.id,title:step.title,kind:'补讲支线',narration:step.narration,board:step.board,transition:record.result?.return_transition}:null);},[credential.session_id,messageId,boardId,record.id,record.status,record.result?.return_transition,step?.id,step?.title,step?.narration,step?.board]);
  useEffect(()=>{
   if(!step)return;callbacks.current.onStop();
   if(voiceEnabled&&(autoPlay||entered.current))speak();entered.current=true;

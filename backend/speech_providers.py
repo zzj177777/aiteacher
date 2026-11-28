@@ -13,6 +13,8 @@ from uuid import uuid4
 
 from fastapi import HTTPException
 
+from .speech_pronunciation import pronunciation_rules
+
 DOUBAO_URL = 'https://voice.cn-beijing.volces.com/api/v3/text-to-speech'
 DOUBAO_V2_URL = 'https://openspeech.bytedance.com/api/v3/tts/unidirectional'
 VOICES = {
@@ -79,6 +81,9 @@ def doubao_synthesize(text, voice, *, with_timestamps=False):
     legacy = voice['model'] == 'doubao-seed-tts-2.0'
     body = {'text': text, 'model_id': voice['model'],
             'output_format': {'format': 'mp3', 'sample_rate': 24000}}
+    readings = pronunciation_rules(text)
+    if readings:
+        body['pronunciation_dictionary'] = {'tone': readings}
     if with_timestamps: body['enable_subtitle'] = True
     url = DOUBAO_URL + '/' + quote(voice['speaker'], safe='') + '/streaming'
     headers = {
@@ -91,6 +96,9 @@ def doubao_synthesize(text, voice, *, with_timestamps=False):
             'text': text, 'speaker': voice['speaker'],
             'audio_params': {'format': 'mp3', 'sample_rate': 24000},
         }}
+        if readings:
+            body['req_params']['additions'] = json.dumps(
+                {'pronunciation_dict': {'tone': readings}}, ensure_ascii=False)
         headers.update({'X-Api-Resource-Id': 'seed-tts-2.0', 'X-Api-Request-Id': request_id})
         if with_timestamps: body['req_params']['audio_params']['enable_subtitle'] = True
     request = Request(url, data=json.dumps(body, ensure_ascii=False).encode('utf-8'), headers=headers)

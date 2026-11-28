@@ -28,7 +28,23 @@ async def fake_model(request:Request):
     data=json.loads(body['messages'][-1]['content'])
     classroom=data.get('classroom',{})
     observed_school.append({'tool':name,'school_context':classroom.get('school_context')})
-    if name=='arrange_learning':
+    tool_test='课程工具测试' in str(data.get('trigger',''))
+    if name=='arrange_learning' and tool_test and classroom.get('course_workspace'):
+        trigger=str(data['trigger']);owned=classroom['course_workspace']['courses']
+        if '查询' in trigger:name='list_learning_courses'
+        elif '跨空间:' in trigger or '继续已有' in trigger:name='open_learning_course'
+        elif '调整' in trigger:name='revise_learning_course'
+        elif '深度未定' not in trigger:name='create_learning_course'
+    if name in ('create_learning_course','revise_learning_course'):
+        trigger=str(data['trigger'])
+        args={'title':'函数入门·自动课程测试','description':'根据聊天目标创建的课程','goal':('慢速规划' if '慢速' in trigger else '失败规划' if '失败' in trigger else '')+'理解一次函数',
+              'learning_depth':'overview' if '一节' in trigger else 'systematic','target_outcomes':['解释输入输出和一次函数的含义'],
+              'background':'尚未确认','scope':'函数入门','lesson_minutes':25,'section_limit':1 if '一节' in trigger else 8}
+        if name=='revise_learning_course':args.update(course_id=owned[0]['id'],expected_revision=owned[0]['revision'])
+    elif name=='list_learning_courses':args={'query':''}
+    elif name=='open_learning_course':
+        args={'course_id':str(data['trigger']).split('跨空间:',1)[1].strip() if '跨空间:' in str(data['trigger']) else owned[0]['id']}
+    elif name=='arrange_learning':
         observed.append(classroom.get('course'))
         observed_sections.append(classroom.get('section'))
         goal=classroom.get('profile',{}).get('goal') or '一次函数'
@@ -43,6 +59,7 @@ async def fake_model(request:Request):
                 steps=[goal,'结合生活例子检查'])
         if '偏题测试' in str(data.get('trigger','')):
             args.update(objective='学习英语语法',steps=['英语过去式','英语练习'])
+        if tool_test and '深度未定' in str(data['trigger']):args.update(action='ask',message='你想快速了解、系统理解，还是学会应用？')
     elif name=='suggest_learning_topics':
         physics=(classroom.get('school_context') or {}).get('subject_id')=='physics'
         args=dict(message='先挑一个感兴趣的小方向，也可以自己说想学什么。',choices=[
@@ -54,6 +71,7 @@ async def fake_model(request:Request):
             {'title':'函数的含义','objective':'解释函数的输入与输出','outcomes':['辨认输入与输出','说明什么是对应关系'],'prerequisite_indices':[],'estimated_minutes':min(15,inputs['lesson_minutes'])},
             {'title':'函数的表示','objective':'用表格和图像表示函数','outcomes':['把对应关系表示成表格'],'prerequisite_indices':[1],'estimated_minutes':min(20,inputs['lesson_minutes'])},
             {'title':'一次函数入门','objective':'辨认一次函数的图像','outcomes':['解释斜率的直观含义'],'prerequisite_indices':[2],'estimated_minutes':inputs['lesson_minutes']}]}
+        if inputs['section_limit']==1:args['sections']=args['sections'][:1]
         if '失败规划' in inputs['goal']:args['sections'][0]['prerequisite_indices']=[3]
     elif name=='check_course_scope':
         topic=data['request']

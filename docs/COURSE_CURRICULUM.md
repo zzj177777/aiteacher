@@ -68,3 +68,29 @@
 `tests/test_curriculum.py` 覆盖模型结果校验、真实 HTTP、版本/权限、开课幂等、节点确认进度、提前结束、失效结果、失败重试及重启恢复。
 
 `tests/curriculum_browser.cjs` 使用 `tests/course_library_fixture.py` 的本地假模型与隔离数据库（8014端口），验证大课规划→小节卡片→本节节点→退出恢复→推荐下一节、桌面/手机及失败重试，不调用真实供应商。运行前执行 `npm run build`。
+
+
+## 教学安排 Agent 的课程工具（2026-11-28）
+
+课程中心新增“让 AI 创建课程”入口，创建已归属学习空间的 `purpose=course_planning` 聊天。学生直接说明主题、希望快速了解/系统理解/学会应用，教学安排 Agent 可通过真实工具查询、创建、调整或返回已有课程；不再要求用户把聊天计划抄进课程表单。数字人课堂也接入同一学习空间，旧的独立会话凭据通过既有导入接口关联，不能迁移其他空间的课程。
+
+工具定义及执行协议在 `backend/planner_course_tools.py`：
+
+| 工具 | 输入与行为 |
+| --- | --- |
+| list_learning_courses | query（可为空），只返回当前空间的课程与实际小课入口 |
+| create_learning_course | title、description、goal、learning_depth、target_outcomes、background、scope、lesson_minutes、section_limit；调用原课程规划器，保存课程及全部小课 |
+| revise_learning_course | 创建参数加 course_id、expected_revision；只允许完整替换尚未开始的路线 |
+| open_learning_course | course_id；返回已有课程和小课卡片，不创建副本 |
+
+`learning_depth` 为 overview/systematic/application；每节设定10–60分钟，节数上限1–24，允许仅1节。目标深度不清时只追问一个关键问题；已明确目标就直接执行。课程规划器接收深度与可检查的 target_outcomes，并据此安排必要前置、由浅入深的内容及检查。课程完整性仍是有边界的生成目标，结构校验不等于教育专家验证。
+
+工具通过 Function Calling 提供给有学习空间归属的全局聊天；已绑定课程小节或学段科目的自由小课继续沿用其原范围。模型看不到空间令牌或数据库连接；只能引用服务端提供的课程ID。每回合最多选择一个教学或课程工具，不运行自主无限循环。
+
+课程规划在锁外完成。结果先保存在本次候选状态，只有原 job 仍有效时，才在课堂提交事务中一起保存课程、路线、小课与成功消息。SQL失败回滚课程操作；被新消息替代的旧任务不发布课程。同名课程会返回原入口，不自动覆盖。调整时再次检查归属、路线版本、课程元信息及是否有小课开始；当前不支持开课后增量编辑未来小课，已学路线始终保留。
+
+工具结果以 `messages[].course_result` 返回真实课程ID与小课ID，后端成功执行后才显示创建成功。`PlannerCourseResult.tsx` 在文字/数字人聊天中展示卡片；点击进入既有的小课绑定/恢复接口。直接链接只含课程与小课ID，凭据仍在浏览器；后端验证所有权后才开放课程。历史卡片是当时快照，之后的调整以课程主页为准。
+
+验证：`tests/test_planner_course_tools.py` 覆盖真实HTTP工具执行、单节/多节建课、课程归属、课时约束、查询复用、未开课调整、已开课保护、重复事件、失败回滚及取消后的迟到结果。`tests/planner_course_result.cjs` 覆盖真实卡片链接、数字人入口、共享空间、刷新恢复和跨空间导入拒绝。
+
+数字人小课页头在绑定课程时显示“课程目录”，可回到对应大课选择其他小课；非课程课堂继续显示“文字课堂”入口。

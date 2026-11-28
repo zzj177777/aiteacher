@@ -113,6 +113,8 @@ def generate(course, inputs):
             'required':['goal','assumptions','sections'],'additionalProperties':False}}}
     system=(
         '你是大课程规划 Agent。调用plan_course生成结构化课程，不直接讲课，也不规划小课内部的教学节点。'
+        '若learning_request含learning_depth和target_outcomes，按快速了解overview、系统理解systematic或学会应用application的目标安排，逐一覆盖目标所需的概念和前置，先浅后深，结尾安排检查或应用。'
+        '简单目标可以只有1节；深入目标不能只罗列名词，要按必要机制、联系和实践拆成有序小课。当前路线不能覆盖的进阶内容在assumptions说明，不承诺完整掌握。'
         '课程名称限定学科方向，学习范围限定本次覆盖范围。根据目标、基础自述和时长，先基础后应用、先必要前置再新知识，穿插练习和阶段复习。'
         '每个小节只解决一个适合一次短课的具体目标，不能把一整章塞进一节，也不能只列“导入、讲解、总结”这种通用流程。'
         '每节title简短具体，objective写清本节边界，outcomes列1至3个可检查的行为，如解释、辨认或独立解决；不声称学生已掌握。'

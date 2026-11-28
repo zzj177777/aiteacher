@@ -104,6 +104,16 @@ class ApiTests(unittest.TestCase):
         _,classic=self.call('/api/sessions','POST',{'mode':'classic'})
         self.assertEqual(self.call('/api/sessions/'+classic['session_id']+'/debug/planner',token=classic['token'])[0],422)
 
+    def test_lecturer_debug_requires_session_and_lecture_message(self):
+        _,created=self.call('/api/sessions','POST',{'mode':'chat'})
+        path='/api/sessions/'+created['session_id']+'/debug/lecturer?message_id='+created['snapshot']['messages'][0]['id']
+        self.assertEqual(self.call(path)[0],401)
+        self.assertEqual(self.call(path,token='wrong')[0],404)
+        self.assertEqual(self.call(path,token=created['token'])[0],404)
+        self.assertEqual(self.call('/api/sessions/'+created['session_id']+'/debug/lecturer?message_id=missing',token=created['token'])[0],404)
+        _,classic=self.call('/api/sessions','POST',{'mode':'classic'})
+        self.assertEqual(self.call('/api/sessions/'+classic['session_id']+'/debug/lecturer?message_id=missing',token=classic['token'])[0],422)
+
     def test_chat_intake_persistence_validation_and_idempotency(self):
         _,created=self.call('/api/sessions','POST',{'mode':'chat'})
         path='/api/sessions/'+created['session_id'];token=created['token']

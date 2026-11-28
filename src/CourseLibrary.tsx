@@ -2,6 +2,7 @@ import {useCallback,useEffect,useRef,useState,type FormEvent} from 'react';
 import {ArrowLeft,ArrowRight,BookOpen,Check,Clock3,FolderOpen,GraduationCap,Layers3,Plus,X} from 'lucide-react';
 import ChatApp,{type Credential,type CourseContext,type SchoolContext} from './ChatApp';
 import './course-library.css';
+import {ensureLearningLibrary} from './learningLibraryAccess';
 import CourseRoadmap,{type CourseRoadmapData,type RoadmapSection} from './CourseRoadmap';
 import PrimaryMathCatalog,{primaryMathSemesters} from './PrimaryMathCatalog';
 import TextbookLibrary from './TextbookLibrary';
@@ -14,7 +15,7 @@ type Library={courses:Course[];unassigned_sessions:Lesson[]};
 type Access={library_id:string;token:string};
 type Classroom={key:string;credential?:Credential;course:CourseContext|null;school?:SchoolContext;returnSchool?:SchoolPath};
 type Navigation={view:'library'|'course'|'classroom'|'new'|'primary'|'primary-semester'|'materials'|'school';course_id?:string;session_id?:string;semester_id?:string;return_view?:'library'|'primary'|'school';stage_id?:StageId;subject_id?:string;grade_id?:string;term?:1|2};
-const libraryKey='aiteacher.learning.library.v1',navigationKey='aiteacher.learning.navigation.v1',sessionsKey='aiteacher.chat.sessions.v1';
+const navigationKey='aiteacher.learning.navigation.v1',sessionsKey='aiteacher.chat.sessions.v1';
 
 async function request(path:string,token?:string,body?:unknown,method=body===undefined?'GET':'POST'){
  const response=await fetch(path,{method,headers:{'Content-Type':'application/json',...(token?{Authorization:`Bearer ${token}`}:{})},...(body===undefined?{}:{body:JSON.stringify(body)})});
@@ -26,10 +27,7 @@ async function request(path:string,token?:string,body?:unknown,method=body===und
 let initializing:Promise<{access:Access;rejected:number}>|null=null;
 function initialize(){
  if(!initializing)initializing=(async()=>{
-  const saved=JSON.parse(localStorage.getItem(libraryKey)||'null');
-  let access:Access;
-  if(saved&&typeof saved.library_id==='string'&&typeof saved.token==='string')access=saved;
-  else{access=await request('/api/learning-library',undefined,{});localStorage.setItem(libraryKey,JSON.stringify(access));}
+  const access=await ensureLearningLibrary();
   let old:unknown=[];try{old=JSON.parse(localStorage.getItem(sessionsKey)||'[]');}catch{/* Preserve malformed legacy storage without blocking the library. */}
   const sessions=Array.isArray(old)?old.filter((item):item is Credential=>item&&typeof item.session_id==='string'&&typeof item.token==='string').map(item=>({session_id:item.session_id,token:item.token,title:typeof item.title==='string'?item.title.slice(0,200):''})):[];
   let rejected=0;
@@ -58,7 +56,7 @@ function CourseDialog({course,onClose,onSave}:{course:Course|null;onClose:()=>vo
 
 export default function CourseLibrary(){
  const [access,setAccess]=useState<Access|null>(null),[data,setData]=useState<Library|null>(null),[selected,setSelected]=useState<string|null>(null),[detail,setDetail]=useState<{course:Course;sessions:Lesson[];curriculum:CourseRoadmapData}|null>(null);
- const [openingSection,setOpeningSection]=useState('');
+ const [openingSection,setOpeningSection]=useState(''),[plannerStarting,setPlannerStarting]=useState(false);
  const [primaryOpen,setPrimaryOpen]=useState(false),[primarySemester,setPrimarySemester]=useState<string|null>(null);
  const [materials,setMaterials]=useState<{semesterId:string|null;fromPrimary:boolean}|null>(null);
  const [schoolStage,setSchoolStage]=useState<StageId>('primary'),[schoolPath,setSchoolPath]=useState<SchoolPath|null>(null);
@@ -72,6 +70,13 @@ export default function CourseLibrary(){
    const result=await initialize(),items=await request('/api/learning-library',result.access.token) as Library;
    if(!alive)return;setAccess(result.access);setRejected(result.rejected);setData(items);
    if(!navigationLoaded.current){navigationLoaded.current=true;let nav:Navigation|null=null;try{nav=JSON.parse(localStorage.getItem(navigationKey)||'null');}catch{/* Use the library home. */}
+    const route=new URLSearchParams(window.location.search),requested=route.get('course'),sectionId=route.get('section');
+    if(requested){const found=items.courses.find(item=>item.id===requested);if(!found)throw new Error('课程不属于当前学习空间，或已不可用。');
+     setSelected(found.id);remember({view:'course',course_id:found.id});
+     if(sectionId){const opened=await request(`/api/courses/${encodeURIComponent(found.id)}/sections/${encodeURIComponent(sectionId)}/open`,result.access.token,{});
+      if(!alive)return;setClassroom({key:opened.session_id,credential:{session_id:opened.session_id,token:result.access.token,title:'课程小课'},course:found});remember({view:'classroom',session_id:opened.session_id,course_id:found.id});}
+     window.history.replaceState(null,'','/');return;
+    }
     const course=items.courses.find(item=>item.id===nav?.course_id)||null;
     if(schoolStages.some(item=>item.id===nav?.stage_id))setSchoolStage(nav!.stage_id!);
     if(course)setSelected(course.id);
@@ -95,6 +100,10 @@ export default function CourseLibrary(){
  function openMaterials(semesterId:string|null=null,fromPrimary=false){setMaterials({semesterId,fromPrimary});remember({view:'materials',semester_id:semesterId||undefined,return_view:fromPrimary?'primary':'library'});window.scrollTo(0,0);}
  function closeMaterials(){const previous=materials;setMaterials(null);if(previous?.fromPrimary)openPrimary(previous.semesterId||undefined);else home();}
  function openLesson(lesson:Lesson,course:CourseContext|null,returnSchool?:SchoolPath){if(!access)return;setClassroom({key:lesson.id,credential:{session_id:lesson.id,token:access.token,title:lesson.title},course,school:lesson.school_context||undefined,returnSchool});rememberClassroom(lesson.id,course?.id,returnSchool);window.scrollTo(0,0);}
+ async function startCoursePlanner(){if(!access||plannerStarting)return;setPlannerStarting(true);setError('');try{
+  const opened=await request('/api/sessions',access.token,{mode:'chat',purpose:'course_planning',title:'和AI规划课程'});
+  setSelected(null);setClassroom({key:opened.session_id,credential:{session_id:opened.session_id,token:access.token,title:'和AI规划课程'},course:null});rememberClassroom(opened.session_id);window.scrollTo(0,0);
+ }catch(e){setError((e as Error).message);}finally{setPlannerStarting(false);}}
  function newLesson(course:CourseContext|null){setClassroom({key:crypto.randomUUID(),course});remember({view:'new',course_id:course?.id});window.scrollTo(0,0);}
  function leaveClassroom(){const returnSchool=classroom?.returnSchool;setClassroom(null);setError('');if(returnSchool){setSelected(null);openSchool(returnSchool);}else remember(selected?{view:'course',course_id:selected}:{view:'library'});setRefresh(value=>value+1);window.scrollTo(0,0);}
  async function saveCourse(title:string,description:string){if(!access)return;const saved=await request(dialog?.course?`/api/courses/${dialog.course.id}`:'/api/courses',access.token,{title,description},dialog?.course?'PATCH':'POST');setDialog(null);setSelected(saved.id);remember({view:'course',course_id:saved.id});setRefresh(value=>value+1);}
@@ -112,7 +121,7 @@ export default function CourseLibrary(){
   <label className="lesson-move"><FolderOpen size={14}/> 归入课程<select aria-label={`归类：${lesson.title}`} value={lesson.course_id||''} disabled={!!moving} onChange={e=>void moveLesson(lesson.id,e.target.value)}><option value="">未分类小课</option>{data?.courses.map(item=><option value={item.id} key={item.id}>{item.title}</option>)}</select>{moving===lesson.id&&<small>保存中…</small>}</label>
  </article>)}</div>;}
  return <main className="course-library">
-  <header className="library-header"><button className="library-brand" onClick={home}><span><GraduationCap size={23}/></span><strong>AI 私教</strong><small>我的学习空间</small></button><div className="library-header-actions"><a className="digital-classroom-entry" href="/digital-classroom" target="_blank" rel="noopener noreferrer">✦ 数字人课堂 ↗</a>{selected&&<button className="course-secondary" onClick={home}><ArrowLeft size={15}/>全部课程</button>}{!selected&&<button className="school-materials-button" onClick={()=>openMaterials()}><BookOpen size={15}/>资料库</button>}<button className="course-primary" disabled={!access} onClick={()=>setDialog({course:null})}><Plus size={16}/>新建课程</button></div></header>
+  <header className="library-header"><button className="library-brand" onClick={home}><span><GraduationCap size={23}/></span><strong>AI 私教</strong><small>我的学习空间</small></button><div className="library-header-actions"><a className="digital-classroom-entry" href="/digital-classroom" target="_blank" rel="noopener noreferrer">✦ 数字人课堂 ↗</a>{selected&&<button className="course-secondary" onClick={home}><ArrowLeft size={15}/>全部课程</button>}{!selected&&<button className="school-materials-button" onClick={()=>openMaterials()}><BookOpen size={15}/>资料库</button>}<button className="course-secondary" disabled={!access||plannerStarting} onClick={()=>void startCoursePlanner()}>{plannerStarting?'正在打开…':'让 AI 创建课程'}</button><button className="course-primary" disabled={!access} onClick={()=>setDialog({course:null})}><Plus size={16}/>新建课程</button></div></header>
   {error&&<div className="course-error" role="alert">{error}<button onClick={()=>setRefresh(value=>value+1)}>重试</button></div>}
   {rejected>0&&<p className="library-notice">有 {rejected} 条旧会话的恢复凭据暂不可用，其余记录已整理；原浏览器记录已保留。</p>}
   {loading&&!data?<div className="library-loading" role="status">正在打开你的学习空间…</div>:selected?current?<>

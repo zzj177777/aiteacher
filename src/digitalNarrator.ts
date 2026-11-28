@@ -5,9 +5,15 @@ export type NarrationCredential={session_id:string;token:string};
 export type VoiceStatus='idle'|'loading'|'speaking'|'paused'|'blocked';
 type AudioPacket={blob:Blob;chunks:number;cue:SpeechCue|null;aligned:boolean};
 
+export const PLAYBACK_RATES=[0.5,0.75,1,1.25,1.5,1.75,2] as const;
+export function normalizePlaybackRate(value:unknown):number{
+ return typeof value==='number'&&PLAYBACK_RATES.some(rate=>rate===value)?value:1;
+}
+
 /** Serial playback with explicit cancellation. Audio completion never changes a lesson. */
 export class DigitalNarrator {
  private voiceId:string|undefined;
+ private playbackRate=1;
  private audio=new Audio();private context?:AudioContext;private analyser?:AnalyserNode;
  private controller?:AbortController;private objectUrl='';private epoch=0;private pumping:number|null=null;
  private queue:{credential:NarrationCredential;message:NarrationMessage}[]=[];
@@ -23,6 +29,8 @@ export class DigitalNarrator {
  }
  enqueue(credential:NarrationCredential,message:NarrationMessage){this.queue.push({credential,message});void this.pump();}
  setVoice(voiceId:string){if(this.voiceId===voiceId)return;this.stop();this.voiceId=voiceId;}
+ setPlaybackRate(value:number){this.playbackRate=normalizePlaybackRate(value);this.applyPlaybackRate();}
+ private applyPlaybackRate(){this.audio.defaultPlaybackRate=this.playbackRate;this.audio.playbackRate=this.playbackRate;this.audio.preservesPitch=true;}
  pause(){if(this.audio.paused||!this.currentMessage)return;this.audio.pause();cancelAnimationFrame(this.frame);this.mouth.current=0;this.currentMessage.onSyncState?.('paused');this.update('paused',this.currentMessage);}
  resume(){const message=this.currentMessage;if(!message||!this.audio.paused)return;const epoch=this.epoch;void this.audio.play().then(()=>{if(epoch!==this.epoch)return;message.onSyncState?.(this.currentAligned?'playing':'unavailable');this.update('speaking',message);this.trackMouth();}).catch(()=>{if(epoch===this.epoch)this.failed('播放暂未恢复，请点击重听。');});}
  stop(){
@@ -71,7 +79,7 @@ export class DigitalNarrator {
      if(isSync&&!packet.aligned)message.onSyncState?.('unavailable');
      let lastCueKey='';
      this.progress=()=>{const cue=packet.cue,time=this.audio.currentTime;const current=cue&&time>=cue.start&&(cue.end===null||time<cue.end)?cue:null;const key=current?`${current.first_unit}:${current.last_unit}`:'none';if(key!==lastCueKey){lastCueKey=key;message.onProgress?.(current);}};
-     this.objectUrl=URL.createObjectURL(packet.blob);this.audio.src=this.objectUrl;
+     this.objectUrl=URL.createObjectURL(packet.blob);this.audio.src=this.objectUrl;this.applyPlaybackRate();
      await new Promise<void>((resolve,reject)=>{
       const cleanup=()=>{if(epoch!==this.epoch)return;this.audio.onended=null;this.audio.onerror=null;this.finishPlayback=undefined;cancelAnimationFrame(this.frame);this.mouth.current=0;this.progress=undefined;message.onProgress?.(null);};
       this.finishPlayback=()=>{cleanup();resolve();};this.audio.onended=()=>{cleanup();resolve();};this.audio.onerror=()=>{cleanup();reject(new Error('音频无法播放，请点击重听。'));};

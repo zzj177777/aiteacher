@@ -20,7 +20,7 @@ from .lesson import new_state, public_state, apply_event
 from .tutor import configured, remote_answer, complete, ROOT
 from .lecturer import current_task, remote_lecture
 from .teaching_session import context_key, question_answered, settle_generation, upgrade_legacy
-from . import planner, chat_classroom, usage, model_debug, plain_language, courses, course_scope, curriculum, materials, teacher_styles
+from . import planner, chat_classroom, usage, model_debug, plain_language, courses, course_scope, curriculum, materials, teacher_styles, planner_course_tools
 from .errors import TeachingError, diagnostic, failure_text
 from . import school_learning, digital_human, digital_board
 
@@ -62,6 +62,7 @@ class Event(BaseModel):
 class CreateSession(BaseModel):
     mode: str = Field(default="classic", pattern="^(classic|planner|chat)$")
     course_id: str | None = Field(default=None, min_length=1, max_length=100)
+    purpose: str = Field(default='lesson',pattern='^(lesson|course_planning)$')
     title: str = Field(default='', max_length=200)
     school_context: school_learning.SchoolSelection | None = None
     teacher_style: str = Field(default=teacher_styles.DEFAULT, max_length=40)
@@ -146,8 +147,14 @@ def create_session(body: CreateSession = CreateSession(), authorization: str = H
             lid=courses.library(db,token_value(authorization))
             checked_course=courses.course(db,body.course_id,lid)
         course_scope.check(checked_course,body.title,session_id=sid,kind='title')
+    if body.purpose=='course_planning' and (body.mode!='chat' or body.school_context or body.course_id or not authorization):
+        raise HTTPException(422,'课程规划对话需要连接学习空间，且不能同时作为已分配的小课。')
     state = chat_classroom.new_state(body.school_context.context() if body.school_context else None) if body.mode == 'chat' else new_state()
-    if body.mode == 'chat': teacher_styles.apply(state, body.teacher_style, style_config)
+    if body.mode == 'chat':
+        teacher_styles.apply(state, body.teacher_style, style_config)
+        if body.purpose=='course_planning':
+            state['purpose']='course_planning'
+            state['messages'][0]['text']='告诉我想学什么，以及想快速了解、系统理解，还是学会应用。我会直接为你创建课程和小课入口；已有课程也可以帮你找到。'
     if body.mode == "planner":
         state["messages"] = []
         planner.initialize(state,onboarding=True)
@@ -278,6 +285,8 @@ def arrange_classroom(sid, job_id, context):
 def run_chat(sid, job_id, context):
     candidate=deepcopy(context)
     try:
+        with LOCK, connect() as db:
+            planner_course_tools.attach_context(db,sid,candidate)
         if not configured(): raise TeachingError('configuration','model_unavailable','模型连接配置不完整。')
         with usage.scope(session_id=sid,job_id=job_id,agent='planner'),model_debug.scope(session_id=sid,job_id=job_id):
             chat_classroom.run(candidate)
@@ -298,6 +307,21 @@ def run_chat(sid, job_id, context):
         latest=json.loads(row['state'])
         job=latest.get('job') or {}
         if latest.get('completed') or job.get('id')!=job_id or job.get('status')!='pending': return
+        effect=candidate.pop('_course_effect',None)
+        candidate.pop('_course_access',None)
+        if effect:
+            db.execute('SAVEPOINT planner_course_effect')
+            try:
+                outcome=planner_course_tools.commit(db,sid,job_id,effect)
+                planner_course_tools.finalize(candidate,outcome)
+                db.execute('RELEASE SAVEPOINT planner_course_effect')
+            except Exception as exc:
+                db.execute('ROLLBACK TO SAVEPOINT planner_course_effect');db.execute('RELEASE SAVEPOINT planner_course_effect')
+                candidate=deepcopy(context)
+                detail=diagnostic(exc,'planner',str(uuid4()));detail['at']=now()
+                candidate['job'].update(status='failed',error=detail)
+                for m in candidate['messages']:
+                    if m['id']==candidate['job']['message_id']:m.update(status='failed',error=detail,text=failure_text(detail))
         candidate['revision']=latest['revision']+1
         db.execute('UPDATE sessions SET state=? WHERE id=?',(json.dumps(candidate,ensure_ascii=False),sid))
         db.execute('INSERT OR IGNORE INTO events VALUES(?,?,?,?,?,?)',(sid,'chat:'+job_id,'chat_agent_result','{}',json.dumps({'status':candidate['job']['status'],'error':candidate['job'].get('error')},ensure_ascii=False),now()))
@@ -496,6 +520,18 @@ def planner_debug(sid: str, token=Depends(token_value)):
         state=read_session(db,sid,token)
         if state.get('mode')!='chat':raise HTTPException(422,'安排 Agent 调试仅用于聊天课堂。')
     return model_debug.recent(sid)
+
+
+@app.get('/api/sessions/{sid}/debug/lecturer')
+def lecturer_debug(sid: str, message_id: str, token=Depends(token_value)):
+    with LOCK, connect() as db:
+        state=read_session(db,sid,token)
+        if state.get('mode')!='chat':raise HTTPException(422,'授课 Agent 调试仅用于聊天课堂。')
+        source=next((m for m in state.get('messages',[]) if m.get('id')==message_id and m.get('agent')=='lecturer'
+                     and m.get('status')=='ai' and m.get('kind')!='handoff'),None)
+        if not source:raise HTTPException(404,'当前课堂中没有这条授课消息。')
+        trace_id=source.get('debug_trace_id')
+    return model_debug.lecturer_trace(sid,trace_id)
 
 
 @app.get('/api/sessions/{sid}/usage')

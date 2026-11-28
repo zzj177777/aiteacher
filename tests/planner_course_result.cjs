@@ -1,0 +1,23 @@
+const assert=require('node:assert/strict'),React=require('react'),{renderToStaticMarkup}=require('react-dom/server');
+const load=require('./load_ts.cjs');
+const Card=load('src/PlannerCourseResult.tsx',{'./planner-course-result.css':{}}).default;
+const result={operation:'created',courses:[{id:'course-a',title:'函数入门',description:'基础课程',goal:'解释函数的含义',learning_depth:'systematic',started:false,sections:[{id:'section-a',position:1,title:'输入和输出',objective:'辨认两个量的关系',outcomes:['解释含义'],estimated_minutes:15,started:false}]}]};
+const html=renderToStaticMarkup(React.createElement(Card,{result}));
+assert.ok(html.includes('教学安排 Agent 的课程操作结果'));assert.ok(html.includes('系统理解'));
+assert.ok(html.includes('/?course=course-a&amp;section=section-a'));assert.ok(html.includes('开始本节'));
+const digital=renderToStaticMarkup(React.createElement(Card,{result,digital:true}));assert.ok(digital.includes('/digital-classroom?course=course-a&amp;section=section-a'));
+const hostile=structuredClone(result);hostile.courses[0].title='<img src=x onerror=alert(1)>';
+assert.ok(!renderToStaticMarkup(React.createElement(Card,{result:hostile})).includes('<img'));
+(async()=>{
+ const storage=new Map(),requests=[];global.localStorage={getItem:key=>storage.get(key)||null,setItem:(key,value)=>storage.set(key,value)};
+ global.fetch=async(url,options)=>{requests.push({url,options});return {ok:true,json:async()=>url==='/api/learning-library'?{library_id:'library-a',token:'LOCAL_TEST_TOKEN'}:{imported:['session-a'],rejected:[]}};};
+ const access=load('src/learningLibraryAccess.ts');
+ const [a,b]=await Promise.all([access.ensureLearningLibrary(),access.ensureLearningLibrary()]);
+ assert.equal(a.library_id,b.library_id);assert.equal(requests.length,1,'parallel entrypoints share one learning space');
+ await access.connectLearningSession({session_id:'session-a',token:'SESSION_TEST_TOKEN',title:'小课'});
+ assert.equal(requests[1].options.headers.Authorization,'Bearer LOCAL_TEST_TOKEN');assert.equal(requests[1].url,'/api/learning-library/import');
+ const restored=load('src/learningLibraryAccess.ts');await restored.ensureLearningLibrary();assert.equal(requests.length,2,'reload reuses stored space instead of creating another');
+ global.fetch=async()=>({ok:true,json:async()=>({imported:[],rejected:['foreign-session']})});
+ await assert.rejects(access.connectLearningSession({session_id:'foreign-session',token:'foreign-token',title:'外部课'}),/未连接/);
+ console.log('Planner course cards and shared learning-space access verified: real lesson links, digital routing, persistence, single-flight creation and cross-space rejection.');
+})().catch(error=>{console.error(error);process.exitCode=1;});

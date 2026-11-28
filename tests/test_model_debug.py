@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import tempfile
 import unittest
+from contextlib import closing, nullcontext
 from unittest.mock import patch
 
 from backend import chat_classroom as chat,model_debug as debug,tutor
@@ -21,6 +22,13 @@ def response(arguments=None):
         'role':'assistant','content':None,'tool_calls':[{'id':'tool-1','type':'function','function':{
             'name':'arrange_learning','arguments':json.dumps(arguments or decision(),ensure_ascii=False)}}]}}],
         'usage':{'prompt_tokens':120,'completion_tokens':50}}
+
+
+def lecture_response():
+    raw=response({'message':'把整体平均分成几份。','covered':'平均分','next_suggestion':'再看分数的含义','visuals':[],
+                  'assessment_request':{'objective':'解释平均分','covered':'平均分的概念','prerequisites':'尚未确认','reason':'小节后检查'}})
+    raw['choices'][0]['message']['tool_calls'][0]['function']['name']='submit_lecturer_result'
+    return raw
 
 
 class ModelDebugTests(unittest.TestCase):
@@ -57,6 +65,14 @@ class ModelDebugTests(unittest.TestCase):
         self.assertEqual(debug.recent('session-b')['calls'],[])
         self.assertNotIn('private-model-key',json.dumps(calls))
         self.assertIsNone(debug._call.get())
+
+    def test_selected_course_tool_is_shown_in_debug_header(self):
+        state=chat.new_state();state['_course_access']={'library_id':'PRIVATE_SPACE','courses':[]}
+        raw=response({'query':''});raw['choices'][0]['message']['tool_calls'][0]['function']['name']='list_learning_courses'
+        result=self.invoke(raw,state)
+        self.assertEqual(result['action'],'course_tool')
+        self.assertEqual(debug.recent('session-a')['calls'][0]['tool'],'list_learning_courses')
+        self.assertNotIn('PRIVATE_SPACE',json.dumps(debug.recent('session-a')))
 
     def test_invalid_tool_json_stays_visible_after_parse_failure(self):
         raw=response();raw['choices'][0]['message']['tool_calls'][0]['function']['arguments']='{invalid original JSON'
@@ -133,6 +149,64 @@ class ModelDebugTests(unittest.TestCase):
         with patch.object(debug,'connect',side_effect=OSError('private local path')),self.assertLogs('backend.model_debug',level='ERROR') as logs:
             self.assertEqual(self.invoke(response())['action'],'plan')
         self.assertNotIn('private local path',''.join(logs.output))
+
+    def test_lecturer_captures_actual_wire_request_and_is_separate_from_planner(self):
+        seen=[]
+        def provider(request,timeout):
+            seen.append(json.loads(request.data))
+            return io.BytesIO(json.dumps(lecture_response(),ensure_ascii=False).encode())
+        with debug.scope(session_id='session-a',job_id='lecture-job'),patch.object(tutor,'urlopen',side_effect=provider):
+            result=chat.specialist(chat.new_state(),'lecturer','讲解平均分')
+        trace=debug.lecturer_trace('session-a',result['_debug_trace_id'])['call']
+        self.assertEqual(trace['request'],seen[0])
+        self.assertEqual(trace['response'],lecture_response())
+        self.assertEqual(trace['agent'],'lecturer')
+        self.assertEqual(trace['tool'],'submit_lecturer_result')
+        self.assertEqual(trace['status'],'completed')
+        self.assertIn('你是授课 Agent',trace['request']['messages'][0]['content'])
+        self.assertEqual(json.loads(trace['request']['messages'][1]['content'])['objective'],'讲解平均分')
+        self.assertEqual(debug.recent('session-a')['calls'],[])
+        self.assertIsNone(debug.lecturer_trace('session-b',trace['id'])['call'])
+        self.assertIsNone(debug._call.get())
+
+    def test_committed_lecture_is_bound_to_its_own_request_not_latest_call(self):
+        state=chat.new_state()
+        with debug.scope(session_id='session-a',job_id='lecture-job'),patch.object(tutor,'urlopen',side_effect=lambda *args,**kwargs:io.BytesIO(json.dumps(lecture_response()).encode())):
+            for topic in ('讲解平均分','再讲解分数'):
+                chat.event(state,'chat_message',{'text':topic,'recipient':'lecturer'})
+                chat.run(state)
+        messages=[m for m in state['messages'] if m.get('agent')=='lecturer' and m.get('status')=='ai']
+        self.assertEqual(len(messages),2)
+        self.assertNotEqual(messages[0]['debug_trace_id'],messages[1]['debug_trace_id'])
+        from backend import app as server
+        for message,topic in zip(messages,('讲解平均分','再讲解分数')):
+            with patch.object(server,'connect',return_value=nullcontext(None)),patch.object(server,'read_session',return_value=state):
+                trace=server.lecturer_debug('session-a',message['id'],token='fixture')['call']
+            self.assertEqual(json.loads(trace['request']['messages'][1]['content'])['objective'],topic)
+        self.assertNotIn('_debug_trace_id',json.dumps(state['tasks']))
+        self.assertEqual(debug.lecturer_trace('session-a',None),{'call':None,'reason':'not_recorded'})
+
+    def test_lecturer_trace_retention_does_not_evict_planner_calls(self):
+        self.invoke(response())
+        for i in range(32):debug.save(dict(id=f'lecture-{i}',agent='lecturer',session_id='session-a',at=f'2026-10-30T01:00:{i:02d}',status='completed'))
+        self.assertEqual(len(debug.recent('session-a')['calls']),1)
+        self.assertIsNone(debug.lecturer_trace('session-a','lecture-0')['call'])
+        self.assertEqual(debug.lecturer_trace('session-a','lecture-31')['call']['id'],'lecture-31')
+
+    def test_lecturer_trace_hides_private_fields_and_preserves_failed_requests(self):
+        state=chat.new_state();state['pending_question']={'question':'问题','rubric':'PRIVATE_ANSWER','objective':'平均分'}
+        raw=lecture_response();raw['choices'][0]['message']['reasoning_content']='PRIVATE_REASONING'
+        with debug.scope(session_id='session-a'),patch.object(tutor,'urlopen',return_value=io.BytesIO(json.dumps(raw).encode())):
+            result=chat.specialist(state,'lecturer','private-model-key')
+        text=json.dumps(debug.lecturer_trace('session-a',result['_debug_trace_id']))
+        self.assertNotIn('PRIVATE_ANSWER',text);self.assertNotIn('PRIVATE_REASONING',text);self.assertNotIn('private-model-key',text)
+        with debug.scope(session_id='session-a'),patch.object(tutor,'urlopen',side_effect=TimeoutError('private details')):
+            with self.assertRaises(RuntimeError):chat.specialist(chat.new_state(),'lecturer','讲解分数')
+        with closing(debug.connect()) as db:
+            records=[json.loads(row[0]) for row in db.execute('SELECT record FROM lecturer_traces')]
+        failed=next(record for record in records if record['status']=='failed')
+        self.assertIsNotNone(failed['request']);self.assertIsNone(failed['response'])
+        self.assertNotIn('private details',json.dumps(failed))
 
 
 if __name__=='__main__':unittest.main()

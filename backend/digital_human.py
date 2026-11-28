@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field
 from .tutor import ROOT
 from .math_speech import spoken_math_text
 from .speech_providers import default_voice, resolve_voice, voice_catalog, doubao_synthesize
+from .speech_pronunciation import pronunciation_cache_key
 
 HOME = Path(os.environ.get('DIGITAL_HUMAN_HOME', str(ROOT.parent / 'Open-LLM-VTuber')))
 PYTHON = Path(os.environ.get('DIGITAL_HUMAN_PYTHON', str(HOME / '.venv' / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python'))))
@@ -79,7 +80,8 @@ def speech_chunks(text):
 def synthesize(text, voice_id=None):
     global _cache_bytes
     voice = resolve_voice(voice_id)
-    key = hashlib.sha256((repr(sorted(voice.items())) + '\0' + text).encode()).digest()
+    readings = pronunciation_cache_key(text) if voice['provider'] == 'doubao' else ''
+    key = hashlib.sha256((repr(sorted(voice.items())) + '\0' + readings + '\0' + text).encode()).digest()
     with _cache_lock:
         if key in _cache:
             _cache.move_to_end(key)
@@ -116,7 +118,7 @@ def synthesize_timed(text, voice_id=None):
     voice = resolve_voice(voice_id)
     if voice['provider'] != 'doubao':
         return {'audio': synthesize(text, voice_id), 'words': []}
-    key = hashlib.sha256((repr(sorted(voice.items())) + '\0' + text).encode()).digest()
+    key = hashlib.sha256((repr(sorted(voice.items())) + '\0' + pronunciation_cache_key(text) + '\0' + text).encode()).digest()
     with _cache_lock:
         if key in _timed_cache:
             _timed_cache.move_to_end(key)

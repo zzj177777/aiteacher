@@ -17,6 +17,7 @@ import DetourBoard,{type Detour,type ReturnAnchor} from './DetourBoard';
 import BoardHelp from './BoardHelp';
 import BoardRecovery,{type RecoveryReport} from './BoardRecovery';
 import type {TeacherStyle} from './TeacherStylePicker';
+import type {StepDebugContent} from './StepDebugPanel';
 import './board-detour.css';
 const TeachingDrawing=lazy(()=>import('./TeachingDrawing'));
 
@@ -29,7 +30,7 @@ type Assessment={id:string;agent:'assessment';status:string;step_id:string;quest
 const cleared=(check:CheckResult|undefined)=>check?.status==='completed'&&(check.verdict==='correct'||check.verdict==='skipped');
 const labels:Record<string,string>={correct:'这一步答对了',partial:'已经接近了，再试一下',incorrect:'换个角度再想想',uncertain:'还需要一点说明',not_answer:'这是一个问题，可以向老师提问',skipped:'已标记稍后再练'};
 
-export default function StepBoard({credential,source,disabled,voiceEnabled,autoPlay=true,onSpeak,onStop,onAsk,onContinue,onOriginal,onRefresh}:{credential:Credential;source:BoardSource;disabled:boolean;voiceEnabled:boolean;autoPlay?:boolean;onSpeak:(message:NarrationMessage)=>void;onStop:()=>void;onAsk:(text:string)=>void;onContinue:()=>void;onOriginal:()=>void;onRefresh:()=>Promise<void>}){
+export default function StepBoard({credential,source,disabled,voiceEnabled,autoPlay=true,onSpeak,onStop,onAsk,onContinue,onOriginal,onRefresh,onDebug}:{credential:Credential;source:BoardSource;disabled:boolean;voiceEnabled:boolean;autoPlay?:boolean;onSpeak:(message:NarrationMessage)=>void;onStop:()=>void;onAsk:(text:string)=>void;onContinue:()=>void;onOriginal:()=>void;onRefresh:()=>Promise<void>;onDebug?:(content:StepDebugContent|null)=>void}){
  const [board,setBoard]=useState<Board|null>(null),[index,setIndex]=useState(0),[loading,setLoading]=useState(true),[error,setError]=useState(''),[retry,setRetry]=useState(0);
  const [questionReady,setQuestionReady]=useState(false),[answer,setAnswer]=useState(''),[checking,setChecking]=useState(false),[checkError,setCheckError]=useState('');
  const [assessment,setAssessment]=useState<Assessment|null>(null),[assessmentLoading,setAssessmentLoading]=useState(false),[assessmentError,setAssessmentError]=useState(''),[assessmentRetry,setAssessmentRetry]=useState(0);
@@ -42,7 +43,7 @@ export default function StepBoard({credential,source,disabled,voiceEnabled,autoP
  const [readingBusy,setReadingBusy]=useState(false);
  const branchAutoPlay=useRef(false),selection=useRef({key:'',text:''}),helpKey=useRef(''),resumeAnchor=useRef<ReturnAnchor|null>(null),returnSpeech=useRef<NarrationMessage|null>(null),sourceEpoch=useRef(0);
  const root=useRef<HTMLElement>(null),entered=useRef(false),spoken=useRef(new Set<string>()),epoch=useRef(0),live=useRef(true),current=useRef('');
- const callbacks=useRef({onSpeak,onStop,onAsk,onContinue,onOriginal,onRefresh});callbacks.current={onSpeak,onStop,onAsk,onContinue,onOriginal,onRefresh};
+ const callbacks=useRef({onSpeak,onStop,onAsk,onContinue,onOriginal,onRefresh,onDebug});callbacks.current={onSpeak,onStop,onAsk,onContinue,onOriginal,onRefresh,onDebug};
  const step=board?.result?.steps[index];current.current=step?.id||'';
  const priorCheck=step?board?.checks[step.id]:undefined;
  const check=priorCheck?.assessment_id===assessment?.id?priorCheck:undefined;
@@ -56,6 +57,14 @@ export default function StepBoard({credential,source,disabled,voiceEnabled,autoP
  const storageKey=`aiteacher.digital.board.view.${credential.session_id}.${source.id}`;
  const attention=useBoardAttention(credential,board?.id,undefined,board?.status==='completed'&&!detour);
  const teachingMarks=attention.record?.result?.steps.find(s=>s.step_id===step?.id)?.marks||[];
+ useEffect(()=>{
+  if(detour)return;
+  if(loading||error||!board||!step){callbacks.current.onDebug?.(null);return;}
+  const assessmentPage=page===questionPage||page===feedbackPage;
+  callbacks.current.onDebug?.({sessionId:credential.session_id,messageId:source.id,boardId:board.id,stepId:step.id,
+   title:assessmentPage?'测评 Agent · 小节检查':step.title,kind:page===feedbackPage?'测评反馈':page===questionPage?'小节测评':page>0?'主线 · 图示页':'主线讲解',
+   narration:assessmentPage?'':step.narration,board:page===feedbackPage?check?.feedback||'':page===questionPage?assessment?.question||'':step.board,transition:bridge});
+ },[credential.session_id,source.id,board?.id,step?.id,step?.title,step?.narration,step?.board,loading,error,detour?.id,page,questionPage,feedbackPage,assessment?.question,check?.feedback,bridge]);
 
  async function api<T>(path:string,body?:unknown,signal?:AbortSignal):Promise<T>{
   const response=await fetch(`/api/sessions/${credential.session_id}${path}`,{method:body===undefined?'GET':'POST',headers:{Authorization:`Bearer ${credential.token}`,'Content-Type':'application/json'},...(body===undefined?{}:{body:JSON.stringify(body)}),signal});
@@ -254,7 +263,7 @@ export default function StepBoard({credential,source,disabled,voiceEnabled,autoP
  }
  const onQuestion=page===questionPage,onFeedback=page===feedbackPage;
  const helpPanel=helpOpen&&<BoardHelp quote={quote} question={confusion} busy={helpBusy} error={helpError} onQuote={setQuote} onQuestion={setConfusion} onClose={()=>setHelpOpen(false)} onSubmit={()=>void requestHelp()}/>;
- if(detour)return <><DetourBoard key={detour.id} record={detour} credential={credential} boardId={board.id} messageId={source.id} voiceEnabled={voiceEnabled} autoPlay={branchAutoPlay.current} busy={helpBusy||helpOpen||disabled} onSpeak={onSpeak} onStop={onStop} onHelp={openHelp} onReturn={value=>void leaveDetour(value)}/>{!helpOpen&&helpError&&<p className="whiteboard-check-error" role="alert">{helpError}</p>}{helpPanel}</>;
+ if(detour)return <><DetourBoard key={detour.id} record={detour} credential={credential} boardId={board.id} messageId={source.id} voiceEnabled={voiceEnabled} autoPlay={branchAutoPlay.current} busy={helpBusy||helpOpen||disabled} onSpeak={onSpeak} onStop={onStop} onDebug={onDebug} onHelp={openHelp} onReturn={value=>void leaveDetour(value)}/>{!helpOpen&&helpError&&<p className="whiteboard-check-error" role="alert">{helpError}</p>}{helpPanel}</>;
  return <><section ref={root} className="step-board whiteboard" aria-label="固定课堂白板" data-message-id={source.id} data-board-id={board.id} data-step-id={step.id} data-page={page}>
   <div className="whiteboard-toolbar"><button aria-label="回看上一步板书" disabled={index===0||checking||helpBusy||helpOpen||disabled} onClick={()=>navigate(index-1)}><ArrowLeft size={15}/>上一块</button><div className="whiteboard-counter"><span>白板 <strong>{index+1}</strong> / {total}</span>{source.teacher_style&&<span className="teacher-style-badge">本段：{source.teacher_style.name}</span>}<BoardRecovery report={board.recovery}/></div><button aria-label="重听这一步" disabled={checking||helpBusy||helpOpen||disabled} onClick={playStep}><RotateCcw size={14}/>重听这步</button></div>
   {bridge&&<div className="main-return-bridge" role="status"><span>接回主线</span><div className="return-bridge-text"><RichText text={bridge}/></div><button aria-label="收起衔接说明" onClick={()=>setBridge('')}>×</button></div>}

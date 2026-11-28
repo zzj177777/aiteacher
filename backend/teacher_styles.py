@@ -11,14 +11,14 @@ from fastapi import HTTPException
 DEFAULT = 'framework'
 _ROOT = Path(__file__).parent / 'prompts'
 _DEFINITIONS = [
-    ('framework', '框架式老师', '先抓重点，再逐点解释，用例子串起方法。'),
-    ('guided', '引导式老师', '一个小问题引导一步，卡住时直接解释。'),
-    ('demonstration', '示范式老师', '先看具体示范，再逐渐减少帮助，让你尝试。'),
+    ('framework', '框架式老师', '先说明目标与用途，再整理重点、解释术语。'),
+    ('guided', '引导式老师', '老师带着逐步推理，解释每一步的理由，不向学生出题。'),
+    ('demonstration', '示范式老师', '先说明示范要解决什么，再演示动作与依据。'),
 ]
 STYLES = {}
 for _id, _name, _description in _DEFINITIONS:
     _prompt = (_ROOT / f'teacher_{_id}.txt').read_text('utf-8').strip()
-    STYLES[_id] = dict(id=_id, name=_name, description=_description, version=1,
+    STYLES[_id] = dict(id=_id, name=_name, description=_description, version=2,
                       prompt_hash=hashlib.sha256(_prompt.encode()).hexdigest(), prompt=_prompt)
 
 

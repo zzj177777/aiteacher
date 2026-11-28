@@ -138,6 +138,7 @@ class MainClassroomIsolationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory,patch.object(server,'DB_PATH',Path(directory)/'classroom.sqlite3'):
             with server.connect() as db:
                 db.executescript('CREATE TABLE sessions(id TEXT PRIMARY KEY,token_hash TEXT,state TEXT,created_at TEXT);CREATE TABLE events(session_id TEXT,event_key TEXT,kind TEXT,payload TEXT,response TEXT,created_at TEXT,PRIMARY KEY(session_id,event_key));')
+                server.courses.initialize(db)
                 state=chat.new_state();chat.event(state,'chat_message',{'text':'解释分数','recipient':'lecturer'})
                 db.execute('INSERT INTO sessions VALUES(?,?,?,?)',('session-a','hash',json.dumps(state),'today'))
             lecture={'message':SOURCE['text'],'covered':'分母和分子','next_suggestion':'检查理解','visuals':[]}
