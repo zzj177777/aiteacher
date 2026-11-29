@@ -1,0 +1,322 @@
+[
+  {
+    "id": "chat_classroom_checked_call_1",
+    "name": "公式与 JSON 输出协议",
+    "group": "shared",
+    "agent": "公共输出协议",
+    "file": "chat_classroom_checked_call_1.txt",
+    "reference": "backend/chat_classroom.py:checked_call"
+  },
+  {
+    "id": "chat_classroom_checked_call_2",
+    "name": "JSON 公式示例",
+    "group": "shared",
+    "agent": "公共输出协议",
+    "file": "chat_classroom_checked_call_2.txt",
+    "reference": "backend/chat_classroom.py:checked_call"
+  },
+  {
+    "id": "chat_classroom_suggest_school_topics_1",
+    "name": "推荐学习方向",
+    "group": "planner",
+    "agent": "教学安排 Agent",
+    "file": "chat_classroom_suggest_school_topics_1.txt",
+    "reference": "backend/chat_classroom.py:suggest_school_topics"
+  },
+  {
+    "id": "chat_classroom_decide_1",
+    "name": "小课安排与调度",
+    "group": "planner",
+    "agent": "教学安排 Agent",
+    "file": "chat_classroom_decide_1.txt",
+    "reference": "backend/chat_classroom.py:decide"
+  },
+  {
+    "id": "chat_classroom_specialist_1",
+    "name": "绘图工具说明",
+    "group": "lecturer",
+    "agent": "授课 Agent",
+    "file": "chat_classroom_specialist_1.txt",
+    "reference": "backend/chat_classroom.py:specialist"
+  },
+  {
+    "id": "chat_classroom_specialist_2",
+    "name": "思维导图说明",
+    "group": "lecturer",
+    "agent": "授课 Agent",
+    "file": "chat_classroom_specialist_2.txt",
+    "reference": "backend/chat_classroom.py:specialist"
+  },
+  {
+    "id": "chat_classroom_specialist_3",
+    "name": "举例专用要求",
+    "group": "lecturer",
+    "agent": "授课 Agent",
+    "file": "chat_classroom_specialist_3.txt",
+    "reference": "backend/chat_classroom.py:specialist"
+  },
+  {
+    "id": "chat_classroom_specialist_4",
+    "name": "课程范围约束",
+    "group": "lecturer",
+    "agent": "授课 Agent",
+    "file": "chat_classroom_specialist_4.txt",
+    "reference": "backend/chat_classroom.py:specialist"
+  },
+  {
+    "id": "assessment_agent_run_1",
+    "name": "出题要求",
+    "group": "assessment",
+    "agent": "测评 Agent",
+    "file": "assessment_agent_run_1.txt",
+    "reference": "backend/assessment_agent.py:run"
+  },
+  {
+    "id": "assessment_agent_run_2",
+    "name": "判答要求",
+    "group": "assessment",
+    "agent": "测评 Agent",
+    "file": "assessment_agent_run_2.txt",
+    "reference": "backend/assessment_agent.py:run"
+  },
+  {
+    "id": "assessment_agent_run_3",
+    "name": "共同职责与范围",
+    "group": "assessment",
+    "agent": "测评 Agent",
+    "file": "assessment_agent_run_3.txt",
+    "reference": "backend/assessment_agent.py:run"
+  },
+  {
+    "id": "digital_board_design_1",
+    "name": "主线板书编排",
+    "group": "board",
+    "agent": "板书编排 Agent",
+    "file": "digital_board_design_1.txt",
+    "reference": "backend/digital_board.py:design"
+  },
+  {
+    "id": "digital_board_design_2",
+    "name": "主线板书编排 · 片段2",
+    "group": "board",
+    "agent": "板书编排 Agent",
+    "file": "digital_board_design_2.txt",
+    "reference": "backend/digital_board.py:design"
+  },
+  {
+    "id": "board_detours_teach_1",
+    "name": "补讲生成",
+    "group": "detour",
+    "agent": "补讲 Agent",
+    "file": "board_detours_teach_1.txt",
+    "reference": "backend/board_detours.py:teach"
+  },
+  {
+    "id": "board_detours_teach_2",
+    "name": "补讲生成 · 片段2",
+    "group": "detour",
+    "agent": "补讲 Agent",
+    "file": "board_detours_teach_2.txt",
+    "reference": "backend/board_detours.py:teach"
+  },
+  {
+    "id": "board_detours_teach_3",
+    "name": "补讲生成 · 片段3",
+    "group": "detour",
+    "agent": "补讲 Agent",
+    "file": "board_detours_teach_3.txt",
+    "reference": "backend/board_detours.py:teach"
+  },
+  {
+    "id": "board_attention_analyze_1",
+    "name": "重点、难点与易错标注",
+    "group": "attention",
+    "agent": "教学标注 Agent",
+    "file": "board_attention_analyze_1.txt",
+    "reference": "backend/board_attention.py:analyze"
+  },
+  {
+    "id": "board_recovery_module_1",
+    "name": "板书篇幅软目标",
+    "group": "repair",
+    "agent": "板书修复 Agent",
+    "file": "board_recovery_module_1.txt",
+    "reference": "backend/board_recovery.py:module"
+  },
+  {
+    "id": "board_recovery_repair_step_1",
+    "name": "局部板书修复",
+    "group": "repair",
+    "agent": "板书修复 Agent",
+    "file": "board_recovery_repair_step_1.txt",
+    "reference": "backend/board_recovery.py:repair_step"
+  },
+  {
+    "id": "board_recovery_repair_step_2",
+    "name": "局部板书修复 · 片段2",
+    "group": "repair",
+    "agent": "板书修复 Agent",
+    "file": "board_recovery_repair_step_2.txt",
+    "reference": "backend/board_recovery.py:repair_step"
+  },
+  {
+    "id": "speech_sync_align_1",
+    "name": "讲稿与白板对齐",
+    "group": "speech",
+    "agent": "语音板书对齐 Agent",
+    "file": "speech_sync_align_1.txt",
+    "reference": "backend/speech_sync.py:align"
+  },
+  {
+    "id": "plain_language_generate_1",
+    "name": "通俗解释",
+    "group": "plain",
+    "agent": "通俗讲解 Agent",
+    "file": "plain_language_generate_1.txt",
+    "reference": "backend/plain_language.py:generate"
+  },
+  {
+    "id": "curriculum_generate_1",
+    "name": "大课程规划",
+    "group": "curriculum",
+    "agent": "大课程规划 Agent",
+    "file": "curriculum_generate_1.txt",
+    "reference": "backend/curriculum.py:generate"
+  },
+  {
+    "id": "course_scope_check_1",
+    "name": "课程范围判断",
+    "group": "scope",
+    "agent": "课程范围检查 Agent",
+    "file": "course_scope_check_1.txt",
+    "reference": "backend/course_scope.py:check"
+  },
+  {
+    "id": "planner_course_tools_module_1",
+    "name": "课程工具使用策略",
+    "group": "planner",
+    "agent": "教学安排 Agent",
+    "file": "planner_course_tools_module_1.txt",
+    "reference": "backend/planner_course_tools.py:module"
+  },
+  {
+    "id": "teaching_policy_module_1",
+    "name": "授课职责边界",
+    "group": "shared",
+    "agent": "公共教学规则",
+    "file": "teaching_policy_module_1.txt",
+    "reference": "backend/teaching_policy.py:module"
+  },
+  {
+    "id": "teaching_policy_module_2",
+    "name": "每块白板的教学要求",
+    "group": "shared",
+    "agent": "公共教学规则",
+    "file": "teaching_policy_module_2.txt",
+    "reference": "backend/teaching_policy.py:module"
+  },
+  {
+    "id": "teacher_styles_instruction_1",
+    "name": "教学风格共同约束",
+    "group": "styles",
+    "agent": "老师教学风格",
+    "file": "teacher_styles_instruction_1.txt",
+    "reference": "backend/teacher_styles.py:instruction"
+  },
+  {
+    "id": "teacher_styles_create_1",
+    "name": "自定义风格包装",
+    "group": "styles",
+    "agent": "老师教学风格",
+    "file": "teacher_styles_create_1.txt",
+    "reference": "backend/teacher_styles.py:create"
+  },
+  {
+    "id": "teacher_styles_create_2",
+    "name": "自定义风格包装 · 片段2",
+    "group": "styles",
+    "agent": "老师教学风格",
+    "file": "teacher_styles_create_2.txt",
+    "reference": "backend/teacher_styles.py:create"
+  },
+  {
+    "id": "app_explain_selection_1",
+    "name": "选中文字解释",
+    "group": "explainer",
+    "agent": "选词答疑助手",
+    "file": "app_explain_selection_1.txt",
+    "reference": "backend/app.py:explain_selection"
+  },
+  {
+    "id": "planner_remote_decision_1",
+    "name": "旧版课程安排",
+    "group": "legacy",
+    "agent": "旧版固定课程 Agent",
+    "file": "planner_remote_decision_1.txt",
+    "reference": "backend/planner.py:remote_decision"
+  },
+  {
+    "id": "planner_remote_decision_2",
+    "name": "旧版继续规则",
+    "group": "legacy",
+    "agent": "旧版固定课程 Agent",
+    "file": "planner_remote_decision_2.txt",
+    "reference": "backend/planner.py:remote_decision"
+  },
+  {
+    "id": "lecturer_remote_lecture_1",
+    "name": "旧版分段讲授",
+    "group": "legacy",
+    "agent": "旧版固定课程 Agent",
+    "file": "lecturer_remote_lecture_1.txt",
+    "reference": "backend/lecturer.py:remote_lecture"
+  },
+  {
+    "id": "tutor_remote_answer_1",
+    "name": "旧版行列式答疑",
+    "group": "legacy",
+    "agent": "旧版固定课程 Agent",
+    "file": "tutor_remote_answer_1.txt",
+    "reference": "backend/tutor.py:remote_answer"
+  },
+  {
+    "id": "tutor_complete_1",
+    "name": "普通文本与公式输出协议",
+    "group": "shared",
+    "agent": "公共输出协议",
+    "file": "tutor_complete_1.txt",
+    "reference": "backend/tutor.py:complete"
+  },
+  {
+    "id": "lecturer_core",
+    "name": "通用授课要求",
+    "group": "lecturer",
+    "agent": "授课 Agent",
+    "file": "lecturer_core.txt",
+    "reference": "backend/chat_classroom.py:specialist"
+  },
+  {
+    "id": "teacher_framework",
+    "name": "框架式老师",
+    "group": "styles",
+    "agent": "老师教学风格",
+    "file": "teacher_framework.txt",
+    "reference": "backend/teacher_styles.py:get"
+  },
+  {
+    "id": "teacher_guided",
+    "name": "引导式老师",
+    "group": "styles",
+    "agent": "老师教学风格",
+    "file": "teacher_guided.txt",
+    "reference": "backend/teacher_styles.py:get"
+  },
+  {
+    "id": "teacher_demonstration",
+    "name": "示范式老师",
+    "group": "styles",
+    "agent": "老师教学风格",
+    "file": "teacher_demonstration.txt",
+    "reference": "backend/teacher_styles.py:get"
+  }
+]

@@ -3,6 +3,7 @@
 No credentials or caller-provided library IDs enter a model prompt. Ownership is
 derived from the authenticated source session again at commit time.
 """
+from .prompt_store import text as prompt_text
 import json
 from typing import Annotated, Literal
 from uuid import uuid4
@@ -47,17 +48,7 @@ DESCRIPTIONS = {
     'revise_learning_course': '调整一门尚未开始学习的课程路线；必须使用查询所得ID和版本，已开课路线不能覆盖。',
     'open_learning_course': '返回已有课程及小课的真实入口，不重复创建课程。'}
 
-INSTRUCTION = (
-    '你拥有课程工具，必须通过真实工具完成创建、查询、调整或返回入口，不能只口头声称已创建。'
-    '用户想系统学习、深入理解、学会应用，或明确要求创建课程时，优先使用课程工具，而非只返回一节课的大纲。'
-    '先确定目标深度：overview快速了解、systematic系统理解、application学会应用。深度或用途不清时用arrange_learning(action=ask)只问一个易回答的问题；'
-    '用户已明确“系统学习/深入理解/只想了解/实际应用”就直接采用，不反复确认、不要要求填表。基础未知写尚未确认，留给课堂诊断。'
-    '目标明确后调用create_learning_course，scope限定本轮覆盖范围，target_outcomes写可检查的学习结果；不要承诺无边界的完整掌握。'
-    '没指定时每节25分钟，最多12节；数量是上限，简单需求可以仅1节，不机械凑数，细节由课程规划器按前置关系拆分。'
-    'course_workspace来自服务端，里面是当前学生有权访问的真实课程。优先检查是否已有同主题课程；继续已有课用open_learning_course，查找更多用list_learning_courses。'
-    '明确要求改计划才用revise_learning_course；只允许修改未开始路线，不能覆盖任何已开课小节。不要用陌生ID或编造入口。'
-    '学生只想问一个问题或上当前小课时仍使用arrange_learning，不把每次提问都变成新课程。'
-    '本轮只调用一个工具；创建成功提示与卡片由后端按实际执行结果生成。')
+def instruction():return prompt_text('planner_course_tools_module_1')
 
 
 def reject(code, message):

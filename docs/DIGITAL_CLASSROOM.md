@@ -258,7 +258,7 @@ AttentionText.tsx 只渲染当前阅读单元内完整命中的结构化标记�
 
 ## 豆包朗读与音色切换（2026-11-27）
 
-左侧“朗读音色”提供晓晓与八种豆包音色，稳定 ID 与模型版本见 `backend/speech_providers.py` 的 `VOICES`；页面按后端模型版本显示 2.0 或 3.0。`GET /api/digital-human/voices` 只返回名称、供应商、配置可用性和默认 ID，不包含密钥。“可用”表示本机已配置，不代表实时探测了供应商授权。浏览器偏好保存在 `aiteacher.digital.voice.v1`，无偏好时采用后端 `TTS_DEFAULT_VOICE`。切换会取消正在播放和排队的旧音色，之后可重听当前内容。
+左侧“朗读音色”提供晓晓与十一种豆包音色，稳定 ID 与模型版本见 `backend/speech_providers.py` 的 `VOICES`；页面按后端模型版本显示 2.0 或 3.0。`GET /api/digital-human/voices` 只返回名称、供应商、配置可用性和默认 ID，不包含密钥。“可用”表示本机已配置，不代表实时探测了供应商授权。浏览器偏好保存在 `aiteacher.digital.voice.v1`，无偏好时采用后端 `TTS_DEFAULT_VOICE`。切换会取消正在播放和排队的旧音色，之后可重听当前内容。
 
 普通消息、主线白板、补讲白板及回归过渡的 speech 请求都透传可选 `voice_id`。服务端只接受白名单音色，仍只朗读属于当前授权会话的已保存内容，不允许通过音色参数指定外部 URL 或提交任意文字。
 
@@ -267,6 +267,8 @@ AttentionText.tsx 只渲染当前阅读单元内完整命中的结构化标记�
 四郎正确 ID 为 `multi_male_silang_v3_uranus_bigtts`；输入中多出的 `api` 前缀已通过实测纠正。熊二为 `multi_male_xionger_v3_uranus_bigtts`。云端语音无需安装 Edge/数字人 Python 环境；角色素材仍单独配置。阿里云尚未接入，等待配置。
 
 验证：`python -m unittest tests.test_speech_providers tests.test_digital_human tests.test_digital_board tests.test_math_speech -q`；`node tests/digital_narrator.cjs`；`npm run build`。已分别用八种豆包音色做简短真实合成，未将测试音频或密钥提交仓库。
+
+2026-11-29 增加春日部姐姐、猪八戒、擎苍，分别使用 `multi_female_chunribu_v3_uranus_bigtts`、`multi_male_zhubajie_v3_uranus_bigtts`、`multi_male_qingcang_v3_uranus_bigtts`，均走既有豆包3.0协议；稳定选择ID为 doubao-chunribu、doubao-zhubajie、doubao-qingcang。沿用原有音色切换、倍速、纠音和字幕同步链路，默认音色不变。
 
 
 ## Markdown 表格渲染修复（2026-11-27）
@@ -359,7 +361,7 @@ AttentionText.tsx 只渲染当前阅读单元内完整命中的结构化标记�
 
 ## 授课开场、术语解释与作答边界（2026-11-28，教学风格版本2）
 
-通用授课要求从内联字符串移到 `backend/prompts/lecturer_core.txt`，由 `teaching_policy.py` 加载；绘图协议仍在 `chat_classroom.specialist`。新讲解先用一至两句说明本轮具体目标及其在当前任务中的作用；接续讲解简短承接，不机械重讲课程开场。必要新词先用学生熟悉的语言解释，再给名称/符号；不能为说明用途或预告后续内容引入额外陌生术语。只教当前目标，不顺带展开后续章节。
+通用授课要求从内联字符串移到 `backend/prompts/lecturer_core.txt`，由 `teaching_policy.py` 按调用读取；绘图协议也已提取到注册表中的授课提示词片段，由 `chat_classroom.specialist` 组合。所有 Agent 的固定提示词可在 `/prompt-debug` 修改并对后续调用生效，见 [提示词工作台](PLANNER_DEBUG.md#全-agent-提示词工作台)。新讲解先用一至两句说明本轮具体目标及其在当前任务中的作用；接续讲解简短承接，不机械重讲课程开场。必要新词先用学生熟悉的语言解释，再给名称/符号；不能为说明用途或预告后续内容引入额外陌生术语。只教当前目标，不顺带展开后续章节。
 
 授课正文不向学生提问或布置作答，不用反问句、自问自答问句、“想一想”“试一试”绕过；已解例题仍能演示。判断基础、检查理解及其他作答请求仅通过 assessment_request 交给独立测评 Agent；继续/没懂按钮和学生主动提问照常保留。BOUNDARY 在内置或自定义风格后追加，优先于自定义教法中的提问要求，不改写使用者保存的风格内容。
 
