@@ -9,10 +9,14 @@ import type {DrawingSpec} from './TeachingDrawing';
 import RichText from './RichText';
 import PlannerCourseResult,{type CourseToolResult} from './PlannerCourseResult';
 import TeacherStylePicker,{type TeacherStyle} from './TeacherStylePicker';
-import {teacherStyleHeaders} from './teacherStyleStorage';
+import {
+ CHAT_SESSION_HISTORY_KEY, fetchClassroomSnapshot, readSessionHistory, requestClassroom,
+ sendClassroomEvent, useClassroomPolling, useClassroomSession, writeSessionHistory,
+ type CreatedSession, type Credential,
+} from './classroomSession';
 const TeachingDrawing=lazy(()=>import('./TeachingDrawing'));
 
-export type Credential={session_id:string;token:string;title:string};
+export type {Credential} from './classroomSession';
 export type CourseContext={id:string;title:string;description:string};
 export type SchoolContext={stage_id:'primary'|'junior'|'senior';subject_id:string;stage_label:string;subject_label:string};
 type TopicChoice={id:string;title:string;description:string};
@@ -21,7 +25,6 @@ type Task={id:string;sender:string;recipient:string;objective:string;reason:stri
 type Plan={id:string;goal:string;steps:string[];nodes:{id:string;title:string;status:string;delivered:boolean}[];progress_note?:string};
 type Snapshot={purpose?:string;teacher_style?:TeacherStyle;mode:string;revision:number;completed:boolean;working:boolean;messages:Message[];active_agent:string;profile:{goal:string;background:string};plan:Plan|null;pending_question:{id:string;question:string;objective:string}|null;tasks:Task[];evidence:{question:string;answer:string;verdict:string;observation:string;source:string;assisted?:boolean}[];report:unknown;course?:CourseContext|null;school_context?:SchoolContext|null;topic_choices?:TopicChoice[];section?:{id:string;position:number;title:string;objective:string;outcomes:string[]}|null};
 const names:Record<string,string>={planner:'教学安排 Agent',course_planner:'课程规划工具',lecturer:'授课 Agent',assessment:'测评 Agent',drawing:'教学绘图工具',student:'你'};
-const storage='aiteacher.chat.sessions.v1';
 
 function LearningRoute({plan}:{plan:Plan}){
  const current=plan.nodes.find(n=>n.status==='current');
@@ -34,33 +37,115 @@ function LearningRoute({plan}:{plan:Plan}){
 
 export default function ChatApp({initialSession,course,school,libraryToken,onLibrary,onSessionCreated,libraryLabel='课程管理'}:{initialSession?:Credential;course?:CourseContext|null;school?:SchoolContext;libraryToken?:string;onLibrary?:()=>void;onSessionCreated?:(credential:Credential)=>void;libraryLabel?:string}={}){
  const [sessions,setSessions]=useState<Credential[]>([]);
- const [credential,setCredential]=useState<Credential|null>(null);
- const [state,setState]=useState<Snapshot|null>(null);
+ const {credential,credentialRef,snapshot:state,selectCredential,acceptSnapshot}=useClassroomSession<Snapshot>();
  const [input,setInput]=useState(''); const [recipient,setRecipient]=useState('auto');
  const [busy,setBusy]=useState(false);const [error,setError]=useState('');const [loading,setLoading]=useState(true);
  const [collaboration,setCollaboration]=useState(true);
  const [intakeOpen,setIntakeOpen]=useState(true);
  const selectedSchool=state?state.school_context||null:school||null;
- const tail=useRef<HTMLDivElement>(null);const revision=useRef(-1);const active=useRef('');const locked=useRef(false);
- async function request(path:string,cred:{token:string}|null,body?:unknown){
-  const response=await fetch(path,{method:body===undefined?'GET':'POST',headers:{'Content-Type':'application/json',...teacherStyleHeaders(),...(cred?{Authorization:`Bearer ${cred.token}`}:{})},...(body===undefined?{}:{body:JSON.stringify(body)})});
-  const data=await response.json();if(!response.ok)throw Object.assign(new Error(typeof data.detail==='string'?data.detail:'请求失败'),{status:response.status});return data;
+ const tail=useRef<HTMLDivElement>(null);
+ const locked=useRef(false);
+
+ function save(items:Credential[]){
+  writeSessionHistory(CHAT_SESSION_HISTORY_KEY,items);
+  setSessions(items);
  }
- function accept(snapshot:Snapshot,sid:string){if(active.current!==sid||snapshot.revision<revision.current)return;revision.current=snapshot.revision;setState(snapshot);}
- function save(items:Credential[]){localStorage.setItem(storage,JSON.stringify(items));setSessions(items);}
- async function restore(cred:Credential){active.current=cred.session_id;revision.current=-1;setCredential(cred);setState(null);setError('');try{const data=await request(`/api/sessions/${cred.session_id}`,cred);if(active.current===cred.session_id){accept(data.snapshot,cred.session_id);setIntakeOpen(data.snapshot.purpose!=='course_planning'&&!data.snapshot.school_context&&!data.snapshot.completed&&!data.snapshot.plan&&!data.snapshot.messages.some((m:Message)=>m.agent==='student'));}}catch(e){setError((e as Error).message);}}
- useEffect(()=>{let alive=true;(async()=>{try{const items=JSON.parse(localStorage.getItem(storage)||'[]') as Credential[];if(alive){setSessions(items);if(initialSession)await restore(initialSession);else if(!onLibrary&&items.length)await restore(items[0]);}}catch{if(alive)setError('本机恢复入口无法读取，可以开始新会话。');}finally{if(alive)setLoading(false);}})();return()=>{alive=false;};},[]);
- useEffect(()=>{if(!credential||!state?.working)return;const sid=credential.session_id;const timer=setInterval(async()=>{if(locked.current)return;try{const data=await request(`/api/sessions/${sid}`,credential);accept(data.snapshot,sid);setError('');}catch{setError('暂时无法获取生成进度，正在重试。');}},1200);return()=>clearInterval(timer);},[credential,state?.working]);
+
+ async function restore(cred:Credential){
+  selectCredential(cred);
+  setError('');
+  try{
+   const snapshot=await fetchClassroomSnapshot<Snapshot>(cred);
+   if(acceptSnapshot(snapshot,cred)){
+    setIntakeOpen(snapshot.purpose!=='course_planning'&&!snapshot.school_context&&!snapshot.completed&&!snapshot.plan&&!snapshot.messages.some(m=>m.agent==='student'));
+   }
+  }catch(e){
+   if(credentialRef.current===cred)setError((e as Error).message);
+  }
+ }
+
+ useEffect(()=>{
+  let alive=true;
+  void (async()=>{
+   try{
+    const items=readSessionHistory(CHAT_SESSION_HISTORY_KEY);
+    setSessions(items);
+    if(initialSession)await restore(initialSession);
+    else if(!onLibrary&&items.length)await restore(items[0]);
+   }catch{
+    if(alive)setError('本机恢复入口无法读取，可以开始新会话。');
+   }finally{
+    if(alive)setLoading(false);
+   }
+  })();
+  return()=>{alive=false;};
+ },[]);
+ useClassroomPolling<Snapshot>(credential,state?.working,locked,(snapshot,cred)=>{
+  if(acceptSnapshot(snapshot,cred))setError('');
+ },cred=>{
+  if(credentialRef.current===cred)setError('暂时无法获取生成进度，正在重试。');
+ });
  useEffect(()=>{if(!intakeOpen)tail.current?.scrollIntoView({behavior:'smooth',block:'end'});},[state?.messages.length,state?.working,intakeOpen]);
- async function start(intake?:LearningIntakeData){if(locked.current)return false;locked.current=true;setBusy(true);setError('');try{
+ async function refreshAfterConflict(cred:Credential){
+  try{
+   acceptSnapshot(await fetchClassroomSnapshot<Snapshot>(cred),cred);
+  }catch{/* Keep the original conflict message. */}
+ }
+
+ async function start(intake?:LearningIntakeData){
+  if(locked.current)return false;
+  locked.current=true;
+  setBusy(true);
+  setError('');
   let cred=credential,snapshot=state;
-  const fresh=cred&&snapshot&&!snapshot.completed&&!snapshot.plan&&!snapshot.messages.some(m=>m.agent==='student');
-  if(!fresh){const data=await request('/api/sessions',libraryToken?{token:libraryToken}:null,{mode:'chat',course_id:course?.id??null,title:intake?.topic.slice(0,100)||'新的小课',...(selectedSchool?{school_context:{stage_id:selectedSchool.stage_id,subject_id:selectedSchool.subject_id}}:{})});cred={session_id:data.session_id,token:data.token,title:`${intake?.topic.slice(0,24)||'学习会话'} · ${new Date().toLocaleString('zh-CN')}`};snapshot=data.snapshot;active.current=cred.session_id;revision.current=-1;setCredential(cred);accept(snapshot!,cred.session_id);save([cred,...sessions]);onSessionCreated?.(cred);}
-  if(!cred||!snapshot)throw new Error('会话未能创建，请重试。');
-  if(intake){const data=await request(`/api/sessions/${cred.session_id}/events`,cred,{expected_revision:snapshot.revision,idempotency_key:crypto.randomUUID(),type:'chat_intake',payload:intake});accept(data.snapshot,cred.session_id);}
-  setIntakeOpen(false);setInput('');return true;
- }catch(e){setError((e as Error).message);if((e as {status?:number}).status===409&&active.current&&credential){try{accept((await request(`/api/sessions/${active.current}`,credential)).snapshot,active.current);}catch{}}return false;}finally{locked.current=false;setBusy(false);}}
- async function send(type:string,text?:string){if(!credential||!state||locked.current)return;locked.current=true;setBusy(true);setError('');const sid=credential.session_id;try{const data=await request(`/api/sessions/${sid}/events`,credential,{expected_revision:state.revision,idempotency_key:crypto.randomUUID(),type,payload:type==='chat_message'?{text:text??input,recipient}:type==='chat_choose_topic'?{choice_id:text}:type==='chat_teacher_style'?{style_id:text}:{}});accept(data.snapshot,sid);if(type==='chat_message')setInput('');}catch(e){setError((e as Error).message);if((e as {status?:number}).status===409){try{accept((await request(`/api/sessions/${sid}`,credential)).snapshot,sid);}catch{}}}finally{locked.current=false;setBusy(false);}}
+  try{
+   const fresh=cred&&snapshot&&!snapshot.completed&&!snapshot.plan&&!snapshot.messages.some(m=>m.agent==='student');
+   if(!fresh){
+    const data=await requestClassroom<CreatedSession<Snapshot>>('/api/sessions',libraryToken?{token:libraryToken}:null,{
+     mode:'chat',
+     course_id:course?.id??null,
+     title:intake?.topic.slice(0,100)||'新的小课',
+     ...(selectedSchool?{school_context:{stage_id:selectedSchool.stage_id,subject_id:selectedSchool.subject_id}}:{}),
+    });
+    cred={session_id:data.session_id,token:data.token,title:`${intake?.topic.slice(0,24)||'学习会话'} · ${new Date().toLocaleString('zh-CN')}`};
+    snapshot=data.snapshot;
+    selectCredential(cred);
+    acceptSnapshot(snapshot,cred);
+    save([cred,...sessions]);
+    onSessionCreated?.(cred);
+   }
+   if(!cred||!snapshot)throw new Error('会话未能创建，请重试。');
+   if(intake)acceptSnapshot(await sendClassroomEvent<Snapshot>(cred,snapshot.revision,'chat_intake',intake),cred);
+   setIntakeOpen(false);
+   setInput('');
+   return true;
+  }catch(e){
+   setError((e as Error).message);
+   if(cred&&(e as {status?:number}).status===409)await refreshAfterConflict(cred);
+   return false;
+  }finally{
+   locked.current=false;
+   setBusy(false);
+  }
+ }
+
+ async function send(type:string,text?:string){
+  if(!credential||!state||locked.current)return;
+  locked.current=true;
+  setBusy(true);
+  setError('');
+  try{
+   const payload=type==='chat_message'?{text:text??input,recipient}:type==='chat_choose_topic'?{choice_id:text}:type==='chat_teacher_style'?{style_id:text}:{};
+   const snapshot=await sendClassroomEvent<Snapshot>(credential,state.revision,type,payload);
+   if(acceptSnapshot(snapshot,credential)&&type==='chat_message')setInput('');
+  }catch(e){
+   setError((e as Error).message);
+   if((e as {status?:number}).status===409)await refreshAfterConflict(credential);
+  }finally{
+   locked.current=false;
+   setBusy(false);
+  }
+ }
  function download(){if(!state)return;const text=`# 学习记录\n\n目标：${state.profile.goal||'尚未明确'}\n\n${state.messages.filter(m=>m.status!=='pending').map(m=>`## ${names[m.agent]||m.agent}${m.to_agent?` → ${names[m.to_agent]}`:''}\n\n${m.text}`).join('\n\n')}\n\n## 测评证据（模型判断）\n\n${state.evidence.map(e=>`${e.question}\n回答：${e.answer}\n${e.verdict}：${e.observation}`).join('\n\n')}`;const url=URL.createObjectURL(new Blob([text],{type:'text/markdown;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='AI私教-学习记录.md';a.click();URL.revokeObjectURL(url);}
  return <main className={`chat-app${intakeOpen?' intake-visible':state?state.purpose==='course_planning'?' course-planning-chat':' classroom-with-notes':''}`}><SelectionExplainer credential={intakeOpen?null:credential}/>
   <header>{onLibrary&&<button disabled={busy} onClick={onLibrary}>← {libraryLabel}</button>}<a className="digital-classroom-entry" href={(credential||initialSession)?`/digital-classroom?session=${encodeURIComponent((credential||initialSession)!.session_id)}`:'/digital-classroom'} target="_blank" rel="noopener noreferrer">✦ 数字人课堂 ↗</a><h1>{selectedSchool?selectedSchool.stage_label+selectedSchool.subject_label:course?.title||'AI 私教'} · {state?.section?`第${state.section.position}节 ${state.section.title}`:intakeOpen?'新建小课':'聊天课堂'}</h1>{!state?.section&&<button disabled={busy||loading||intakeOpen} onClick={()=>{if(selectedSchool){void start();return;}setIntakeOpen(true);setError('');window.scrollTo({top:0,behavior:'smooth'});}}>新学习会话</button>}{!intakeOpen&&<><button disabled={!state} onClick={download}>下载记录</button>{state&&!state.completed&&(state.section&&onLibrary?<button disabled={busy} onClick={onLibrary}>保存并返回课程</button>:<button disabled={busy} onClick={()=>send('chat_end')}>结束并保存</button>)}</>}</header>

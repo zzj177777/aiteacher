@@ -16,6 +16,8 @@
 
 React CourseLibrary → 课程目录/历史小课恢复 → ChatApp → FastAPI 事件接口 → chat_classroom → 教学安排/专项 Agent → tutor 模型适配器 → SQLite 原子保存。模型请求在锁外；按 job id 判断过期后提交。SSE、可主动取消的网络请求、持久任务队列尚未实现。
 
+会话入口位于 `backend/app.py`，由 `session_service.py` 创建课堂并提交事件，`session_store.py` 提供 SQLite 会话存取，`session_jobs.py` 执行生成任务并处理重启时中断的任务。文字课堂和数字人课堂共用 `src/classroomSession.ts` 中的请求、历史凭据读取、快照版本检查和轮询。
+
 长期课程通过 curriculum.py 生成有序小节卡片，每节固定绑定一个 chat session，进入后由安排 Agent 再规划节内节点。旧浏览器会话可导入并归类为补充小课。目录、小节与已关联小课按匿名空间令牌鉴权，原 session 令牌仍有效。大课输入与小节目标进入教学背景，但不自动形成跨小节认知档案。详见 [COURSE_MANAGEMENT.md](COURSE_MANAGEMENT.md)、[COURSE_CURRICULUM.md](COURSE_CURRICULUM.md)。
 
 新学习默认先展示初始化卡片，收集学习主题、目标与阶段，并按目标展开教材/考试补充项。`chat_intake` 事件将结构化自述持久化为 `profile.intake`，交给安排 Agent 形成初步计划或追问，首次不会直接讲课/测评。用户可以跳过卡片直接聊天；旧会话继续恢复。详细字段与边界见通用 Agent 协议中的初始化卡片章节。

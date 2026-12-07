@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 from fastapi import BackgroundTasks,HTTPException
 
-from backend import plain_language as plain,chat_classroom as chat,app as server
+from backend import plain_language as plain,chat_classroom as chat,app as server, session_jobs, session_store
 
 
 SOURCE={'id':'lecture-1','agent':'lecturer','status':'ai','text':'分母表示把整体平均分成了多少份。分子表示取了其中几份。','objective':'理解分子和分母'}
@@ -122,7 +122,7 @@ class PlainLanguageTests(unittest.TestCase):
 
     def test_manual_api_validates_source_deduplicates_and_does_not_change_classroom(self):
         state=chat.new_state();state['messages'].append(SOURCE.copy());original=copy.deepcopy(state)
-        with patch.object(server,'DB_PATH',Path(self.temp.name)/'classroom.sqlite3'),patch.object(server,'read_session',return_value=state):
+        with patch.object(session_store,'DB_PATH',Path(self.temp.name)/'classroom.sqlite3'),patch.object(server,'read_session',return_value=state):
             with self.assertRaises(HTTPException):server.request_lecture_explanation('a',server.ExplainLecture(message_id='missing'),BackgroundTasks(),'token')
             tasks=BackgroundTasks()
             first=server.request_lecture_explanation('a',server.ExplainLecture(message_id=SOURCE['id']),tasks,'token')
@@ -135,15 +135,15 @@ class PlainLanguageTests(unittest.TestCase):
 
 class MainClassroomIsolationTests(unittest.TestCase):
     def test_optional_agent_failure_does_not_rollback_main_lecture(self):
-        with tempfile.TemporaryDirectory() as directory,patch.object(server,'DB_PATH',Path(directory)/'classroom.sqlite3'):
+        with tempfile.TemporaryDirectory() as directory,patch.object(session_store,'DB_PATH',Path(directory)/'classroom.sqlite3'):
             with server.connect() as db:
                 db.executescript('CREATE TABLE sessions(id TEXT PRIMARY KEY,token_hash TEXT,state TEXT,created_at TEXT);CREATE TABLE events(session_id TEXT,event_key TEXT,kind TEXT,payload TEXT,response TEXT,created_at TEXT,PRIMARY KEY(session_id,event_key));')
                 server.courses.initialize(db)
                 state=chat.new_state();chat.event(state,'chat_message',{'text':'解释分数','recipient':'lecturer'})
                 db.execute('INSERT INTO sessions VALUES(?,?,?,?)',('session-a','hash',json.dumps(state),'today'))
             lecture={'message':SOURCE['text'],'covered':'分母和分子','next_suggestion':'检查理解','visuals':[]}
-            with patch.object(server,'configured',return_value=True),patch.object(chat,'specialist',return_value=lecture),patch.object(plain,'enqueue',side_effect=OSError('private-path')),self.assertLogs('backend.app',level='ERROR') as logs:
-                server.run_chat('session-a',state['job']['id'],state)
+            with patch.object(session_jobs,'configured',return_value=True),patch.object(chat,'specialist',return_value=lecture),patch.object(plain,'enqueue',side_effect=OSError('private-path')),self.assertLogs('backend.session_jobs',level='ERROR') as logs:
+                session_jobs.run_chat('session-a',state['job']['id'],state)
             with server.connect() as db:saved=json.loads(db.execute('SELECT state FROM sessions').fetchone()['state'])
             self.assertEqual(saved['job']['status'],'completed')
             self.assertTrue(any(m['agent']=='lecturer' and m.get('status')=='ai' for m in saved['messages']))

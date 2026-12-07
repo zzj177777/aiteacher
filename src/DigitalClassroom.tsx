@@ -6,7 +6,11 @@ import RichText from './RichText';
 import PlannerCourseResult,{type CourseToolResult} from './PlannerCourseResult';
 import {ensureLearningLibrary,connectLearningSession} from './learningLibraryAccess';
 import TeacherStylePicker,{type TeacherStyle} from './TeacherStylePicker';
-import {teacherStyleHeaders} from './teacherStyleStorage';
+import {
+ CHAT_SESSION_HISTORY_KEY, fetchClassroomSnapshot, readSessionHistory, requestClassroom,
+ sendClassroomEvent, useClassroomPolling, useClassroomSession, writeSessionHistory,
+ type CreatedSession, type Credential,
+} from './classroomSession';
 import type {DrawingSpec} from './TeachingDrawing';
 import StepBoard from './StepBoard';
 import AssessmentBoard from './AssessmentBoard';
@@ -16,21 +20,16 @@ import type {NarrationMessage} from './digitalNarrator';
 import './digital-classroom.css';
 const TeachingDrawing=lazy(()=>import('./TeachingDrawing'));
 
-type Credential={session_id:string;token:string;title:string};
 type Message={course_result?:CourseToolResult;teacher_style?:TeacherStyle;id:string;agent:string;text:string;kind?:string;status?:string;to_agent?:string;visuals?:DrawingSpec[];visual_error?:string;topic_choices?:{id:string;title:string;description:string}[]};
 type Snapshot={course?:{id:string;title:string;description:string}|null;teacher_style?:TeacherStyle;revision:number;working:boolean;completed:boolean;active_agent:string;messages:Message[];profile:{goal:string};plan:{id:string;goal:string;nodes:{id:string;title:string;status:string;delivered:boolean}[]}|null;pending_question:{id:string;question:string;objective?:string}|null};
-type Result={session_id?:string;token?:string;snapshot:Snapshot};
 type SpeechVoice={id:string;name:string;provider:string;model?:string;available:boolean};
 const sessionKey='aiteacher.digital.sessions.v1',activeKey='aiteacher.digital.active.v1',speechRateKey='aiteacher.digital.speechRate.v1';
 const names:Record<string,string>={planner:'教学安排',course_planner:'课程规划工具',lecturer:'老师讲解',assessment:'测评 Agent',student:'你',drawing:'教学绘图'};
 function narratable(m:Message){return ['planner','lecturer','assessment'].includes(m.agent)&&m.status==='ai'&&m.kind!=='handoff';}
-async function request(path:string,credential:{token:string}|null,body?:unknown){
- const response=await fetch(path,{method:body===undefined?'GET':'POST',headers:{'Content-Type':'application/json',...teacherStyleHeaders(),...(credential?{Authorization:`Bearer ${credential.token}`}:{})},...(body===undefined?{}:{body:JSON.stringify(body)})});
- const data=await response.json();if(!response.ok)throw Object.assign(new Error(typeof data.detail==='string'?data.detail:'请求没有完成，请重试。'),{status:response.status});return data as Result;
-}
 
 export default function DigitalClassroom(){
- const [credential,setCredential]=useState<Credential|null>(null),[snapshot,setSnapshot]=useState<Snapshot|null>(null),[history,setHistory]=useState<Credential[]>([]);
+ const {credential,credentialRef,snapshot,selectCredential,acceptSnapshot}=useClassroomSession<Snapshot>();
+ const [history,setHistory]=useState<Credential[]>([]);
  const [preferredStyle,setPreferredStyle]=useState< TeacherStyle|undefined>();
  const [input,setInput]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true);
  const [voice,setVoice]=useState(true),[voiceStatus,setVoiceStatus]=useState<VoiceStatus>('idle'),[voiceError,setVoiceError]=useState(''),[speakingId,setSpeakingId]=useState('');
@@ -48,7 +47,7 @@ export default function DigitalClassroom(){
  const [characters,setCharacters]=useState<DigitalCharacter[]>([]),[characterId,setCharacterId]=useState('miku'),[characterError,setCharacterError]=useState('');
  const character=characters.find(c=>c.id===characterId&&c.available)||defaultCharacter;
  const restoredMessages=useRef(new Set<string>());
- const mouth=useRef(0),narrator=useRef<DigitalNarrator|null>(null),active=useRef(''),revision=useRef(-1),seen=useRef(new Set<string>()),locked=useRef(false),voiceEnabled=useRef(true),tail=useRef<HTMLDivElement>(null);
+ const mouth=useRef(0),narrator=useRef<DigitalNarrator|null>(null),seen=useRef(new Set<string>()),locked=useRef(false),voiceEnabled=useRef(true),tail=useRef<HTMLDivElement>(null);
  const current=snapshot?.plan?.nodes.find(n=>n.status==='current');
  const visible=snapshot?.messages.filter(m=>m.kind!=='handoff'&&m.status!=='pending'&&m.status!=='cancelled')||[];
  const handoffs=snapshot?.messages.filter(m=>m.kind==='handoff')||[];
@@ -67,39 +66,70 @@ export default function DigitalClassroom(){
   return narrator.current;
  }
  function stop(){narrator.current?.stop();}
- function apply(next:Snapshot,sid:string,restoring=false){
-  if(active.current!==sid||next.revision<revision.current)return;
-  revision.current=next.revision;if(restoring)restoredMessages.current=new Set(next.messages.map(m=>m.id));setSnapshot(next);
-  for(const m of next.messages){
-   if(!narratable(m)||seen.current.has(m.id))continue;seen.current.add(m.id);
-   if(!restoring&&voiceEnabled.current&&m.agent!=='lecturer'){const cred=credentialRef.current;if(cred?.session_id===sid)voiceController().enqueue(cred,m);}
+ function apply(next:Snapshot,cred:Credential,restoring=false){
+  if(!acceptSnapshot(next,cred))return;
+  if(restoring)restoredMessages.current=new Set(next.messages.map(m=>m.id));
+  for(const message of next.messages){
+   if(!narratable(message)||seen.current.has(message.id))continue;
+   seen.current.add(message.id);
+   if(!restoring&&voiceEnabled.current&&message.agent!=='lecturer')voiceController().enqueue(cred,message);
   }
  }
- const credentialRef=useRef<Credential|null>(null);
- function selectCredential(value:Credential|null){credentialRef.current=value;setCredential(value);active.current=value?.session_id||'';revision.current=-1;seen.current=new Set();restoredMessages.current=new Set();}
- function save(items:Credential[]){try{localStorage.setItem(sessionKey,JSON.stringify(items));setHistory(items);}catch{setError('浏览器无法保存恢复入口，请保持本页打开。');}}
- async function restore(cred:Credential){
-  stop();selectCredential(cred);setSnapshot(null);setStepDebug(null);setInput('');setTranscript(false);setShowComposer(false);setWhiteboardPanel(null);setError('');setVoiceError('');setLoading(true);
-  window.history.replaceState(null,'',`/digital-classroom?session=${encodeURIComponent(cred.session_id)}`);
-  try{const result=await request(`/api/sessions/${cred.session_id}`,cred);if(active.current!==cred.session_id)return;apply(result.snapshot,cred.session_id,true);
-   try{const saved=JSON.parse(localStorage.getItem(sessionKey)||'[]');save([cred,...(Array.isArray(saved)?saved:[]).filter(c=>c?.session_id!==cred.session_id)]);localStorage.setItem(activeKey,cred.session_id);}catch{/* The explicit URL still identifies the current lesson. */}
-   try{await connectLearningSession(cred);}catch(e){if(active.current===cred.session_id)setError((e as Error).message);}
+
+ function selectLesson(cred:Credential|null){
+  selectCredential(cred);
+  seen.current=new Set();
+  restoredMessages.current=new Set();
+ }
+
+ function save(items:Credential[]){
+  try{
+   writeSessionHistory(sessionKey,items);
+   setHistory(items);
+  }catch{
+   setError('浏览器无法保存恢复入口，请保持本页打开。');
   }
-  catch(e){if(active.current===cred.session_id)setError((e as Error).message);}
-  finally{if(active.current===cred.session_id)setLoading(false);}
+ }
+
+ async function restore(cred:Credential){
+  stop();
+  selectLesson(cred);
+  setStepDebug(null);
+  setInput('');
+  setTranscript(false);
+  setShowComposer(false);
+  setWhiteboardPanel(null);
+  setError('');
+  setVoiceError('');
+  setLoading(true);
+  window.history.replaceState(null,'',`/digital-classroom?session=${encodeURIComponent(cred.session_id)}`);
+  try{
+   const next=await fetchClassroomSnapshot<Snapshot>(cred);
+   if(credentialRef.current!==cred)return;
+   apply(next,cred,true);
+   try{
+    save([cred,...readSessionHistory(sessionKey).filter(item=>item.session_id!==cred.session_id)]);
+    localStorage.setItem(activeKey,cred.session_id);
+   }catch{/* The explicit URL still identifies the current lesson. */}
+   await connectLearningSession(cred);
+  }catch(e){
+   if(credentialRef.current===cred)setError((e as Error).message);
+  }finally{
+   if(credentialRef.current===cred)setLoading(false);
+  }
  }
  useEffect(()=>{
   let alive=true;
   void (async()=>{
    let items:Credential[]=[];
-   try{const parsed=JSON.parse(localStorage.getItem(sessionKey)||'[]');if(Array.isArray(parsed))items=parsed.filter(c=>c&&typeof c.session_id==='string'&&typeof c.token==='string'&&typeof c.title==='string');}catch{/* A damaged history must not override an explicit lesson URL. */}
+   try{items=readSessionHistory(sessionKey);}catch{/* A damaged history must not override an explicit lesson URL. */}
    setHistory(items);
    const route=new URLSearchParams(window.location.search),cid=route.get('course'),sectionId=route.get('section'),sid=route.get('session');
    try{
-    if(cid&&sectionId){const access=await ensureLearningLibrary();if(!alive)return;const result=await request(`/api/courses/${encodeURIComponent(cid)}/sections/${encodeURIComponent(sectionId)}/open`,access,{});
-     if(alive)await restore({session_id:result.session_id!,token:access.token,title:'课程小课'});return;}
+    if(cid&&sectionId){const access=await ensureLearningLibrary();if(!alive)return;const result=await requestClassroom<{session_id:string}>(`/api/courses/${encodeURIComponent(cid)}/sections/${encodeURIComponent(sectionId)}/open`,access,{});
+     if(alive)await restore({session_id:result.session_id,token:access.token,title:'课程小课'});return;}
     if(sid){let cred=items.find(c=>c.session_id===sid);
-     if(!cred){try{const chat=JSON.parse(localStorage.getItem('aiteacher.chat.sessions.v1')||'[]');if(Array.isArray(chat))cred=chat.find(c=>c?.session_id===sid&&typeof c.token==='string'&&typeof c.title==='string');}catch{/* Owned course lessons can use the shared learning-space credential. */}}
+     if(!cred){try{cred=readSessionHistory(CHAT_SESSION_HISTORY_KEY).find(c=>c.session_id===sid);}catch{/* Owned course lessons can use the shared learning-space credential. */}}
      if(!cred){const access=await ensureLearningLibrary();cred={session_id:sid,token:access.token,title:'课程小课'};}
      if(alive)await restore(cred);return;}
     const saved=localStorage.getItem(activeKey),prior=items.find(c=>c.session_id===saved);if(prior){if(alive)await restore(prior);return;}
@@ -139,14 +169,12 @@ export default function DigitalClassroom(){
   speechVoiceRef.current=id;setSpeechVoice(id);setVoiceError('');narrator.current?.setVoice(id);
   try{localStorage.setItem('aiteacher.digital.voice.v1',id);}catch{/* The current voice still works. */}
  }
- useEffect(()=>{
-  if(!credential||!snapshot?.working)return;const sid=credential.session_id;
-  const timer=setInterval(async()=>{if(locked.current)return;try{const result=await request(`/api/sessions/${sid}`,credential);apply(result.snapshot,sid);}catch{if(active.current===sid)setError('正在重新连接课堂，已保存的内容不会丢失。');}},1200);
-  return()=>clearInterval(timer);
- },[credential?.session_id,snapshot?.working]);
+ useClassroomPolling<Snapshot>(credential,snapshot?.working,locked,apply,cred=>{
+  if(credentialRef.current===cred)setError('正在重新连接课堂，已保存的内容不会丢失。');
+ });
  useEffect(()=>{if(!boardSource)tail.current?.scrollIntoView({behavior:'smooth',block:'end'});},[snapshot?.messages.length]);
  useEffect(()=>{if(boardSource&&boardScroll.current)boardScroll.current.scrollTop=0;setTranscript(false);setShowComposer(false);setWhiteboardPanel(null);},[boardSource?.id]);
- function fresh(){stop();selectCredential(null);setSnapshot(null);setStepDebug(null);setInput('');setTranscript(false);setShowComposer(false);setWhiteboardPanel(null);setError('');setVoiceError('');setLoading(false);window.history.replaceState(null,'','/digital-classroom');try{localStorage.removeItem(activeKey);}catch{/* Optional navigation. */}}
+ function fresh(){stop();selectLesson(null);setStepDebug(null);setInput('');setTranscript(false);setShowComposer(false);setWhiteboardPanel(null);setError('');setVoiceError('');setLoading(false);window.history.replaceState(null,'','/digital-classroom');try{localStorage.removeItem(activeKey);}catch{/* Optional navigation. */}}
  function chooseTeacher(id:string){if(snapshot){void send('chat_teacher_style',id);return;}setPreferredStyle({id,name:'',description:'',version:1,prompt_hash:''});}
  async function send(type:string,text?:string,recipient='auto'){
   if(locked.current||loading)return;locked.current=true;setBusy(true);setError('');setVoiceError('');stop();if(voiceEnabled.current)voiceController().unlock();
@@ -154,14 +182,22 @@ export default function DigitalClassroom(){
    let cred=credentialRef.current,state=snapshot;
    if(!cred){
     const library=await ensureLearningLibrary();
-    const result=await request('/api/sessions',library,{mode:'chat',title:(text||input).slice(0,100)||'数字人小课',teacher_style:preferredStyle?.id||'framework'});
-    cred={session_id:result.session_id!,token:result.token!,title:(text||input).slice(0,32)||'数字人小课'};selectCredential(cred);state=result.snapshot;apply(state,cred.session_id,true);save([cred,...history]);
+    const result=await requestClassroom<CreatedSession<Snapshot>>('/api/sessions',library,{mode:'chat',title:(text||input).slice(0,100)||'数字人小课',teacher_style:preferredStyle?.id||'framework'});
+    cred={session_id:result.session_id,token:result.token,title:(text||input).slice(0,32)||'数字人小课'};selectLesson(cred);state=result.snapshot;apply(state,cred,true);save([cred,...history]);
    }
    if(!state)throw new Error('请先重新读取课堂，或开始新课。');
    try{localStorage.setItem(activeKey,cred.session_id);}catch{/* Existing session remains usable. */}
-   const result=await request(`/api/sessions/${cred.session_id}/events`,cred,{expected_revision:state.revision,idempotency_key:crypto.randomUUID(),type,payload:type==='chat_message'?{text:text??input,recipient}:type==='chat_choose_topic'?{choice_id:text}:type==='chat_teacher_style'?{style_id:text}:{}});
-   apply(result.snapshot,cred.session_id);if(type==='chat_message')setInput('');
-  }catch(e){setError((e as Error).message);if((e as {status?:number}).status===409&&credentialRef.current){const cred=credentialRef.current;try{apply((await request(`/api/sessions/${cred.session_id}`,cred)).snapshot,cred.session_id);}catch{/* Original error is actionable. */}}}
+   const payload=type==='chat_message'?{text:text??input,recipient}:type==='chat_choose_topic'?{choice_id:text}:type==='chat_teacher_style'?{style_id:text}:{};
+   const next=await sendClassroomEvent<Snapshot>(cred,state.revision,type,payload);
+   apply(next,cred);
+   if(type==='chat_message')setInput('');
+  }catch(e){
+   setError((e as Error).message);
+   const cred=credentialRef.current;
+   if(cred&&(e as {status?:number}).status===409){
+    try{apply(await fetchClassroomSnapshot<Snapshot>(cred),cred);}catch{/* Keep the original conflict message. */}
+   }
+  }
   finally{locked.current=false;setBusy(false);}
  }
  function submit(event:FormEvent){event.preventDefault();if(input.trim())void send('chat_message');}
@@ -169,7 +205,7 @@ export default function DigitalClassroom(){
  function pauseOrResume(){if(voiceStatus==='paused'){voiceController().unlock();voiceController().resume();}else if(voiceStatus==='speaking')voiceController().pause();else stop();}
  function toggleVoice(){const enabled=!voice;setVoice(enabled);voiceEnabled.current=enabled;setVoiceError('');if(!enabled)stop();else voiceController().unlock();}
  function renderMessage(m:Message){return <article key={m.id} className={`digital-message ${m.agent} ${speakingId===m.id?'is-narrating':''} ${m.status==='failed'?'failed':''}`} data-message-id={m.id}><div className="digital-message-label"><span>{names[m.agent]||m.agent}</span>{m.teacher_style&&m.kind!=='handoff'&&<span className="teacher-style-badge">{m.teacher_style.name} · v{m.teacher_style.version}</span>}{narratable(m)&&<button aria-label={`重听${names[m.agent]||'老师'}内容`} onClick={()=>replay(m)}><Volume2 size={13}/>{speakingId===m.id?'讲解中':'重听'}</button>}</div><div className="digital-message-body"><RichText text={m.text}/></div>{m.course_result&&<PlannerCourseResult result={m.course_result} digital/>}{m.visual_error&&<p>{m.visual_error}</p>}{m.visuals?.map(v=><Suspense key={v.id} fallback={<p>正在准备教学图…</p>}><TeachingDrawing spec={v}/></Suspense>)}{m.topic_choices&&<div className="digital-topic-choices">{m.topic_choices.map(choice=><button key={choice.id} disabled={busy||snapshot?.working||snapshot?.completed||!!snapshot?.plan} onClick={()=>void send('chat_choose_topic',choice.id)}><strong>{choice.title}</strong><small>{choice.description}</small></button>)}</div>}</article>;}
- async function refreshAssessment(){const cred=credentialRef.current;if(!cred)return;const result=await request(`/api/sessions/${cred.session_id}`,cred);apply(result.snapshot,cred.session_id);}
+ async function refreshAssessment(){const cred=credentialRef.current;if(!cred)return;apply(await fetchClassroomSnapshot<Snapshot>(cred),cred);}
  function speakBoard(message:NarrationMessage){if(!credentialRef.current)return;stop();setVoiceError('');voiceController().unlock();voiceController().enqueue(credentialRef.current,message);}
  function openOriginal(){if(boardSource){setWhiteboardPanel('records');return;}setTranscript(true);setTimeout(()=>originalDetails.current?.scrollIntoView({behavior:'smooth',block:'start'}),0);}
  const teaching=voiceStatus==='speaking',speaking=voiceStatus==='speaking'||voiceStatus==='loading'||voiceStatus==='paused';

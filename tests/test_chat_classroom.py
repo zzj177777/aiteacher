@@ -1,10 +1,11 @@
 import copy
+import hashlib
 import json
 from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
-from backend import chat_classroom as chat, app as server
+from backend import chat_classroom as chat, app as server, session_jobs, session_store
 
 
 def decision(action='teach', goal='学习积分'):
@@ -191,7 +192,7 @@ class OutlineTests(unittest.TestCase):
 
 class ChatWorkerTests(unittest.TestCase):
     def setUp(self):
-        self.temp=tempfile.TemporaryDirectory();self.db=patch.object(server,'DB_PATH',Path(self.temp.name)/'test.sqlite3');self.db.start()
+        self.temp=tempfile.TemporaryDirectory();self.db=patch.object(session_store,'DB_PATH',Path(self.temp.name)/'test.sqlite3');self.db.start()
         with server.connect() as db:
             db.executescript('CREATE TABLE sessions(id TEXT PRIMARY KEY,token_hash TEXT,state TEXT,created_at TEXT); CREATE TABLE events(session_id TEXT,event_key TEXT,kind TEXT,payload TEXT,response TEXT,created_at TEXT,PRIMARY KEY(session_id,event_key));')
             server.courses.initialize(db)
@@ -207,20 +208,20 @@ class ChatWorkerTests(unittest.TestCase):
     def test_stale_worker_cannot_override_new_student_message(self):
         captured=copy.deepcopy(self.state)
         chat.event(self.state,'chat_message',dict(text='改学英语'));self.save(self.state)
-        with patch.object(server,'configured',return_value=True),patch.object(chat,'run'):
-            server.run_chat('test',captured['job']['id'],captured)
+        with patch.object(session_jobs,'configured',return_value=True),patch.object(chat,'run'):
+            session_jobs.run_chat('test',captured['job']['id'],captured)
         self.assertEqual(self.read()['job']['text'],'改学英语')
 
     def test_failure_is_visible_without_fake_teaching(self):
-        with patch.object(server,'configured',return_value=True),patch.object(chat,'run',side_effect=ValueError('invalid')):
-            server.run_chat('test',self.state['job']['id'],self.state)
+        with patch.object(session_jobs,'configured',return_value=True),patch.object(chat,'run',side_effect=ValueError('invalid')):
+            session_jobs.run_chat('test',self.state['job']['id'],self.state)
         result=self.read();self.assertEqual(result['job']['status'],'failed');self.assertEqual(result['evidence'],[])
         self.assertFalse(chat.public(result)['working'])
 
     def test_error_stage_and_agent_are_saved_without_partial_progress(self):
         from backend.errors import TeachingError
-        with patch.object(server,'configured',return_value=True),patch.object(chat,'decide',return_value=decision()),patch.object(chat,'specialist',side_effect=TeachingError('tool_parse','arguments_json','工具参数不是有效JSON。')):
-            server.run_chat('test',self.state['job']['id'],self.state)
+        with patch.object(session_jobs,'configured',return_value=True),patch.object(chat,'decide',return_value=decision()),patch.object(chat,'specialist',side_effect=TeachingError('tool_parse','arguments_json','工具参数不是有效JSON。')):
+            session_jobs.run_chat('test',self.state['job']['id'],self.state)
         saved=self.read();error=saved['job']['error']
         self.assertEqual(error['agent'],'lecturer')
         self.assertEqual(error['stage'],'tool_parse')
@@ -231,9 +232,9 @@ class ChatWorkerTests(unittest.TestCase):
         self.assertEqual(event['error'],error)
 
     def test_unknown_error_does_not_leak_exception_text(self):
-        with patch.object(server,'configured',return_value=True),patch.object(chat,'run',side_effect=RuntimeError('secret-key-private-prompt')):
-            with self.assertLogs('backend.app',level='ERROR') as logs:
-                server.run_chat('test',self.state['job']['id'],self.state)
+        with patch.object(session_jobs,'configured',return_value=True),patch.object(chat,'run',side_effect=RuntimeError('secret-key-private-prompt')):
+            with self.assertLogs('backend.session_jobs',level='ERROR') as logs:
+                session_jobs.run_chat('test',self.state['job']['id'],self.state)
         saved=self.read()
         self.assertNotIn('secret-key-private-prompt',json.dumps(saved))
         self.assertNotIn('secret-key-private-prompt',''.join(logs.output))
@@ -247,10 +248,10 @@ class ChatWorkerTests(unittest.TestCase):
             summary.assert_called_once_with('test')
 
     def test_successful_job_is_committed_once(self):
-        with patch.object(server,'configured',return_value=True),patch.object(chat,'decide',return_value=decision('plan')):
-            server.run_chat('test',self.state['job']['id'],self.state)
+        with patch.object(session_jobs,'configured',return_value=True),patch.object(chat,'decide',return_value=decision('plan')):
+            session_jobs.run_chat('test',self.state['job']['id'],self.state)
             first=self.read()
-            server.run_chat('test',self.state['job']['id'],self.state)
+            session_jobs.run_chat('test',self.state['job']['id'],self.state)
         result=self.read()
         self.assertEqual(first,result)
         self.assertEqual(result['job']['status'],'completed')
@@ -286,7 +287,7 @@ class ChatWorkerTests(unittest.TestCase):
         detour={'id':'detour','status':'completed','result':{'intro':'先补一个词。','steps':[
             {'id':'detour-step','title':'什么是系数','board':'系数就是字母前面的乘数。','narration':'比如三倍里的三。'}]}}
         with server.connect() as db:
-            db.execute('UPDATE sessions SET token_hash=? WHERE id=?',(server.hashlib.sha256(b'token').hexdigest(),'test'))
+            db.execute('UPDATE sessions SET token_hash=? WHERE id=?',(hashlib.sha256(b'token').hexdigest(),'test'))
             db.executescript('CREATE TABLE digital_boards(session_id TEXT, id TEXT, record TEXT); CREATE TABLE digital_board_detours(session_id TEXT,board_id TEXT,id TEXT,record TEXT);')
             db.execute('INSERT INTO digital_boards VALUES(?,?,?)',('test','board',json.dumps(board)))
             db.execute('INSERT INTO digital_board_detours VALUES(?,?,?,?)',('test','board','detour',json.dumps(detour)))
