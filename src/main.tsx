@@ -1,11 +1,30 @@
-import React from 'react';
+import React, {lazy, Suspense} from 'react';
 import {createRoot} from 'react-dom/client';
 import CourseLibrary from './CourseLibrary';
-if(window.location.pathname==='/digital-classroom')document.title='数字人课堂 · AI 私教';
-const DigitalClassroom=React.lazy(()=>import('./DigitalClassroom'));
-const PromptWorkbench=React.lazy(()=>import('./PromptWorkbench'));
-if(window.location.pathname==='/prompt-debug')document.title='Agent 提示词工作台 · AI 私教';
 import 'katex/dist/katex.min.css';
 import './rich-text.css';
+import {quadraticGraphPath} from './quadraticKnowledge';
 
-createRoot(document.getElementById('root')!).render(<React.StrictMode>{window.location.pathname==='/prompt-debug'?<React.Suspense fallback={<p>正在打开提示词工作台…</p>}><PromptWorkbench/></React.Suspense>:window.location.pathname==='/digital-classroom'?<React.Suspense fallback={<p>正在打开数字人课堂…</p>}><DigitalClassroom/></React.Suspense>:<CourseLibrary />}</React.StrictMode>);
+const QuadraticKnowledgeGraph = lazy(() => import('./QuadraticKnowledgeGraph'));
+const ExamAnalysis = lazy(() => import('./ExamAnalysis'));
+const DigitalClassroom = lazy(() => import('./DigitalClassroom'));
+const PromptWorkbench = lazy(() => import('./PromptWorkbench'));
+
+const pages = {
+  [quadraticGraphPath]: {title: '二次函数知识图谱', Component: QuadraticKnowledgeGraph},
+  '/exam-analysis': {title: '试卷分析', Component: ExamAnalysis},
+  '/exam-ocr': {title: '试卷分析', Component: ExamAnalysis},
+  '/digital-classroom': {title: '数字人课堂', Component: DigitalClassroom},
+  '/prompt-debug': {title: '提示词工作台', Component: PromptWorkbench},
+};
+
+const page = pages[window.location.pathname as keyof typeof pages];
+if (page) document.title = `${page.title} · AI 私教`;
+
+createRoot(document.getElementById('root')!).render(
+  <React.StrictMode>
+    {page ? <Suspense fallback={<p>正在打开{page.title}…</p>}>
+      <page.Component />
+    </Suspense> : <CourseLibrary />}
+  </React.StrictMode>,
+);

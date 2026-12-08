@@ -1,0 +1,64 @@
+.exam-analysis {
+  --exam-ink: #243d33;
+  --exam-muted: #52685b;
+  --exam-line: #d8e2d7;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 28px 26px 48px;
+  color: var(--exam-ink);
+  font: 15px/1.6 system-ui, "Microsoft YaHei", sans-serif;
+}
+.exam-analysis *, .exam-analysis *::before, .exam-analysis *::after { box-sizing: border-box; }
+.exam-analysis h1, .exam-analysis h2, .exam-analysis h3, .exam-analysis p { margin: 0; }
+.exam-analysis-back { display: inline-flex; align-items: center; gap: 8px; color: #315b47; }
+.exam-analysis-heading { padding: 19px 0 22px; border-bottom: 1px solid var(--exam-line); margin-bottom: 18px; }
+.exam-analysis-heading h1 { font-size: clamp(29px, 4vw, 42px); line-height: 1.25; margin-bottom: 6px; }
+.exam-analysis-heading p, .exam-analysis-note, .exam-analysis-toolbar span { color: var(--exam-muted); }
+.exam-analysis button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 7px 10px; border: 1px solid var(--exam-line); border-radius: 8px;
+  background: #fff; color: var(--exam-ink); font: inherit; font-size: 13px; cursor: pointer;
+}
+.exam-analysis button:hover:not(:disabled) { background: #eff5ef; }
+.exam-analysis button:disabled { opacity: .55; cursor: default; }
+.exam-analysis :focus-visible { outline: 2px solid #426c51; outline-offset: 3px; }
+.exam-analysis .exam-analysis-primary { color: #fff; background: #315b47; border-color: #315b47; }
+.exam-analysis .exam-analysis-primary:hover:not(:disabled) { background: #244a37; }
+.exam-analysis-upload {
+  min-height: 275px; padding: 24px; display: grid; place-content: center; justify-items: center;
+  text-align: center; gap: 9px; border: 1px dashed #93ab99; border-radius: 14px; background: #f4f8f2;
+}
+.exam-analysis-upload h2 { font-size: 20px; }
+.exam-analysis-toolbar, .exam-analysis-pages { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+.exam-analysis-toolbar span, .exam-analysis-note { font-size: 13px; }
+.exam-analysis .exam-analysis-note { margin: 8px 0 10px; }
+.exam-analysis-pages { margin: 0 0 12px; }
+.exam-analysis-pages button[aria-pressed="true"] { background: #e8f4eb; border-color: #79a589; font-weight: 650; }
+.exam-analysis-grid { display: grid; grid-template-columns: minmax(240px, 4fr) minmax(0, 5fr); align-items: start; gap: 15px; }
+.exam-analysis-panel { min-width: 0; border: 1px solid var(--exam-line); border-radius: 13px; background: #fff; }
+.exam-analysis-panel > header {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  border-bottom: 1px solid var(--exam-line); padding: 10px 14px;
+}
+.exam-analysis-panel h2 { font-size: 17px; }
+.exam-analysis-preview { background: #eef2ee; padding: 12px; border-radius: 0 0 12px 12px; }
+.exam-analysis-preview img { display: block; width: 100%; height: auto; }
+.exam-analysis-results { padding: 12px; display: grid; gap: 10px; overflow-wrap: anywhere; }
+.exam-question { min-width: 0; border: 1px solid var(--exam-line); border-radius: 9px; }
+.exam-question > header { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #f3f7f2; padding: 7px 11px; border-radius: 8px 8px 0 0; }
+.exam-question h3 { font-size: 15px; }
+.exam-question-body { display: grid; gap: 7px; padding: 10px 11px; }
+.exam-question ul, .exam-question ol, .exam-analysis-results > ul { margin: 0; padding-left: 22px; }
+.exam-question .exam-choices { list-style: none; padding-left: 0; }
+.exam-question .exam-answer { background: #edf7ef; padding: 6px 8px; border-radius: 5px; }
+.exam-tag { color: #285d44; font-size: 13px; }
+.exam-review, .exam-analysis-error { color: #774717; }
+.exam-question summary { cursor: pointer; color: #315b47; }
+.exam-teaching-brief { border-top: 1px solid var(--exam-line); padding-top: 7px; }
+.exam-teaching-brief section { display: grid; gap: 4px; padding: 7px 0 0; }
+.exam-teaching-brief h4 { margin: 0; font-size: 14px; }
+@media (max-width: 740px) {
+  .exam-analysis { padding: 18px 12px 30px; }
+  .exam-analysis-grid { grid-template-columns: minmax(0, 1fr); }
+  .exam-analysis-preview { max-height: 52vh; overflow: auto; }
+}

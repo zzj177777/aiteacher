@@ -4,6 +4,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from . import chat_classroom, courses, curriculum, digital_board, digital_human, materials, model_debug, plain_language, teacher_styles, usage
+from .exam_analysis import router as exam_analysis_router
 from .lesson import public_state
 from .prompt_editor import router as prompt_editor_router
 from .prompt_store import text as prompt_text
@@ -17,6 +18,7 @@ initialize()
 
 app = FastAPI(title="AI 私教 · 聊天实验室", version="0.2.0")
 app.include_router(materials.router)
+app.include_router(exam_analysis_router)
 app.include_router(prompt_editor_router)
 
 
@@ -176,6 +178,9 @@ if DIST.exists():
 @app.get("/")
 @app.get("/digital-classroom")
 @app.get("/prompt-debug")
+@app.get("/exam-analysis")
+@app.get("/exam-ocr")
+@app.get("/knowledge-graph/quadratic-function")
 def index():
     if not (DIST / "index.html").exists():
         raise HTTPException(503, "请先运行 npm run build，或打开 Vite 开发页面。")

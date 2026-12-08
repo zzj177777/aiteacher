@@ -60,6 +60,14 @@ npm run dev
 
 复制 .env.example 为 .env 后填写模型接口、密钥、模型；只在服务端读取，改配置后重启。费用单价另行配置，不自动采用供应商公开价格。不要将 .env 提交或放入 VITE_* 变量。
 
+## 试卷分析
+
+从课程中心打开「试卷分析」，选择试卷图片。点击分析后，后端直接把原图发送到 DeepSeek Flash。支持 JPG、PNG、WebP，每张最多 12 MB。按页分析，跨页题应先合成一张图。结果可在浏览器中查看和下载 JSON。
+
+逐题返回题号、印刷题干、选项、图表条件、主考点、辅助知识、关键步骤、解题步骤、参考答案，以及需要核对的缺失信息。信息不足时，答案为空。题目条件完整时，JSON 还包含 teaching_support，提供学习目标与先备知识、讲解顺序与常见误区、随堂提问、变式题方向和测评达标依据。本功能面向印刷题目。
+
+服务端使用 `DEEPSEEK_API_KEY`。若 `AI_API_URL` 指向 `api.deepseek.com`，也可以复用已有的 `AI_API_KEY`。浏览器不会接触密钥。[DeepSeek 图像理解文档](https://api-docs.deepseek.com/zh-cn/guides/vision/)。
+
 ## 数据与验证
 
 课堂在 data/classroom.sqlite3，用量在 data/model_usage.sqlite3。浏览器保存匿名恢复凭据；数据库、.env 不提交。旧的模型调用没有用量记录，不能追溯补算。
