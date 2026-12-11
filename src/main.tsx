@@ -6,12 +6,16 @@ import './rich-text.css';
 import {quadraticGraphPath} from './quadraticKnowledge';
 
 const QuadraticKnowledgeGraph = lazy(() => import('./QuadraticKnowledgeGraph'));
+const LinearAlgebraKnowledgeGraph = lazy(() => import('./LinearAlgebraKnowledgeGraph'));
+const LearningProfile = lazy(() => import('./LearningProfile'));
 const ExamAnalysis = lazy(() => import('./ExamAnalysis'));
 const DigitalClassroom = lazy(() => import('./DigitalClassroom'));
 const PromptWorkbench = lazy(() => import('./PromptWorkbench'));
 
 const pages = {
   [quadraticGraphPath]: {title: '二次函数知识图谱', Component: QuadraticKnowledgeGraph},
+  '/knowledge-graph/linear-algebra': {title: '线性代数知识图谱', Component: LinearAlgebraKnowledgeGraph},
+  '/learning-profile': {title: '我的学习档案', Component: LearningProfile},
   '/exam-analysis': {title: '试卷分析', Component: ExamAnalysis},
   '/exam-ocr': {title: '试卷分析', Component: ExamAnalysis},
   '/digital-classroom': {title: '数字人课堂', Component: DigitalClassroom},

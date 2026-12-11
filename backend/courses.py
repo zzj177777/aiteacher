@@ -7,7 +7,7 @@ from uuid import uuid4
 
 from fastapi import Depends, HTTPException
 from pydantic import BaseModel, Field
-from . import course_scope, curriculum
+from . import course_scope, curriculum, learning_profile
 
 
 def now():
@@ -136,6 +136,14 @@ def register_routes(app, connect, lock, token_value):
             rows = db.execute('SELECT * FROM courses WHERE library_id=?', (lid,)).fetchall()
             items = sorted((public_course(row, sessions,curriculum.snapshot(db,row['id'],sessions)) for row in rows), key=lambda item: item['last_activity'], reverse=True)
             return {'courses': items, 'unassigned_sessions': [item for item in sessions if item['course_id'] is None]}
+
+    @app.get('/api/learning-library/profile')
+    def get_learning_profile(token=Depends(token_value)):
+        with lock, connect() as db:
+            lid = library(db, token)
+            profile = learning_profile.for_library(db, lid)
+            profile['recent_sessions'] = [item for item in summaries(db, lid) if item['has_started']][:12]
+            return profile
 
     @app.post('/api/learning-library/import')
     def import_sessions(body: ImportSessions, token=Depends(token_value)):

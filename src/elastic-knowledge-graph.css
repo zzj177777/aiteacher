@@ -1,0 +1,64 @@
+.qkg-elastic {
+  border-top: 1px solid var(--qkg-line);
+  border-radius: 0 0 15px 15px;
+  background: #f5f9f6;
+}
+.qkg-elastic-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 17px;
+}
+.qkg-elastic-toolbar p, .qkg-elastic-legend { font-size: 13px; color: var(--qkg-muted); }
+.qkg-elastic-toolbar [role="group"] { display: flex; flex-shrink: 0; gap: 5px; }
+.qkg-elastic-toolbar button {
+  width: 31px;
+  height: 31px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--qkg-line);
+  border-radius: 7px;
+  background: #fff;
+}
+.qkg-elastic-toolbar button:hover { border-color: var(--qkg-accent); }
+.qkg-elastic-canvas {
+  display: block;
+  width: 100%;
+  height: clamp(420px, 56vw, 630px);
+  overflow: hidden;
+  cursor: grab;
+  background: radial-gradient(circle, #dbe7df 1px, transparent 1px) 0 0 / 18px 18px;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.qkg-elastic-canvas:active { cursor: grabbing; }
+.qkg-elastic-canvas line { pointer-events: none; }
+.qkg-elastic-branch { stroke: var(--qkg-group, #76a393); stroke-width: 2; opacity: .45; }
+.qkg-elastic-prerequisite { stroke: #6b887c; stroke-width: 1.4; stroke-dasharray: 5 5; opacity: .38; }
+.qkg-elastic-prerequisite.active { stroke: #167459; opacity: 1; stroke-width: 2.4; }
+.qkg-elastic-canvas [role="button"] { cursor: grab; }
+.qkg-elastic-canvas [role="button"]:active { cursor: grabbing; }
+.qkg-elastic-canvas [role="button"][data-muted] { opacity: .32; }
+.qkg-elastic-canvas rect { fill: var(--qkg-tint, #225d49); stroke: var(--qkg-group, #225d49); stroke-width: 1.5; }
+.qkg-elastic-canvas text {
+  fill: var(--qkg-group, #fff);
+  font-size: 13.5px;
+  font-weight: 650;
+  pointer-events: none;
+}
+.qkg-elastic-canvas [data-kind="root"] text { font-size: 20px; }
+.qkg-elastic-canvas [data-kind="chapter"] rect { stroke-width: 2.7; }
+.qkg-elastic-canvas [data-kind="chapter"] text { font-size: 13px; }
+.qkg-elastic-canvas [data-selected] rect,
+.qkg-elastic-canvas [role="button"]:hover rect,
+.qkg-elastic-canvas [role="button"]:focus-visible rect { fill: var(--qkg-group, #154339); stroke-width: 2.6; }
+.qkg-elastic-canvas [data-selected] text,
+.qkg-elastic-canvas [role="button"]:hover text,
+.qkg-elastic-canvas [role="button"]:focus-visible text { fill: #fff; }
+.qkg .qkg-elastic-legend { padding: 8px 17px 13px; }
+@media (max-width: 580px) {
+  .qkg-elastic-toolbar { padding-inline: 10px; }
+  .qkg-elastic-toolbar p { font-size: 12px; }
+}

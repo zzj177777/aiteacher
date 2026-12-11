@@ -4,7 +4,7 @@ from uuid import uuid4
 from datetime import date, datetime, timezone
 import json
 from .tutor import call_tool
-from . import drawing_tools, usage, model_debug, school_learning, teacher_styles, assessment_agent, planner_course_tools
+from . import drawing_tools, usage, model_debug, school_learning, teacher_styles, assessment_agent, planner_course_tools, knowledge_graph, learning_profile
 from .errors import TeachingError
 from .teaching_policy import lecturer_core, boundary
 
@@ -166,9 +166,10 @@ def intake_summary(data):
     return '\n'.join(lines)
 
 
-def context(state):
+def context(state, objective=''):
     ensure_outline(state)
-    return {'purpose':state.get('purpose','lesson'),'profile':state['profile'], 'plan':state['plan'], 'evidence':state['evidence'][-12:],
+    return {**knowledge_graph.reference(state, objective), **learning_profile.reference(state, objective),
+            'purpose':state.get('purpose','lesson'),'profile':state['profile'], 'plan':state['plan'], 'evidence':state['evidence'][-12:],
             'school_context':state.get('school_context'),
             'course':{key:state['course'][key] for key in ('title','description')} if state.get('course') else None,
             'section':state.get('section'),
@@ -271,7 +272,7 @@ def specialist(state, agent, objective, answer=None):
     if agent=='assessment':
         source=next((m for m in reversed(state['messages']) if m.get('agent')=='lecturer' and m.get('status')=='ai' and m.get('kind')!='handoff'),None)
         request=assessment_agent.lecture_request(state,source) if source and answer is None else None
-        return assessment_agent.run(checked_call, context(state), objective, answer, request=request)
+        return assessment_agent.run(checked_call, context(state, objective), objective, answer, request=request)
     if agent=='lecturer':
         fields={k:string() for k in ('message','covered','next_suggestion')}
         fields['visuals']=drawing_tools.schema()
@@ -284,7 +285,7 @@ def specialist(state, agent, objective, answer=None):
         if (state.get('job') or {}).get('intent')=='example':
             instruction+=prompt_text('chat_classroom_specialist_3')
     definition=tool('submit_'+agent+'_result','提交本次任务的结构化结果',fields,list(fields))
-    classroom=context(state)
+    classroom=context(state, objective)
     instruction+=prompt_text('chat_classroom_specialist_4')
     if agent=='lecturer' and classroom['pending_question']:
         classroom['pending_question']={k:v for k,v in classroom['pending_question'].items() if k!='rubric'}
@@ -343,7 +344,8 @@ def run(state):
         if result['verdict']=='not_answer':
             handoff(state,'assessment','planner',q['objective'],'学生未在作答，将需求交回安排。',result)
         else:
-            state['evidence'].append(dict(id=str(uuid4()),node_id=q.get('node_id'),question=q['question'],answer=job['text'],verdict=result['verdict'],observation=result['observation'],source='model_judgment',assisted=q.get('assisted',False)))
+            state['evidence'].append(dict(id=str(uuid4()),node_id=q.get('node_id'),question=q['question'],answer=job['text'],verdict=result['verdict'],observation=result['observation'],source='model_judgment',assisted=q.get('assisted',False),
+                **learning_profile.assessment_metadata(state,q['objective'],q['question'])))
             if current_node(state) and q.get('node_id')==current_node(state)['id']: current_node(state)['delivered']=True
             state['pending_question']=None
             handoff(state,'assessment','planner',q['objective'],'依据本次回答调整下一步。',result)

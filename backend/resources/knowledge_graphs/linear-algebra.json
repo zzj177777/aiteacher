@@ -1,0 +1,523 @@
+{
+  "id": "linear-algebra",
+  "title": "线性代数",
+  "groups": [
+    {
+      "id": "det",
+      "label": "第一章　行列式"
+    },
+    {
+      "id": "matrix",
+      "label": "第二章　矩阵"
+    },
+    {
+      "id": "vector",
+      "label": "第三章　向量"
+    },
+    {
+      "id": "systems",
+      "label": "第四章　线性方程组"
+    },
+    {
+      "id": "eigen",
+      "label": "第五章　特征值与特征向量"
+    },
+    {
+      "id": "quadratic",
+      "label": "第六章　二次型"
+    }
+  ],
+  "points": {
+    "determinant": {
+      "group": "det",
+      "title": "行列式的概念",
+      "subtitle": "方阵 · 阶数 · 标量",
+      "requires": [],
+      "concept": "行列式把一个方阵对应到一个数。$n$ 行 $n$ 列的方阵有一个 $n$ 阶行列式，常写作 $\\det A$。一阶行列式等于唯一的元素。",
+      "mistake": "试图给长方形矩阵求行列式，或把行列式的结果写成矩阵。",
+      "practice": "一个 $2$ 行 $3$ 列的矩阵有行列式吗？一阶行列式 $\\begin{vmatrix}-4\\end{vmatrix}$ 等于多少？",
+      "answer": "长方形矩阵没有行列式；这个一阶行列式等于 $-4$。"
+    },
+    "determinant2x2": {
+      "group": "det",
+      "title": "二阶行列式公式",
+      "subtitle": "主对角线积减副对角线积",
+      "requires": [
+        "determinant"
+      ],
+      "concept": "对 $\\begin{vmatrix}a&b\\\\c&d\\end{vmatrix}$，直接计算 $ad-bc$。按行或列展开到二阶时，也可以用这条公式收尾。",
+      "mistake": "把减号写成加号，或在副对角线乘积本身为负时忘了减负得正。",
+      "practice": "计算 $\\begin{vmatrix}2&-1\\\\3&4\\end{vmatrix}$。",
+      "answer": "$2\\cdot4-(-1)\\cdot3=11$。"
+    },
+    "determinantProperties": {
+      "group": "det",
+      "title": "行列式的性质",
+      "subtitle": "换行变号 · 缩放 · 倍加",
+      "requires": [
+        "determinant"
+      ],
+      "concept": "交换两行，行列式变号；一行乘 $k$，行列式乘 $k$；把一行的若干倍加到另一行，行列式保持不变。列运算有对应规则。两行或两列成比例时，行列式为零。",
+      "mistake": "把单行缩放和整个矩阵缩放混为一谈。对 $n$ 阶矩阵，整个矩阵乘 $k$ 会给行列式带来因子 $k^n$。",
+      "practice": "已知 $\\det A=6$。交换两行后，再把新矩阵的一行乘 $2$，最后做一次倍加。所得行列式是多少？",
+      "answer": "$(-1)\\cdot2\\cdot6=-12$，倍加不影响结果。"
+    },
+    "determinantTriangular": {
+      "group": "det",
+      "title": "行变换化上三角",
+      "subtitle": "消元 · 追踪行列式变化",
+      "requires": [
+        "determinantProperties"
+      ],
+      "concept": "三阶及更高阶、零元素较少时，可用行变换消去主对角线下方元素。上三角行列式等于对角元之积，再还原换行和缩放的影响。若只换行和倍加，交换 $s$ 次行时，原行列式等于 $(-1)^s$ 乘对角元之积。",
+      "mistake": "直接把化简后对角元之积当作原行列式，漏掉换行变号或缩放因子。",
+      "practice": "用行变换计算 $\\begin{vmatrix}0&1&2\\\\1&1&0\\\\2&3&4\\end{vmatrix}$。",
+      "answer": "先交换前两行，再依次从第三行减去第一行的两倍和第二行。上三角对角元是 $1,1,2$。换行一次，原行列式是 $-2$。"
+    },
+    "cofactor": {
+      "group": "det",
+      "title": "余子式与按行列展开",
+      "subtitle": "代数余子式 · 符号表",
+      "requires": [
+        "determinant"
+      ],
+      "concept": "删去第 $i$ 行、第 $j$ 列所得的行列式是余子式 $M_{ij}$，对应的代数余子式为 $C_{ij}=(-1)^{i+j}M_{ij}$。沿某一行或列展开时，把该行或列的元素分别乘对应的代数余子式后求和。优先选零元素多的一行或列。",
+      "mistake": "把余子式直接当代数余子式，漏乘位置符号。",
+      "practice": "对 $\\begin{vmatrix}1&2&0\\\\0&3&0\\\\4&5&2\\end{vmatrix}$，选一行或一列展开并计算。",
+      "answer": "沿第二行展开，只留下 $3C_{22}$。$C_{22}=\\begin{vmatrix}1&0\\\\4&2\\end{vmatrix}=2$，所以原行列式是 $6$。"
+    },
+    "cramer": {
+      "group": "det",
+      "title": "克拉默法则",
+      "subtitle": "非零行列式 · 逐列替换",
+      "requires": [
+        "determinant"
+      ],
+      "concept": "方程组 $Ax=b$ 的系数矩阵是方阵且 $\\det A\\ne0$ 时，唯一解的第 $i$ 个分量为 $\\det A_i/\\det A$，其中 $A_i$ 用 $b$ 替换 $A$ 的第 $i$ 列。",
+      "mistake": "误把常数向量替换到某一行，或在分母为零时仍套用公式。",
+      "practice": "用克拉默法则求 $x+y=5$、$x-y=1$ 中的 $x$。",
+      "answer": "分母为 $-2$，替换第一列后的行列式为 $-6$，故 $x=3$。"
+    },
+    "matrixShape": {
+      "group": "matrix",
+      "title": "矩阵的维度与转置",
+      "subtitle": "下标 · 行列互换",
+      "requires": [],
+      "concept": "$m\\times n$ 矩阵有 $m$ 行、$n$ 列，元素 $a_{ij}$ 位于第 $i$ 行第 $j$ 列。转置把行和列交换；两个矩阵相加时必须同型。",
+      "mistake": "把转置当成交换所有元素的书写顺序，或忘了 $(AB)^T=B^TA^T$ 中的次序反转。",
+      "practice": "写出 $A=\\begin{pmatrix}1&2&3\\\\4&5&6\\end{pmatrix}$ 的转置。",
+      "answer": "$A^T=\\begin{pmatrix}1&4\\\\2&5\\\\3&6\\end{pmatrix}$，是 $3\\times 2$ 矩阵。"
+    },
+    "matrix": {
+      "group": "matrix",
+      "title": "矩阵乘法",
+      "subtitle": "维度 · 乘法顺序",
+      "requires": [
+        "matrixShape"
+      ],
+      "concept": "若 $A$ 是 $m$ 行 $n$ 列、$B$ 是 $n$ 行 $p$ 列，则 $AB$ 是 $m$ 行 $p$ 列。每个元素来自 $A$ 的一行与 $B$ 的一列。",
+      "mistake": "把矩阵乘法当成逐元素相乘，或默认 $AB=BA$。",
+      "practice": "$A$ 是 $2$ 行 $3$ 列，$B$ 是 $3$ 行 $4$ 列。$AB$ 和 $BA$ 分别能算吗？",
+      "answer": "$AB$ 可以算，结果是 $2$ 行 $4$ 列。$BA$ 的内维不相等。"
+    },
+    "elimination": {
+      "group": "matrix",
+      "title": "初等行变换与消元",
+      "subtitle": "初等行变换 · 主元",
+      "requires": [
+        "matrix"
+      ],
+      "concept": "用交换两行、非零倍缩放一行、把一行的倍数加到另一行，把矩阵化为行阶梯形。处理方程组时，对整个增广矩阵作变换。",
+      "mistake": "只变换系数列，漏掉等号右边的常数列。",
+      "practice": "对行 $(1,2,3)$ 与 $(2,5,8)$ 做消元，第二行减去第一行的两倍后是什么？",
+      "answer": "$(0,1,2)$。"
+    },
+    "elementaryMatrices": {
+      "group": "matrix",
+      "title": "初等矩阵怎么用",
+      "subtitle": "左乘变行 · 右乘变列",
+      "requires": [
+        "matrix",
+        "elimination"
+      ],
+      "concept": "对单位阵做一次初等行变换得到初等矩阵 $E$。左乘 $EA$ 会对 $A$ 做同样的行变换；右乘的列作用由相应的列变换决定。",
+      "mistake": "把行变换写成右乘矩阵，对原矩阵操作了列。",
+      "practice": "若 $E=\\begin{pmatrix}1&0\\\\-2&1\\end{pmatrix}$，求 $EA$ 相当于对 $A$ 做什么行操作？",
+      "answer": "第二行减去第一行的两倍；第一行保持不变。"
+    },
+    "inverse": {
+      "group": "matrix",
+      "title": "用行变换求逆矩阵",
+      "subtitle": "增广矩阵 · 同步变换",
+      "requires": [
+        "elimination"
+      ],
+      "concept": "把 $[A\\mid I]$ 的左半边用行变换化成单位阵，右半边就是 $A^{-1}$。若左半边无法化成单位阵，方阵不可逆。",
+      "mistake": "只对增广矩阵左半边做变换，或用每个元素的倒数代替整体逆矩阵。",
+      "practice": "用行变换求 $A=\\begin{pmatrix}1&2\\\\0&1\\end{pmatrix}$ 的逆。",
+      "answer": "第一行减去第二行的两倍。右半边变为 $A^{-1}=\\begin{pmatrix}1&-2\\\\0&1\\end{pmatrix}$。"
+    },
+    "adjugateInverse": {
+      "group": "matrix",
+      "title": "用伴随矩阵求逆",
+      "subtitle": "余子式转置 · 非零行列式",
+      "requires": [
+        "matrix",
+        "cofactor"
+      ],
+      "concept": "若 $\\det A\\ne0$，则 $A^{-1}=\\operatorname{adj}(A)/\\det A$。伴随矩阵是代数余子式矩阵的转置。二阶矩阵可直接用对应的四项公式。",
+      "mistake": "求出余子式矩阵后忘记转置，或在行列式等于零时仍除以它。",
+      "practice": "用伴随矩阵法求 $A=\\begin{pmatrix}2&1\\\\1&1\\end{pmatrix}$ 的逆。",
+      "answer": "$\\det A=1$，其伴随矩阵为 $\\begin{pmatrix}1&-1\\\\-1&2\\end{pmatrix}$，也就是逆矩阵。"
+    },
+    "span": {
+      "group": "vector",
+      "title": "线性组合与张成",
+      "subtitle": "子空间 · 生成集",
+      "requires": [],
+      "concept": "一组向量的张成由它们的所有线性组合组成。它包含零向量，并对加法与数乘封闭。",
+      "mistake": "把一组向量本身和它们张成的整个子空间混为一谈。",
+      "practice": "$(1,2)$ 和 $(2,4)$ 在平面中张成什么？",
+      "answer": "过原点的直线 $y=2x$。"
+    },
+    "independence": {
+      "group": "vector",
+      "title": "线性无关",
+      "subtitle": "齐次方程 · 唯一零解",
+      "requires": [
+        "span"
+      ],
+      "concept": "列向量 $v_1,\\ldots,v_k$ 线性无关，当且仅当 $c_1v_1+\\cdots+c_kv_k=0$ 只有全零系数解。",
+      "mistake": "以为每个向量非零就足够，忽略了向量之间的线性组合。",
+      "practice": "$(1,0),(0,1),(1,1)$ 线性无关吗？",
+      "answer": "线性相关，第三个向量等于前两个的和。"
+    },
+    "independenceTest": {
+      "group": "vector",
+      "title": "用消元判线性相关",
+      "subtitle": "向量按列排 · 看自由变量",
+      "requires": [
+        "independence",
+        "elimination"
+      ],
+      "concept": "把待检向量按列排成 $A$，消元检查 $Ac=0$。每列都是主元列时，只有零解，向量组线性无关；出现自由变量时可求出一组非零系数。",
+      "mistake": "把向量当成行写入矩阵之后，仍用主元列编号指出原向量。",
+      "practice": "把 $(1,2)$ 和 $(2,4)$ 按列排成矩阵。第二列是主元列吗？这说明什么？",
+      "answer": "第二列不是主元列。第二个向量是第一个向量的两倍，向量组线性相关。"
+    },
+    "basis": {
+      "group": "vector",
+      "title": "基与维数",
+      "subtitle": "线性无关 · 张成条件",
+      "requires": [
+        "independence"
+      ],
+      "concept": "一个空间的基既线性无关又张成该空间。有限维空间中，每一组基包含的向量数等于维数。",
+      "mistake": "只检查数量，忽略向量之间的线性关系。",
+      "practice": "$(1,1)$ 和 $(2,2)$ 可以作为整个平面的基吗？",
+      "answer": "不可以。它们张成一条直线，且线性相关。"
+    },
+    "basisCoordinates": {
+      "group": "vector",
+      "title": "求向量在一组基下的坐标",
+      "subtitle": "写线性组合 · 求系数",
+      "requires": [
+        "basis",
+        "elimination"
+      ],
+      "concept": "把有序基的向量按列组成 $B$，解 $Bc=v$。未知系数 $c$ 就是 $v$ 在这组基下的坐标，顺序与基向量的顺序一致。",
+      "mistake": "把标准坐标直接当成新基坐标，或更改基向量顺序后仍沿用原坐标顺序。",
+      "practice": "在基 $((1,1),(1,-1))$ 下，$(4,2)$ 的坐标是什么？",
+      "answer": "$(3,1)$，因为 $3(1,1)+(1,-1)=(4,2)$。"
+    },
+    "rank": {
+      "group": "vector",
+      "title": "秩与基本子空间",
+      "subtitle": "列空间 · 零空间",
+      "requires": [
+        "elimination",
+        "basis"
+      ],
+      "concept": "矩阵的秩等于列空间的维数。若 $A$ 有 $n$ 列，则 $\\operatorname{rank}(A)+\\dim\\ker(A)=n$。",
+      "mistake": "从行阶梯形里拿主元列当原矩阵列空间的基。应按主元列编号返回原矩阵取列。",
+      "practice": "$A$ 有 $5$ 列，秩为 $3$。齐次方程 $Ax=0$ 的解空间维数是多少？",
+      "answer": "$2$。"
+    },
+    "inner": {
+      "group": "vector",
+      "title": "内积与正交",
+      "subtitle": "长度 · 夹角 · 垂直",
+      "requires": [
+        "span"
+      ],
+      "concept": "在实数坐标空间中，标准内积是 $u^Tv$。内积为零表示两向量正交，范数为 $\\sqrt{v^Tv}$。",
+      "mistake": "把正交当成标准正交。标准正交还要求每个向量的范数是 $1$。",
+      "practice": "$(1,1)$ 与 $(1,-1)$ 是标准正交向量组吗？",
+      "answer": "它们正交，但两个向量的范数都为 $\\sqrt{2}$。"
+    },
+    "systemModel": {
+      "group": "systems",
+      "title": "写出增广矩阵",
+      "subtitle": "补零系数 · 固定变量顺序",
+      "requires": [
+        "matrixShape"
+      ],
+      "concept": "把方程组写为 $Ax=b$，再按同一变量顺序写成 $[A\\mid b]$。缺少的未知数系数是零，最右列是各方程的常数项。",
+      "mistake": "某一行缺项时省掉零系数，导致后续系数往左错位。",
+      "practice": "按 $x,y,z$ 的顺序，写出 $x+2z=3$ 的增广行。",
+      "answer": "$(1,0,2\\mid3)$。"
+    },
+    "systems": {
+      "group": "systems",
+      "title": "线性方程组的解",
+      "subtitle": "一致性 · 自由变量",
+      "requires": [
+        "systemModel",
+        "elimination"
+      ],
+      "concept": "消元后若出现左边为零、右边非零的方程，方程组无解。在实数域，有解且没有自由变量时唯一，有解且存在自由变量时有无穷多解。",
+      "mistake": "一看到自由变量就说有无穷多解，忘了先排除矛盾行。",
+      "practice": "方程 $x+2y=3$ 和 $2x+4y=7$ 有公共解吗？",
+      "answer": "无解。第二式减去第一式的两倍得到 $0=1$。"
+    },
+    "rankConsistency": {
+      "group": "systems",
+      "title": "用秩判断解的个数",
+      "subtitle": "系数矩阵秩 · 增广矩阵秩",
+      "requires": [
+        "systems",
+        "rank"
+      ],
+      "concept": "当 $\\operatorname{rank}(A)<\\operatorname{rank}([A\\mid b])$ 时无解。两秩相等时有解；共同的秩等于未知数个数则唯一，否则有自由变量。",
+      "mistake": "只比较秩和未知数个数，没有先确认方程组相容。",
+      "practice": "方程组有 $4$ 个未知数，两种秩都等于 $2$。有解吗？有几个自由变量？",
+      "answer": "有解，并有两个自由变量，因而在实数域有无穷多解。"
+    },
+    "parametric": {
+      "group": "systems",
+      "title": "用自由变量写通解",
+      "subtitle": "主元变量 · 参数化",
+      "requires": [
+        "systems"
+      ],
+      "concept": "把非主元列对应的未知数设为独立参数，从阶梯形方程回代，用这些参数表示主元变量。",
+      "mistake": "把主元变量随意设成自由参数，或者用同一个参数代替两个独立自由变量。",
+      "practice": "若 $x+2y-z=4$，用两个自由参数写出通解。",
+      "answer": "令 $y=s,z=t$，则 $(x,y,z)=(4-2s+t,s,t)$。"
+    },
+    "homogeneous": {
+      "group": "systems",
+      "title": "齐次方程组的解空间",
+      "subtitle": "零空间 · 基础解系",
+      "requires": [
+        "parametric",
+        "basis"
+      ],
+      "concept": "齐次方程组 $Ax=0$ 的解构成零空间。用自由变量写出通解，依次令一个自由变量为 $1$、其余为 $0$，可以得到一组基础解系。",
+      "mistake": "把所有自由变量一次性都取为 $1$，只得到一个解，无法列出整个解空间的一组基。",
+      "practice": "写出齐次方程 $x+y+z=0$ 的一组基础解系。",
+      "answer": "$(-1,1,0)$ 与 $(-1,0,1)$。"
+    },
+    "nonhomogeneous": {
+      "group": "systems",
+      "title": "非齐次方程组通解",
+      "subtitle": "一个特解 · 齐次通解",
+      "requires": [
+        "homogeneous"
+      ],
+      "concept": "如果 $Ax=b$ 有一个特解 $x_p$，则所有解可写成 $x=x_p+x_h$，其中 $x_h$ 遍历 $Ax=0$ 的解空间。",
+      "mistake": "把非齐次方程组的解集当作过原点的子空间，漏掉特解。",
+      "practice": "写出 $x+y=2$ 的通解。",
+      "answer": "取特解 $(2,0)$，通解是 $(2,0)+t(-1,1)$，其中 $t$ 为任意实数。"
+    },
+    "systemVerify": {
+      "group": "systems",
+      "title": "核验特解与通解",
+      "subtitle": "代回原式 · 对照自由度",
+      "requires": [
+        "nonhomogeneous",
+        "rankConsistency"
+      ],
+      "concept": "将特解代入原来的 $Ax=b$，将每个方向向量代入 $Ax=0$。再检查方向向量独立，且个数等于自由变量数，以验证通解覆盖完整。",
+      "mistake": "只核对一个特解便认定已经写出所有解，或方向向量满足齐次方程却数量不够。",
+      "practice": "有人把 $x+y+z=2$ 的所有解写成 $(2,0,0)+t(-1,1,0)$。这个表达漏了什么？",
+      "answer": "漏了独立方向 $(-1,0,1)$。方程有两个自由变量，例如 $(1,0,1)$ 也是解。"
+    },
+    "transform": {
+      "group": "eigen",
+      "title": "相似矩阵与换基",
+      "subtitle": "核 · 像 · 相似",
+      "requires": [
+        "inverse",
+        "basis"
+      ],
+      "concept": "线性变换保留加法与数乘。同一个自映射改用另一组基时，矩阵变成 $P^{-1}AP$，其中 $P$ 的列是新基向量在旧基下的坐标。",
+      "mistake": "把换基相似 $P^{-1}AP$ 和求解方程时只做初等行变换混为一谈。",
+      "practice": "二维映射 $T(x,y)=(2x,2y)$ 换一组基后矩阵会改变吗？",
+      "answer": "不会。$P^{-1}(2I)P=2I$。"
+    },
+    "eigen": {
+      "group": "eigen",
+      "title": "特征值与特征向量",
+      "subtitle": "非零向量 · 方向不变",
+      "requires": [
+        "matrix"
+      ],
+      "concept": "若 $v\\ne0$ 且 $Av=\\lambda v$，则 $v$ 是 $A$ 的特征向量，$\\lambda$ 是对应的特征值。$\\lambda=0$ 可以，特征向量仍须非零。",
+      "mistake": "把零向量当成特征向量，或以为特征值不能是零。",
+      "practice": "对 $A=\\operatorname{diag}(2,0)$，$(0,1)$ 是否为特征向量？",
+      "answer": "是，特征值为 $0$。"
+    },
+    "characteristic": {
+      "group": "eigen",
+      "title": "用特征方程求特征值",
+      "subtitle": "行列式 · 特征多项式",
+      "requires": [
+        "eigen",
+        "determinant"
+      ],
+      "concept": "把 $Av=\\lambda v$ 写成 $(A-\\lambda I)v=0$。存在非零解当且仅当 $\\det(A-\\lambda I)=0$。三角矩阵可直接读取对角元。",
+      "mistake": "直接把所有矩阵的对角元当成特征值。该简便规则适用于三角矩阵。",
+      "practice": "求 $A=\\begin{pmatrix}2&1\\\\1&2\\end{pmatrix}$ 的特征值。",
+      "answer": "$\\det(A-\\lambda I)=(2-\\lambda)^2-1$，根为 $1$ 和 $3$。"
+    },
+    "eigenspace": {
+      "group": "eigen",
+      "title": "用零空间求特征向量",
+      "subtitle": "代入特征值 · 解齐次方程",
+      "requires": [
+        "characteristic",
+        "homogeneous"
+      ],
+      "concept": "对每个特征值 $\\lambda$，解 $(A-\\lambda I)v=0$。所得零空间是特征空间，其中任一非零向量都是该特征值对应的特征向量。",
+      "mistake": "求出特征空间的一组基后，把基向量当成全部特征向量，漏掉它们的非零组合。",
+      "practice": "对 $A=\\begin{pmatrix}2&1\\\\1&2\\end{pmatrix}$，求 $\\lambda=3$ 的特征空间。",
+      "answer": "方程为 $-x+y=0$，故特征空间为 $t(1,1)$，其中 $t$ 为任意实数。"
+    },
+    "multiplicity": {
+      "group": "eigen",
+      "title": "代数重数与几何重数",
+      "subtitle": "多项式根 · 特征空间维数",
+      "requires": [
+        "eigenspace"
+      ],
+      "concept": "代数重数是 $\\lambda$ 作为特征多项式根的次数，几何重数是对应特征空间的维数。一个特征值的几何重数至少为 $1$，至多等于代数重数。",
+      "mistake": "发现有二重特征值就认定有两个独立的特征向量。",
+      "practice": "对 $A=\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$，特征值 $1$ 的两种重数各是多少？",
+      "answer": "代数重数为 $2$；解 $(A-I)v=0$ 得 $y=0$，几何重数为 $1$。"
+    },
+    "diagonal": {
+      "group": "eigen",
+      "title": "对角化",
+      "subtitle": "线性无关的特征向量",
+      "requires": [
+        "transform",
+        "multiplicity"
+      ],
+      "concept": "$n$ 阶矩阵在给定数域上可对角化，当且仅当能找到 $n$ 个线性无关的特征向量。以这些向量为列构造 $P$，就有 $A=PDP^{-1}$。",
+      "mistake": "以为特征多项式有重根就一定不能对角化，应检查特征空间维数。",
+      "practice": "$A=\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$ 能对角化吗？",
+      "answer": "不能。唯一的特征值是 $1$，其特征空间维数为 $1$。"
+    },
+    "matrixPower": {
+      "group": "eigen",
+      "title": "用对角化求矩阵幂",
+      "subtitle": "同一基底 · 对角元幂次",
+      "requires": [
+        "diagonal"
+      ],
+      "concept": "若 $A=PDP^{-1}$，则 $A^k=PD^kP^{-1}$。中间的 $P^{-1}P$ 抵消，$D^k$ 只需给各对角元分别取幂。",
+      "mistake": "把一般矩阵的幂理解成逐元素乘方，或把 $P,D,P^{-1}$ 分别取幂后相乘。",
+      "practice": "若 $A=P\\operatorname{diag}(2,-1)P^{-1}$，写出 $A^4$。",
+      "answer": "$A^4=P\\operatorname{diag}(16,1)P^{-1}$。"
+    },
+    "form": {
+      "group": "quadratic",
+      "title": "二次型写成对称矩阵",
+      "subtitle": "平方项 · 交叉项对半",
+      "requires": [
+        "matrix"
+      ],
+      "concept": "实二次型可写成 $x^TAx$，其中 $A$ 为实对称矩阵。平方项的系数填在对角线，交叉项 $x_ix_j$ 的系数由两个对称位置各分一半。",
+      "mistake": "把交叉项的系数完整填进两个对称位置，展开后多算一倍。",
+      "practice": "写出二次型 $2x^2+6xy+y^2$ 的对称矩阵。",
+      "answer": "$\\begin{pmatrix}2&3\\\\3&1\\end{pmatrix}$。"
+    },
+    "congruence": {
+      "group": "quadratic",
+      "title": "变量替换与合同变换",
+      "subtitle": "代入 x=Py · 左侧转置",
+      "requires": [
+        "form"
+      ],
+      "concept": "对 $x^TAx$ 作可逆变量替换 $x=Py$，新矩阵为 $P^TAP$。实二次型经过可逆换元后，标准形中的正、负、零平方项个数保持不变。",
+      "mistake": "套用相似变换 $P^{-1}AP$。只有 $P$ 正交时，才有 $P^{-1}=P^T$。",
+      "practice": "把 $2x^2+y^2$ 中的 $x$ 换成 $2u$、$y$ 换成 $v$，新二次型是什么？",
+      "answer": "$8u^2+v^2$，对应的矩阵是 $\\operatorname{diag}(8,1)$。"
+    },
+    "gram": {
+      "group": "quadratic",
+      "title": "Gram–Schmidt 正交化",
+      "subtitle": "去投影 · 归一化",
+      "requires": [
+        "inner",
+        "basis"
+      ],
+      "concept": "逐个处理线性无关向量，依次减去它在各个已得到的单位向量 $u_i$ 上的投影 $(u_i^Tv)u_i$，再归一化。得到的标准正交基张成同一个空间。",
+      "mistake": "只减去最近一个向量的投影，漏掉更早的正交方向。",
+      "practice": "先取 $u_1=(1,0)$，再处理 $v_2=(1,1)$，得到的第二个单位向量是什么？",
+      "answer": "$(0,1)$。"
+    },
+    "spectral": {
+      "group": "quadratic",
+      "title": "用正交换元化二次型",
+      "subtitle": "谱定理 · 正交特征基",
+      "requires": [
+        "diagonal",
+        "inner",
+        "congruence"
+      ],
+      "concept": "实对称矩阵可以写成 $A=QDQ^T$，其中 $Q$ 的列是标准正交特征向量。令 $x=Qy$ 得到标准形 $y^TDy$；重特征空间内需要把基取成标准正交基。",
+      "mistake": "把任意一组特征向量放进 $Q$，没有检查正交和单位长度。",
+      "practice": "二次型 $2x^2+2xy+2y^2$ 用正交换元化简后，两个平方项的系数是什么？",
+      "answer": "系数为 $3$ 和 $1$。取 $u=(x+y)/\\sqrt2$、$v=(x-y)/\\sqrt2$，得到 $3u^2+v^2$。"
+    },
+    "canonical": {
+      "group": "quadratic",
+      "title": "用配方法化为标准形",
+      "subtitle": "凑平方 · 可逆换元",
+      "requires": [
+        "congruence"
+      ],
+      "concept": "选择系数非零的平方项，将与该变量有关的交叉项一起配方，再对剩余变量重复。只有交叉项时，可先用和差换元生成平方项。",
+      "mistake": "认为配方得到的对角系数就是原矩阵的特征值。一般配方使用的变量替换可以是非正交的。",
+      "practice": "用配方法化简 $x^2+4xy+3y^2$。",
+      "answer": "$x^2+4xy+3y^2=(x+2y)^2-y^2$。令 $u=x+2y$、$v=y$，得到 $u^2-v^2$。"
+    },
+    "quadraticForm": {
+      "group": "quadratic",
+      "title": "正定性与判别",
+      "subtitle": "主轴 · 正特征值",
+      "requires": [
+        "form"
+      ],
+      "concept": "化为平方和后，可以从平方项系数判断二次型对非零向量的取值符号。二次型对所有非零 $x$ 都为正，当且仅当 $A$ 的全部特征值为正。",
+      "mistake": "只看矩阵主对角线上的元素为正，就断言矩阵正定。",
+      "practice": "二次型 $x^2-y^2$ 是正定的吗？",
+      "answer": "不是。取 $x=0,y=1$ 得到 $-1$，取 $x=1,y=0$ 得到 $1$。"
+    },
+    "principalMinors": {
+      "group": "quadratic",
+      "title": "用顺序主子式判正定",
+      "subtitle": "Sylvester 判据 · 逐阶检查",
+      "requires": [
+        "quadraticForm",
+        "determinant"
+      ],
+      "concept": "实对称矩阵正定，当且仅当左上角的各阶顺序主子式全部大于零。依次检查一阶到 $n$ 阶，任一为零或负便不能判为正定。",
+      "mistake": "只检查整个矩阵的行列式，或者直接把严格正定判据放宽到半正定。",
+      "practice": "用顺序主子式判断 $A=\\begin{pmatrix}1&2\\\\2&5\\end{pmatrix}$ 是否正定。",
+      "answer": "一阶顺序主子式为 $1$，二阶为 $5-4=1$，都为正，所以 $A$ 正定。"
+    }
+  }
+}

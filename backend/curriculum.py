@@ -9,7 +9,7 @@ from uuid import uuid4
 
 from fastapi import BackgroundTasks, Depends, HTTPException
 from pydantic import BaseModel, Field
-from . import chat_classroom, course_scope, tutor, usage
+from . import chat_classroom, course_scope, knowledge_graph, learning_profile, tutor, usage
 
 
 def now():
@@ -114,7 +114,10 @@ def generate(course, inputs):
             'required':['goal','assumptions','sections'],'additionalProperties':False}}}
     system=(
         prompt_text('curriculum_generate_1'))
-    result=tutor.call_tool(system,{'course':{k:course[k] for k in ('title','description')},'learning_request':inputs},[tool],max_tokens=6500)
+    context={'course':course,'_learning_profile':course.get('_learning_profile')}
+    objective=' '.join((inputs.get('goal', ''), inputs.get('scope', '')))
+    result=tutor.call_tool(system,{'course':{k:course[k] for k in ('title','description')},'learning_request':inputs,
+        **knowledge_graph.reference(context, objective), **learning_profile.reference(context, objective)},[tool],max_tokens=6500)
     if result.get('tool')!='plan_course':raise ValueError('模型未返回课程规划工具。')
     plan=validate(result.get('arguments'),inputs)
     course_scope.check(course,'\n'.join([plan['goal'],*(s['title']+'：'+s['objective'] for s in plan['sections'])]),kind='plan')
@@ -133,7 +136,9 @@ def register_routes(app, connect, lock, token_value, read_session, envelope, run
         try:
             with usage.scope(course_id=cid,job_id=job_id,agent='course_planner'):
                 course_scope.check(original_course,inputs['goal']+'\n'+inputs['scope'],kind='plan')
-                plan=generate(original_course,inputs)
+                with lock, connect() as db:
+                    topics=learning_profile.for_library(db, original_course['library_id'])['topics']
+                plan=generate({**original_course,'_learning_profile':topics},inputs)
         except HTTPException as exc:error=exc.detail
         except ValueError as exc:error=str(exc) if type(exc) is ValueError else '课程规划未能完成，请检查模型连接后重试。'
         except Exception:error='课程规划暂未完成，请稍后重试。'

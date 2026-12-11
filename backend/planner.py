@@ -3,6 +3,7 @@ from .prompt_store import text as prompt_text
 from uuid import uuid4
 import re
 from .tutor import configured, call_tool
+from . import knowledge_graph
 from .lecturer import TOPICS, current_task
 
 COURSE_ID = "determinant_3"
@@ -134,7 +135,8 @@ def context(state):
 def remote_decision(state):
     system=(prompt_text('planner_remote_decision_1'))
     system += prompt_text('planner_remote_decision_2')
-    decision=call_tool(system,context(state),tool_definitions(state))
+    graph=knowledge_graph.reference(state, COURSE_TITLE)
+    decision=call_tool(system,{**context(state), **graph},tool_definitions(state))
     return validate(state,decision)
 
 

@@ -179,8 +179,10 @@ if DIST.exists():
 @app.get("/digital-classroom")
 @app.get("/prompt-debug")
 @app.get("/exam-analysis")
+@app.get("/learning-profile")
 @app.get("/exam-ocr")
 @app.get("/knowledge-graph/quadratic-function")
+@app.get("/knowledge-graph/linear-algebra")
 def index():
     if not (DIST / "index.html").exists():
         raise HTTPException(503, "请先运行 npm run build，或打开 Vite 开发页面。")

@@ -1,0 +1,27 @@
+.learning-profile { max-width: 960px; margin: 0 auto; padding: 30px 24px; color: #243d33; font: 15px/1.6 system-ui, sans-serif; }
+.learning-profile a, .learning-profile summary { color: #28644b; }
+.learning-profile-back, .learning-profile-filter { display: inline-flex; align-items: center; gap: 8px; }
+.learning-profile > header { border-bottom: 1px solid #d7e3da; padding: 15px 0 22px; margin: 0 0 20px; }
+.learning-profile h1, .learning-profile h2, .learning-profile p { margin: 0; }
+.learning-profile > header h1 { font-size: 32px; }
+.learning-profile-filter { margin-bottom: 12px; }
+.learning-profile select, .learning-profile button { border: 1px solid #ccd9ce; border-radius: 7px; background: #fff; color: #243d33; padding: 5px 9px; font: inherit; }
+.learning-profile-topics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 13px; align-items: start; }
+.learning-profile-topics article, .learning-profile-empty { min-width: 0; border: 1px solid #d7e3da; background: #f8faf8; border-radius: 10px; padding: 13px 16px; overflow-wrap: anywhere; }
+.learning-profile-topics article > header { display: flex; align-items: start; justify-content: space-between; gap: 8px; }
+.learning-profile-topics h2, .learning-profile-empty h2 { font-size: 18px; }
+.learning-profile-topics article > p, .learning-profile article header p, .learning-profile-evidence time { font-size: 13px; color: #52685b; }
+.learning-profile-status { border-radius: 6px; padding: 3px 6px; background: #f8ecd7; color: #6c4b17; font-size: 12px; white-space: nowrap; }
+.learning-profile-status[data-status="independent"] { background: #e4f2e7; color: #28563e; }
+.learning-profile-status[data-status="assisted"] { background: #eaf0fa; color: #345078; }
+.learning-profile summary { cursor: pointer; margin-top: 6px; }
+.learning-profile-evidence { border-top: 1px solid #d7e3da; margin-top: 7px; padding-top: 7px; }
+.learning-profile-evidence p { margin: 4px 0; }
+.learning-profile-progress { margin-bottom: 18px; }
+.learning-profile-progress h2 { font-size: 18px; }
+.learning-profile-progress ul { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; }
+.learning-profile-progress li {
+  display: flex; flex-wrap: wrap; gap: 5px 12px; align-items: baseline;
+  padding: 7px 10px; border: 1px solid #d7e3da; border-radius: 7px; overflow-wrap: anywhere;
+}
+.learning-profile-progress li span { color: #52685b; font-size: 13px; }

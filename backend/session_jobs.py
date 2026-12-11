@@ -5,7 +5,7 @@ import logging
 from copy import deepcopy
 from uuid import uuid4
 
-from . import chat_classroom, curriculum, model_debug, plain_language, planner, planner_course_tools, usage
+from . import chat_classroom, curriculum, model_debug, plain_language, planner, planner_course_tools, usage, learning_profile
 from .errors import TeachingError, diagnostic, failure_text
 from .lecturer import current_task, remote_lecture
 from .lesson import message
@@ -111,6 +111,7 @@ def run_chat(sid, job_id, context):
     try:
         with LOCK, connect() as db:
             planner_course_tools.attach_context(db,sid,candidate)
+            candidate['_learning_profile']=learning_profile.learner_context(db, sid)
         if not configured(): raise TeachingError('configuration','model_unavailable','模型连接配置不完整。')
         with usage.scope(session_id=sid,job_id=job_id,agent='planner'),model_debug.scope(session_id=sid,job_id=job_id):
             chat_classroom.run(candidate)
@@ -133,6 +134,7 @@ def run_chat(sid, job_id, context):
         if latest.get('completed') or job.get('id')!=job_id or job.get('status')!='pending': return
         effect=candidate.pop('_course_effect',None)
         candidate.pop('_course_access',None)
+        candidate.pop('_learning_profile',None)
         if effect:
             db.execute('SAVEPOINT planner_course_effect')
             try:

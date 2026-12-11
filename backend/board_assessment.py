@@ -12,7 +12,7 @@ from fastapi import Depends, HTTPException
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-from . import assessment_agent, chat_classroom as chat, usage
+from . import assessment_agent, chat_classroom as chat, usage, learning_profile
 from .board_diagnostics import failure
 from .errors import TeachingError
 
@@ -107,10 +107,11 @@ def register_routes(app, connect, lock, read_session, token_value, board_for):
             record = {'id': str(uuid4()), 'agent': 'assessment', 'status': 'pending',
                       'source_message_id': source['id'], 'step_id': board['result']['steps'][-1]['id'],
                       'request': request, 'created_at': datetime.now(timezone.utc).isoformat()}
+            state['_learning_profile'] = learning_profile.learner_context(db, sid)
             revision = state['revision']; store(db, sid, board_id, record)
         try:
             with usage.scope(session_id=sid, agent='assessment', job_id=record['id']):
-                result = assessment_agent.run(chat.checked_call, chat.context(state), request['objective'], request=request)
+                result = assessment_agent.run(chat.checked_call, chat.context(state, request['objective']), request['objective'], request=request)
                 chat.check_course_output({**state, 'job': {'text': request['objective']}}, result['message'] + '\n' + result['question'])
             record.update(status='completed', message=result['message'], question=result['question'], objective=result['objective'],
                           private_question={'id': record['id'], 'question': result['question'], 'rubric': result['rubric'],
@@ -153,6 +154,7 @@ def register_routes(app, connect, lock, read_session, token_value, board_for):
                 raise HTTPException(409, '当前回答仍在检查，请稍候。')
             attempt = {'id': str(uuid4()), 'agent': 'assessment', 'assessment_id': record['id'], 'step_id': body.step_id,
                        'answer': body.answer.strip(), 'skipped': body.skip, 'status': 'pending'}
+            state['_learning_profile'] = learning_profile.learner_context(db, sid)
             revision = state['revision']
             db.execute('INSERT INTO digital_board_answers VALUES(?,?,?,?,?,?)',
                        (attempt['id'], sid, board_id, body.step_id, body.idempotency_key, json.dumps(attempt, ensure_ascii=False)))
@@ -161,7 +163,7 @@ def register_routes(app, connect, lock, read_session, token_value, board_for):
                 result = {'verdict': 'skipped', 'message': '已标记稍后再练，跳过不代表理解。', 'observation': '学生主动跳过，未取得作答证据。', 'next_suggestion': '记录为未测，后续安排补测。'}
             else:
                 with usage.scope(session_id=sid, agent='assessment', job_id=attempt['id']):
-                    result = assessment_agent.run(chat.checked_call, chat.context(state), record['objective'], body.answer.strip(),
+                    result = assessment_agent.run(chat.checked_call, chat.context(state, record['objective']), record['objective'], body.answer.strip(),
                                                   request=record['request'], question=record['private_question'])
             attempt.update(status='completed', verdict=result['verdict'], feedback=result['message'],
                            observation=result['observation'], next_suggestion=result['next_suggestion'])
@@ -177,7 +179,8 @@ def register_routes(app, connect, lock, read_session, token_value, board_for):
                         latest['evidence'].append({'id': attempt['id'], 'node_id': record['request']['node_id'],
                             'question_id': record['id'], 'question': record['question'], 'answer': body.answer.strip(),
                             'verdict': result['verdict'], 'observation': result['observation'], 'next_suggestion': result['next_suggestion'],
-                            'source': 'model_judgment', 'agent': 'assessment', 'delivery': 'whiteboard', 'board_id': board_id})
+                            'source': 'model_judgment', 'agent': 'assessment', 'delivery': 'whiteboard', 'board_id': board_id,
+                            **learning_profile.assessment_metadata(latest, record['objective'], record['question'])})
                     task = chat.handoff(latest, 'assessment', 'planner', record['objective'], '白板测评已反馈，请据此安排补讲、再测或继续。', result)
                     task.update(board_id=board_id, assessment_id=record['id'])
                     if result['verdict'] in ('not_answer', 'skipped'): task['evidence_ids'] = []

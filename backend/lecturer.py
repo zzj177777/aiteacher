@@ -4,6 +4,7 @@ from uuid import uuid4
 from .tutor import configured, complete
 from .teaching_session import initialize, unit
 from .teaching_content import PLANS
+from . import knowledge_graph
 
 TOPICS = {
     "triangular_method": {"title": "用行变换化上三角形", "objective": "理解先消元、再乘对角线、最后恢复原值的方法，准备自己做题。", "outline": ["认出主对角线下的三个目标位置", "用倍加逐个消元，必要时换行", "追踪原值与当前值的关系"], "local": "我们先看方法，再由你动手。上三角形的左下三个位置都是零：第2行第1列、第3行第1列、第3行第2列。通常先用第1行消去第一列下面两个数，再用第2行消去剩下的一个数。\n\n倍加不改变行列式；主元为零时可换行，但要变号。我们用 c 记录关系：原值 = c × 当前行列式。化成上三角形后，三个对角线元素相乘，再乘 c。\n\n接下来请你自己选第一步操作。我不会先替你算出整道题。"},
@@ -53,4 +54,5 @@ def remote_lecture(task, state):
         prompt_text('lecturer_remote_lecture_1')
     )
     data = {"task": {k:task[k] for k in ("id", "topic", "title", "objective", "focus", "constraints")}, "current_segment": {"index": session["segment_index"], "title": spec["title"], "objective": spec["objective"], "material": spec["remedy"] if session["generation_mode"] == "remedial" else spec["lesson"], "mode": session["generation_mode"]}, "teaching_session": {"completed_points": session["completed_points"], "latest_check_result": session["latest_check_result"], "open_questions": session["open_questions"], "used_example_ids": session["used_example_ids"]}, "classroom": {"matrix":state.get("matrix"), "factor":state.get("factor"), "recent_errors":state.get("mistakes", [])[-3:]}}
+    data.update(knowledge_graph.reference(state, task["title"]))
     return complete(system, data, max_tokens=800)
