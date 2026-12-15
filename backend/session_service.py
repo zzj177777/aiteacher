@@ -83,6 +83,8 @@ def create_session(body: CreateSession, authorization: str, teacher_style_token:
             title=(state['school_context']['stage_label']+state['school_context']['subject_label']+' · 自由小课') if state.get('school_context') else body.title.strip()
             courses.attach(db, sid, lid, body.course_id, title)
             state['course'] = courses.session_course(db, sid)
+            if courses.registered_session(db,sid):
+                token = token_value(authorization)
     return {"session_id": sid, "token": token, **envelope(state)}
 
 
@@ -124,6 +126,9 @@ def apply_session_event(sid: str, body: Event, token: str, teacher_style_token: 
         count = db.execute("SELECT COUNT(*) FROM events WHERE session_id=?", (sid,)).fetchone()[0]
         if count >= 500:
             raise HTTPException(422, "本次课堂操作较多，请开始新的学习会话。")
+        if body.type in ('study_lesson','study_variant','study_transfer') and state.get('study_target'):
+            from .quality import require_available
+            require_available(db,state['study_target'])
         style_config = teacher_styles.resolve(db, body.payload.get('style_id'), teacher_style_token) if state.get('mode') == 'chat' and body.type == 'chat_teacher_style' else None
         try:
             result = chat_classroom.event(state, body.type, body.payload, style_config=style_config) if state.get('mode') == 'chat' else apply_event(state, body.type, body.payload)

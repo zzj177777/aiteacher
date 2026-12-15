@@ -108,19 +108,32 @@ def arrange_classroom(sid, job_id, context):
 
 def run_chat(sid, job_id, context):
     candidate=deepcopy(context)
+    committed = context
+
+    def checkpoint(current):
+        nonlocal committed
+        snapshot = deepcopy({k:v for k,v in current.items() if not k.startswith('_')})
+        with LOCK, connect() as db:
+            latest = load_state(db, sid) or {}
+            active = latest.get('job') or {}
+            if latest.get('completed') or active.get('id') != job_id or active.get('status') != 'pending':
+                raise ValueError('任务已过期')
+            snapshot['revision'] = latest['revision'] + 1
+            save_state(db, sid, snapshot)
+        committed = snapshot
     try:
         with LOCK, connect() as db:
             planner_course_tools.attach_context(db,sid,candidate)
             candidate['_learning_profile']=learning_profile.learner_context(db, sid)
         if not configured(): raise TeachingError('configuration','model_unavailable','模型连接配置不完整。')
         with usage.scope(session_id=sid,job_id=job_id,agent='planner'),model_debug.scope(session_id=sid,job_id=job_id):
-            chat_classroom.run(candidate)
+            chat_classroom.run(candidate, checkpoint=checkpoint)
     except Exception as exc:
         failure=diagnostic(exc, getattr(exc,'agent',candidate['job'].get('stage_agent','planner')), str(uuid4()))
         failure['at']=now()
         logging.getLogger(__name__).error('chat_failure %s',json.dumps(failure,ensure_ascii=False))
-        # Keep the original turn intact when any stage fails; do not invent content.
-        candidate=deepcopy(context)
+        # Resume from the last committed grade or validated planner decision.
+        candidate=deepcopy(committed)
         candidate['job']['status']='failed'
         candidate['job']['error']=failure
         for m in candidate['messages']:
@@ -143,7 +156,7 @@ def run_chat(sid, job_id, context):
                 db.execute('RELEASE SAVEPOINT planner_course_effect')
             except Exception as exc:
                 db.execute('ROLLBACK TO SAVEPOINT planner_course_effect');db.execute('RELEASE SAVEPOINT planner_course_effect')
-                candidate=deepcopy(context)
+                candidate=deepcopy(committed)
                 detail=diagnostic(exc,'planner',str(uuid4()));detail['at']=now()
                 candidate['job'].update(status='failed',error=detail)
                 for m in candidate['messages']:

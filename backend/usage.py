@@ -44,6 +44,11 @@ def capture(result):
     if not isinstance(usage,dict):usage={}
     for key in ('prompt_tokens','completion_tokens','total_tokens','prompt_cache_hit_tokens','prompt_cache_miss_tokens'):
         record[key]=count(usage.get(key))
+    for target,source in [('prompt_tokens','input_tokens'),('completion_tokens','output_tokens')]:
+        if record[target] is None:
+            record[target]=count(usage.get(source))
+    if isinstance(usage.get('input_tokens_details'),dict):
+        record['prompt_cache_hit_tokens']=count(usage['input_tokens_details'].get('cached_tokens'))
 
 
 def price(record):
@@ -103,6 +108,10 @@ def summary(session_id=None,*,course_id=None):
         else:raise ValueError('A session or course scope is required.')
         records=[json.loads(row[0]) for row in rows]
     finally:db.close()
+    return aggregate(records)
+
+
+def aggregate(records):
     costs={}
     for record in records:
         if record['estimated_cost'] is not None:
@@ -113,3 +122,38 @@ def summary(session_id=None,*,course_id=None):
                 usage_unknown_calls=sum(r.get('prompt_tokens') is None or r.get('completion_tokens') is None for r in records),
                 unpriced_calls=sum(r['estimated_cost'] is None for r in records),estimated_costs=costs,
                 duration_ms=sum(r['duration_ms'] for r in records),recent_calls=records[-30:])
+
+
+def for_library(lid, sessions, courses):
+    """Aggregate only calls owned by this library, including unassigned exam pages."""
+    db = connect()
+    try:
+        rows = db.execute("""SELECT record FROM model_calls
+            WHERE session_id IN (SELECT value FROM json_each(?))
+            OR json_extract(record,'$.course_id') IN (SELECT value FROM json_each(?))
+            OR json_extract(record,'$.library_id')=?""",(json.dumps(sessions),json.dumps(courses),lid))
+        records = [json.loads(r[0]) for r in rows]
+    finally:
+        db.close()
+    return {**aggregate(records),'exam_calls':sum(r.get('agent')=='exam_analysis' for r in records)}
+
+
+def reserve_call():
+    """Optional server-wide UTC daily request budget, including failed attempts."""
+    from .errors import TeachingError
+    try:
+        limit = int(os.getenv('AI_DAILY_CALL_LIMIT') or 0)
+    except ValueError:
+        raise TeachingError('configuration','budget_invalid','请将每日请求上限设置为整数。') from None
+    if limit <= 0:
+        return
+    db = connect()
+    try:
+        with db:
+            db.execute('CREATE TABLE IF NOT EXISTS daily_calls(day TEXT PRIMARY KEY,calls INTEGER NOT NULL)')
+            day=datetime.now(timezone.utc).date().isoformat()
+            db.execute('INSERT OR IGNORE INTO daily_calls VALUES(?,0)',(day,))
+            if not db.execute('UPDATE daily_calls SET calls=calls+1 WHERE day=? AND calls<?',(day,limit)).rowcount:
+                raise TeachingError('provider_request','daily_limit','今日模型请求次数已达服务端上限。')
+    finally:
+        db.close()

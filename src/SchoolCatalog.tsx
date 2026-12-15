@@ -1,24 +1,41 @@
 import {useState,type ComponentType} from 'react';
-import {ArrowLeft,ArrowRight,Atom,BookOpen,Check,ChevronRight,Compass,Dumbbell,Earth,FlaskConical,GraduationCap,Languages,Leaf,Lightbulb,ListTree,MessageCircle,Monitor,Music,Palette,Search,ShieldCheck,Sigma,Sparkles,Sprout,Timer,Workflow,Wrench} from 'lucide-react';
+import {ArrowLeft,ArrowRight,Atom,BookOpen,Check,ChevronRight,Compass,Dumbbell,Earth,FlaskConical,GraduationCap,Languages,Leaf,Lightbulb,ListTree,MessageCircle,Monitor,Music,Palette,Search,ShieldCheck,Sigma,Sprout,Timer,Workflow,Wrench} from 'lucide-react';
 import {schoolStages,subjectsFor,type SchoolPath,type StageId} from './schoolCatalogData';
 import {quadraticGraphPath} from './quadraticKnowledge';
 import './school-catalog.css';
 
 const icons:Record<string,ComponentType<{size?:number;strokeWidth?:number}>>={languages:BookOpen,math:Sigma,english:Languages,science:Lightbulb,physics:Atom,chemistry:FlaskConical,biology:Leaf,history:Timer,geography:Earth,ethics:ShieldCheck,computing:Monitor,technology:Wrench,music:Music,art:Palette,pe:Dumbbell,labor:Sprout,practice:Compass};
 
+const hints:Record<string,string>={
+   chinese:'阅读理解 · 写作表达',math:'思维训练 · 解题方法',english:'词汇积累 · 听说读写',
+   physics:'力与运动 · 声光电',chemistry:'物质结构 · 化学反应',biology:'生物结构 · 生命活动',
+   geography:'自然地理 · 人文地理',history:'历史脉络 · 史料分析',ethics:'道德修养 · 法治观念',politics:'政治生活 · 经济社会',
+ };
+
 export function SchoolCourseEntry({stageId,onStage,onOpen}:{stageId:StageId;onStage:(id:StageId)=>void;onOpen:(path:SchoolPath)=>void}){
  const [query,setQuery]=useState('');
  const stage=schoolStages.find(item=>item.id===stageId)!;
- const subjects=subjectsFor(stageId).filter(item=>!query.trim()||(item.name+item.description).includes(query.trim()));
+ const subjects=subjectsFor(stageId).filter(item=>!query.trim()||(item.name+item.description+(hints[item.id]||'')).includes(query.trim()));
  function changeStage(id:StageId){onStage(id);setQuery('');}
- return <section className="school-entry" aria-label="学科课程入口">
-  <div className="school-entry-hero"><div><span className="school-eyebrow"><Sparkles size={14}/>每一门课，都可以有自己的起点</span><h1>想学什么，<br/><em>从这里开始。</em></h1><p>选学段，找科目。把想学的知识，一点点学明白。</p></div><div className="school-hero-art" aria-hidden="true"><span className="school-art-orbit"/><span className="school-art-spark">✦</span><div className="school-art-book rear">知 识</div><div className="school-art-book front"><small>KEEP YOUR CURIOSITY</small><GraduationCap size={48} strokeWidth={1.2}/><strong>学有所获</strong><span>每一步，都算数。</span></div><span className="school-art-label"><Sprout size={15}/>让好奇心带路</span></div></div>
-  <nav className="school-stage-grid" aria-label="选择学段">{schoolStages.map((item,i)=><button key={item.id} className={`school-stage${stageId===item.id?' active':''}`} aria-pressed={stageId===item.id} onClick={()=>changeStage(item.id)} data-stage-id={item.id}><span className="school-stage-number">0{i+1}</span><span><strong>{item.name}</strong><small>{item.range}</small></span><span className="school-stage-caption">{item.caption}</span><span className="school-stage-check">{stageId===item.id?<Check size={15}/>:<ChevronRight size={15}/>}</span></button>)}</nav>
-  <div className="school-subject-heading"><div><span className="school-eyebrow">{stage.name} · 学科导航</span><h2>选择一门想学的科目 <small>{stage.subjects.length}</small></h2></div><label className="school-search"><Search size={16}/><input aria-label="搜索科目" placeholder="找一门科目" value={query} onChange={e=>setQuery(e.target.value)}/></label></div>
-  <div className="school-filter-row"><span>{stage.subjects.length} 门科目 · {stage.range}</span><span>从一个科目，进入一个学期</span></div>
-  <div className="school-subject-grid">{subjects.map(item=>{const Icon=icons[item.icon]||BookOpen;return <button className={`school-subject school-tone-${item.tone}`} key={item.id} aria-label={`进入${stage.name}${item.name}`} data-subject-id={item.id} onClick={()=>onOpen({stage:stageId,subject:item.id})}><span className="school-subject-top"><span className="school-subject-icon"><Icon size={25} strokeWidth={1.5}/></span><ArrowRight size={17}/></span><strong>{item.name}</strong><p>{item.description}</p><span className="school-subject-bottom">{stage.range}<ChevronRight size={13}/></span></button>;})}</div>
-  {!subjects.length&&<div className="school-no-results"><Search size={25}/><h3>没有找到这门科目</h3><p>换个关键词，或查看全部科目。</p><button onClick={()=>setQuery('')}>查看全部科目</button></div>}
-  <p className="school-entry-note"><BookOpen size={14}/>每门科目都可直接开始自由小课；各年级的学期目录将逐步完善。</p>
+ return <section className="subject-shelf" aria-label="学科课程入口">
+  <div className="subject-header">
+   <h2>探索学科</h2>
+   <nav aria-label="选择学段">{schoolStages.map(item=><button key={item.id} aria-pressed={stageId===item.id}
+     onClick={()=>changeStage(item.id)} data-stage-id={item.id}>{item.name}</button>)}</nav>
+   <label><Search size={17}/><input type="search" aria-label="搜索科目" placeholder="搜索科目或内容" value={query} onChange={e=>setQuery(e.target.value)}/></label>
+  </div>
+  <div className="subject-grid">{subjects.map(item=>{
+    const Icon=icons[item.icon]||BookOpen;
+    return <button className="subject-tile" key={item.id} aria-label={'进入'+stage.name+item.name}
+        data-subject-id={item.id} onClick={()=>onOpen({stage:stageId,subject:item.id})}>
+      <strong>{item.name}</strong>
+      <span>{hints[item.id]||item.description}</span>
+      <b>进入学习 <ArrowRight size={16}/></b>
+      <i aria-hidden="true">{!['chinese','math','english'].includes(item.id)&&<Icon size={72} strokeWidth={1.4}/>}</i>
+    </button>;
+  })}</div>
+  {!subjects.length&&<div className="school-no-results"><Search size={25}/><h3>没有找到这门科目</h3><p>可以切换学段，或试试其他关键词。</p><button onClick={()=>setQuery('')}>查看全部科目</button></div>}
+
  </section>;
 }
 

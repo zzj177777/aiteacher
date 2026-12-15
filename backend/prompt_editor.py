@@ -1,5 +1,6 @@
 """Local developer-only prompt editing; never accept an arbitrary filesystem path."""
 import ipaddress
+import os
 
 from fastapi import APIRouter,Depends,HTTPException,Request
 from pydantic import BaseModel,Field
@@ -9,6 +10,8 @@ router=APIRouter(prefix='/api/prompt-editor',tags=['prompt-debug'])
 
 
 def local_editor(request:Request):
+    if os.getenv('AITEACHER_DISABLE_ADMIN')=='1':
+        raise HTTPException(403,'当前服务未启用管理工具。')
     try:local=ipaddress.ip_address(request.client.host).is_loopback if request.client else False
     except ValueError:local=False
     if not local or request.url.hostname not in ('127.0.0.1','localhost','::1'):

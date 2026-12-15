@@ -19,6 +19,10 @@ def run(call, classroom, objective, answer=None, *, request=None, question=None)
         fields['verdict'] = {'type': 'string', 'enum': VERDICTS}
         instruction = (
             prompt_text('assessment_agent_run_2'))
+    candidates = (classroom.get('knowledge_graph') or {}).get('candidates') or []
+    if answer is None and candidates:
+        fields['point_id']={'type':'string','enum':['none',*candidates]}
+        instruction += ' 根据考查的核心能力选择最相关候选知识点的 point_id，没有可靠匹配则填 none。'
     instruction += (
         prompt_text('assessment_agent_run_3'))
     # Other pending questions and their rubrics are irrelevant to this task.

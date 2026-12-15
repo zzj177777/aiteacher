@@ -117,10 +117,12 @@ def generate(course, inputs):
     context={'course':course,'_learning_profile':course.get('_learning_profile')}
     objective=' '.join((inputs.get('goal', ''), inputs.get('scope', '')))
     result=tutor.call_tool(system,{'course':{k:course[k] for k in ('title','description')},'learning_request':inputs,
-        **knowledge_graph.reference(context, objective), **learning_profile.reference(context, objective)},[tool],max_tokens=6500)
+        **knowledge_graph.reference(context, objective, overview=True), **learning_profile.reference(context, objective)},[tool],max_tokens=6500)
     if result.get('tool')!='plan_course':raise ValueError('模型未返回课程规划工具。')
     plan=validate(result.get('arguments'),inputs)
     course_scope.check(course,'\n'.join([plan['goal'],*(s['title']+'：'+s['objective'] for s in plan['sections'])]),kind='plan')
+    for section in plan['sections']:
+        section['topic'] = knowledge_graph.evidence_topic(context, section['title'], section['objective'])
     return plan
 
 

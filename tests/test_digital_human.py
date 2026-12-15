@@ -20,7 +20,7 @@ from backend import digital_human as dh
 
 class DigitalHumanTests(unittest.TestCase):
     def setUp(self):
-        env = patch.dict(os.environ, {'TTS_DEFAULT_VOICE': 'edge-xiaoxiao'})
+        env = patch.dict(os.environ, {'TTS_DEFAULT_VOICE': 'edge-xiaoxiao', 'TTS_DOUBAO_ONLY': 'false'})
         env.start(); self.addCleanup(env.stop)
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)

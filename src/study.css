@@ -1,0 +1,34 @@
+.study-tools{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.study-tools a,.study-tools select{border-radius:9px;border:1px solid #a0b7aa;background:transparent;padding:8px 14px;color:inherit;font:inherit;font-size:14px;cursor:pointer;text-decoration:none}
+button.study-start,.learning-profile button.study-start {display:inline-flex;align-items:center;background:#23634d;color:white;border:none;flex:none;padding:8px 12px;font-size:14px;line-height:1.45;border-radius:9px;cursor:pointer;gap:6px}
+button.study-start:disabled{opacity:.55;cursor:default}
+button.study-start:hover{background:#184635}
+.study-tools{margin:12px 0}
+.study-tools select{background:white;color:#24483d}
+.study-tools a{color:#23634d}
+.study-tools small[role=alert],.daily [role=alert]{color:#a13722}
+.study-scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:15px 0 25px}
+.study-scores>div{border-radius:12px;border:1px solid #d7e3da;background:#f5faf7;padding:12px 15px}
+.study-scores strong{display:block;font-size:22px}
+.study-dimension{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #e1e9df}
+.study-diagnosis{background:#fff4dd;color:#614920;border-radius:8px;padding:12px;margin:10px 0}
+.chat-app .teaching-shortcuts{flex-wrap:wrap}
+
+.account-page{max-width:570px}
+.account-page label,.account-page input{display:block;margin:12px 0}
+.account-page input{width:100%;border:1px solid #bdd0c4;padding:11px 14px;border-radius:8px;font:inherit;background:white;color:#253e34}
+.account-page button[aria-pressed=true]{background:#e2f3e8;border-color:#619580}
+.account-page [role=alert]{color:#b43931;padding:12px 0}
+.chat-app .chat-teacher-style>details>summary{cursor:pointer;font-size:14px;color:#386450;margin-bottom:8px}
+.chat-app.study-room .conversation-compose{position:static}
+.chat-app.study-room .teaching-shortcuts a{color:#275643}
+.chat-app.study-room .conversation{min-height:0}
+.chat-app.study-room .conversation-message{border-radius:10px}
+.chat-app.study-room .conversation-compose{border-radius:12px}
+
+@media(max-width:780px){.chat-app.study-room .chat-layout{display:flex;flex-direction:column}.chat-app.study-room .learning-sidebar{order:2;width:100%}.chat-app.study-room .conversation-column{width:100%}}
+.math-experiment{border-radius:12px;background:#eff6f1;color:#234536;padding:16px;margin:14px auto;max-width:420px}
+.math-experiment label{display:block;font-size:14px;margin:10px 0}
+.math-experiment svg{display:block;width:100%;overflow:hidden}
+.math-experiment input{accent-color:#23634d}
+.math-experiment input[type=range]{display:block;width:100%;margin:6px 0}

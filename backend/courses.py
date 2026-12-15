@@ -28,11 +28,17 @@ def initialize(db):
     CREATE INDEX IF NOT EXISTS course_sessions_library ON course_sessions(library_id,course_id);
     """)
     curriculum.initialize(db)
+    from . import evidence, accounts
+    evidence.initialize(db)
+    accounts.initialize(db)
 
 
 def library(db, token):
     row = db.execute('SELECT id FROM learning_libraries WHERE token_hash=?',
                      (hashlib.sha256(token.encode()).hexdigest(),)).fetchone()
+    if not row:
+        row = db.execute('SELECT library_id AS id FROM learner_devices WHERE token_hash=? AND expires>?',
+                         (hashlib.sha256(token.encode()).hexdigest(), now())).fetchone()
     if not row:
         raise HTTPException(404, '学习空间不存在或恢复凭据无效。')
     return row['id']
@@ -46,9 +52,17 @@ def course(db, cid, lid):
 
 
 def can_access_session(db, sid, token):
-    return db.execute('''SELECT 1 FROM course_sessions cs JOIN learning_libraries l
-        ON l.id=cs.library_id WHERE cs.session_id=? AND l.token_hash=?''',
-        (sid, hashlib.sha256(token.encode()).hexdigest())).fetchone() is not None
+    try:
+        lid = library(db,token)
+    except HTTPException:
+        return False
+    return db.execute('SELECT 1 FROM course_sessions WHERE session_id=? AND library_id=?',
+                      (sid,lid)).fetchone() is not None
+
+
+def registered_session(db, sid):
+    return db.execute('''SELECT 1 FROM course_sessions cs JOIN learner_accounts a
+        ON cs.library_id=a.library_id WHERE cs.session_id=?''',(sid,)).fetchone() is not None
 
 
 def session_course(db, sid):
@@ -66,6 +80,10 @@ def attach(db, sid, lid, cid, title):
             raise HTTPException(409, '这个小课已经归属于另一个学习空间。')
         return
     db.execute('INSERT INTO course_sessions VALUES(?,?,?,?,?)', (sid, lid, cid, title, now()))
+    from . import evidence
+    row = db.execute('SELECT state FROM sessions WHERE id=?', (sid,)).fetchone()
+    if row:
+        evidence.sync(db, sid, json.loads(row['state']))
 
 
 def summaries(db, lid):

@@ -1,7 +1,7 @@
 .qkg-elastic {
   border-top: 1px solid var(--qkg-line);
   border-radius: 0 0 15px 15px;
-  background: #f5f9f6;
+  background: #fafaff;
 }
 .qkg-elastic-toolbar {
   display: flex;
@@ -28,7 +28,7 @@
   height: clamp(420px, 56vw, 630px);
   overflow: hidden;
   cursor: grab;
-  background: radial-gradient(circle, #dbe7df 1px, transparent 1px) 0 0 / 18px 18px;
+  background: radial-gradient(circle, #dfdfec 1px, transparent 1px) 0 0 / 18px 18px;
   touch-action: none;
   -webkit-user-select: none;
   user-select: none;

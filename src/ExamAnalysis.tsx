@@ -1,7 +1,9 @@
 import {useEffect, useRef, useState, type ChangeEvent} from 'react';
-import {ArrowLeft, Download, FileImage, ScanText, Trash2, Upload} from 'lucide-react';
+import {Download, FileImage, ScanText, Trash2, Upload} from 'lucide-react';
 import RichText from './RichText';
 import './exam-analysis.css';
+import {ensureLearningLibrary} from './learningLibraryAccess';
+import {StudyButton,type StudyGoal} from './study';
 
 type TeachingSupport = {
   planning: {objective: string; prerequisites: string[]};
@@ -30,8 +32,9 @@ const maxBytes = 12 * 1024 * 1024;
 const maxPages = 12;
 
 async function analyzeImage(file: File, signal: AbortSignal): Promise<PageAnalysis> {
+  const {token}=await ensureLearningLibrary();
   const response = await fetch('/api/exam-analysis', {
-    method: 'POST', headers: {'Content-Type': file.type}, body: file, signal,
+    method: 'POST', headers: {'Content-Type': file.type,Authorization:'Bearer '+token}, body: file, signal,
   });
   const data = await response.json().catch(() => null);
   if (!response.ok || !Array.isArray(data?.questions) || !Array.isArray(data?.page_notes)) {
@@ -67,13 +70,18 @@ function TeachingBrief({support}: {support: TeachingSupport}) {
   </details>;
 }
 
-function QuestionCard({question, index}: {question: Question; index: number}) {
+function QuestionCard({question, index,mark,onMark}: {question: Question; index: number;mark:string;onMark:(v:string)=>void}) {
   return <article className="exam-question">
     <header>
       <h3>{question.number || `可见题目 ${index + 1}`}</h3>
       <span className={question.answer === null ? 'exam-review' : 'exam-tag'}>{question.answer === null ? '待核对' : '已分析'}</span>
     </header>
     <div className="exam-question-body">
+      {question.teaching_support&&<label className="study-tools">考试时的情况
+        <select value={mark} onChange={e=>onMark(e.target.value)}>
+          <option value="">暂不标记</option><option value="known">我会</option>
+          <option value="wrong">做错了</option><option value="guess">蒙对了</option><option value="unknown">完全不会</option>
+        </select></label>}
       <p><RichText text={question.stem}/></p>
       {question.choices.length > 0 && <ul className="exam-choices">{question.choices.map((choice, i) =>
         <li key={i}><strong>{choice.label}</strong> <RichText text={choice.text}/></li>)}</ul>}
@@ -94,6 +102,11 @@ function QuestionCard({question, index}: {question: Question; index: number}) {
 
 export default function ExamAnalysis() {
   const [pages, setPages] = useState<Page[]>([]);
+  const [marks,setMarks]=useState<Record<string,string>>({});
+  const goals:StudyGoal[]=pages.flatMap(p=>(p.analysis?.questions??[]).flatMap((q,i)=>{
+    const mark=marks[p.id+'-'+i];
+    return mark&&mark!=='known'&&q.teaching_support?[{mode:'exam' as const,question:q,self_report:mark}]:[];
+  }));
   const [selected, setSelected] = useState('');
   const [workingOn, setWorkingOn] = useState('');
   const [preview, setPreview] = useState('');
@@ -154,6 +167,7 @@ export default function ExamAnalysis() {
         updatePage(page.id, {error: undefined});
         try {
           const analysis = await analyzeImage(page.file, controller.signal);
+          setMarks(m=>Object.fromEntries(Object.entries(m).filter(([k])=>!k.startsWith(page.id+'-'))));
           updatePage(page.id, {analysis, error: undefined});
         } catch (failure) {
           if (controller.signal.aborted) break;
@@ -180,9 +194,7 @@ export default function ExamAnalysis() {
   }
 
   return <main className="exam-analysis">
-    <a className="exam-analysis-back" href="/"><ArrowLeft size={17}/>课程中心</a>
     <header className="exam-analysis-heading">
-      <h1>试卷分析</h1>
       <p>上传试卷原图，逐题查看题意、考点、解题步骤和参考答案。</p>
     </header>
     <input ref={input} type="file" accept={imageTypes.join(',')} multiple hidden onChange={onChoose}/>
@@ -193,6 +205,7 @@ export default function ExamAnalysis() {
       <h2>添加试卷图片</h2>
       <p>可拖入 JPG、PNG 或 WebP。每张最多 12 MB，跨页题可先合成一张图片。</p>
       <button className="exam-analysis-primary" onClick={() => input.current?.click()}><Upload size={16}/>选择图片</button>
+      <small>点击分析后，原图将发送至 DeepSeek。请先遮挡姓名、考号等个人信息。</small>
     </section> : <>
       <div className="exam-analysis-toolbar">
         <button disabled={!!workingOn || pages.length >= maxPages} onClick={() => input.current?.click()}><Upload size={16}/>添加图片</button>
@@ -202,6 +215,10 @@ export default function ExamAnalysis() {
         <span role="status">已分析 {completed} / {pages.length} 页</span>
       </div>
       <p className="exam-analysis-note">开始分析后，原图会发送至 DeepSeek。分析以印刷题目为准。</p>
+      {!!completed&&<div className="study-tools">
+        <StudyButton goals={goals} label={'安排专项诊断 · '+goals.length+' 题'}/>
+        <small>标记错题、蒙对和不会的题目。安排后保存所选题目和教学建议，进入第一节，其余可在首页继续。自评不计分。</small>
+      </div>}
       <nav className="exam-analysis-pages" aria-label="试卷页码">
         {pages.map((page, i) => <button key={page.id} aria-pressed={page.id === selected} title={page.file.name}
           onClick={() => setSelected(page.id)}>第 {i + 1} 页{page.error ? ' · 待重试' : ''}</button>)}
@@ -227,7 +244,7 @@ export default function ExamAnalysis() {
                 {active.analysis.page_notes.map((item, i) => <li key={i}>{item}</li>)}
               </ul>}
               {active.analysis.questions.length ? active.analysis.questions.map((question, i) =>
-                <QuestionCard key={`${active.id}-${i}`} question={question} index={i}/>) : <p>本页没有可分析的题目。</p>}
+                <QuestionCard key={`${active.id}-${i}`} question={question} index={i} mark={marks[active.id+'-'+i]||''} onMark={v=>setMarks(m=>({...m,[active.id+'-'+i]:v}))}/>) : <p>本页没有可分析的题目。</p>}
             </> : !active.error && workingOn !== active.id && <p>点击「分析本页」查看逐题结果。</p>}
           </div>
         </section>

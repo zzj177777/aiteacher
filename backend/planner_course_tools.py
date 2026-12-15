@@ -79,7 +79,7 @@ def records(db, lid):
 
 def attach_context(db, sid, state):
     # Assigned lessons and school-specific free lessons keep their original scope.
-    if state.get('section') or state.get('school_context'): return
+    if state.get('section') or state.get('school_context') or state.get('study_target'): return
     lid = owner(db, sid)
     if lid: state['_course_access'] = {'library_id': lid, 'courses': records(db, lid)}
 

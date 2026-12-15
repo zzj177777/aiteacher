@@ -1,9 +1,11 @@
 import {useEffect, useRef, useState} from 'react';
 import {ArrowLeft, ArrowRight, BookOpen, ChevronRight, CircleHelp, Focus, GitFork, Grid3X3, List, Orbit, Route} from 'lucide-react';
+import MathExperiment from './MathExperiment';
 import RichText from './RichText';
 import ElasticKnowledgeGraph from './ElasticKnowledgeGraph';
 import {LearningRoute, PrerequisiteMatrix, RelationFocus} from './KnowledgeGraphViews';
 import './quadratic-knowledge.css';
+import {colors,libraryRequest,StudyButton} from './study';
 
 const nodeWidth = 168;
 const nodeHeight = 56;
@@ -89,6 +91,13 @@ export function createKnowledgeGraph({groups, points, defaultPoint, title, subje
   }
 
   return function KnowledgeGraph() {
+    const graphId=window.location.pathname.split('/').pop()!;
+    type Progress={point_id:string;graph_id:string;status:string;status_label:string;attempt_count:number};
+    const [progress,setProgress]=useState<Record<string,Progress>>({});
+    const [profileError,setProfileError]=useState(false);
+    useEffect(()=>{let live=true;libraryRequest<{topics:Progress[]}>('profile').then(({topics})=>{
+      if(live)setProgress(Object.fromEntries(topics.filter(t=>t.graph_id===graphId&&t.point_id).map(t=>[t.point_id,t])));
+    }).catch(()=>{if(live)setProfileError(true);});return()=>{live=false;};},[graphId]);
     const [selected, setSelected] = useState(initialPoint);
     const [mode, setMode] = useState<ViewMode>(() => {
       const view = new URLSearchParams(window.location.search).get('view');
@@ -143,8 +152,8 @@ export function createKnowledgeGraph({groups, points, defaultPoint, title, subje
         style={mode === 'graph' ? {left: position.x, top: position.y, width: nodeWidth, height: nodeHeight} : undefined}
         onClick={() => selectFromMap(id)}
       >
-        <span className="qkg-node-dot" aria-hidden="true" />
-        <span className="qkg-node-label"><strong>{title}</strong><small>{subtitle}</small></span>
+        <span className="qkg-node-dot" style={{background:colors[progress[id]?.status]||"#a7b3b1"}} aria-hidden="true" />
+        <span className="qkg-node-label"><strong>{title}</strong><small>{progress[id]?.status_label||subtitle}</small></span>
       </button>;
     }
 
@@ -160,7 +169,7 @@ export function createKnowledgeGraph({groups, points, defaultPoint, title, subje
     const pointView = {groups: columns, points, selected, onSelect: select, onOpen: selectFromMap};
     return <main className="qkg">
       <header className="qkg-header">
-        <a href="/" className="qkg-back"><ArrowLeft size={17} aria-hidden="true" />课程中心</a>
+        <a href="/?home" className="qkg-back"><ArrowLeft size={17} aria-hidden="true" />课程中心</a>
         <span><BookOpen size={17} aria-hidden="true" />{subject}</span>
       </header>
       <div className="qkg-content">
@@ -210,7 +219,7 @@ export function createKnowledgeGraph({groups, points, defaultPoint, title, subje
             {mode === 'route' && <LearningRoute {...pointView}/>}
             {mode === 'focus' && <RelationFocus {...pointView} {...{prerequisites, next}}/>}
             {mode === 'matrix' && <PrerequisiteMatrix groups={columns} points={points} edges={edges} onOpen={selectFromMap}/>}
-            {mode === 'radial' && <ElasticKnowledgeGraph groups={columns} points={points} edges={edges} selected={selected}
+            {mode === 'radial' && <ElasticKnowledgeGraph progress={progress} groups={columns} points={points} edges={edges} selected={selected}
               onOpen={selectFromMap} title={title.replace(/知识图谱$/, '')}/>}
             {(mode === 'graph' || mode === 'list') &&
               <div className="qkg-map-note"><ArrowRight size={17} aria-hidden="true" />{mode === 'graph'
@@ -224,7 +233,14 @@ export function createKnowledgeGraph({groups, points, defaultPoint, title, subje
               <h2 id="qkg-point-title" ref={detailHeading} tabIndex={-1} aria-live="polite">{point.title}</h2>
             </div>
             <div className="qkg-detail-content">
+              <p>{profileError?'档案暂时不可用':progress[selected]?progress[selected].status_label+' · '+progress[selected].attempt_count+' 次作答':'尚无测评记录'}</p>
+              <div className="study-tools">
+                <StudyButton goals={[{graph_id:graphId,point_id:selected,mode:'diagnostic'}]} label="独立练习"/>
+                <StudyButton goals={[{graph_id:graphId,point_id:selected,mode:'lesson'}]} label="针对性补课"/>
+                {progress[selected]&&<a href={'/learning-profile#'+selected}>作答记录</a>}
+              </div>
               <p className="qkg-concept"><RichText text={point.concept} /></p>
+              <MathExperiment key={selected} point={selected}/>
               <div className="qkg-mistake">
                 <h3><CircleHelp size={16} aria-hidden="true" />常见错法</h3>
                 <p><RichText text={point.mistake} /></p>

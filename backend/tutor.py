@@ -119,6 +119,7 @@ def request_completion(body, *, timeout=45):
     if urlparse(os.environ["AI_API_URL"]).hostname == "api.deepseek.com":
         body["thinking"] = {"type": "disabled"}
     req = Request(os.environ["AI_API_URL"], data=json.dumps(body).encode(), headers={"Content-Type": "application/json", "Authorization": "Bearer " + os.environ["AI_API_KEY"]})
+    usage.reserve_call()
     model_debug.capture_request(body)
     try:
         with urlopen(req, timeout=timeout) as response:

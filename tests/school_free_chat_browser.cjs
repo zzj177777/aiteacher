@@ -4,7 +4,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE_PATH||'D:/vibe coding/Dee
 const base=process.env.SCHOOL_CHAT_TEST_URL||'http://127.0.0.1:8017',out=path.resolve(__dirname,'../.verification');
 fs.mkdirSync(out,{recursive:true});
 (async()=>{
- const browser=await chromium.launch({channel:'msedge',headless:true});
+ const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'msedge',headless:true});
  try{
   const page=await browser.newPage({viewport:{width:1440,height:1080},reducedMotion:'reduce'}),errors=[];
   page.on('pageerror',e=>errors.push(e.message));

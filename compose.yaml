@@ -1,0 +1,13 @@
+services:
+  teacher:
+    build: .
+    env_file: .env
+    environment:
+      AITEACHER_DISABLE_ADMIN: "1"
+    ports:
+      - "127.0.0.1:8012:8000"
+    volumes:
+      - learning:/opt/teacher/data
+    restart: unless-stopped
+volumes:
+  learning:

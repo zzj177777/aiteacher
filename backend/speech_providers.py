@@ -33,14 +33,21 @@ VOICES = {
 }
 
 
+def enabled_voices():
+    if os.getenv('TTS_DOUBAO_ONLY', '').strip().lower() in {'true', '1', 'yes'}:
+        return {key: voice for key, voice in VOICES.items() if voice['provider'] == 'doubao'}
+    return VOICES
+
+
 def default_voice():
-    value = os.getenv('TTS_DEFAULT_VOICE', 'edge-xiaoxiao')
-    return value if value in VOICES else 'edge-xiaoxiao'
+    voices = enabled_voices()
+    value = os.getenv('TTS_DEFAULT_VOICE', '').strip()
+    return value if value in voices else next(iter(voices))
 
 
 def resolve_voice(voice_id=None):
     voice_id = voice_id or default_voice()
-    if voice_id not in VOICES:
+    if voice_id not in enabled_voices():
         raise HTTPException(422, '未找到这个朗读音色，请重新选择。')
     voice = {'id': voice_id, **VOICES[voice_id]}
     if voice['provider'] == 'doubao':
@@ -59,7 +66,7 @@ def voice_catalog(edge_ready):
             {'id': key, 'name': value['name'], 'provider': value['provider'],
              'model': value.get('model', 'doubao-seed-tts-3.0') if value['provider'] == 'doubao' else None,
              'available': edge_ready if value['provider'] == 'edge' else bool(os.getenv('DOUBAO_TTS_API_KEY', '').strip())}
-            for key, value in VOICES.items()
+            for key, value in enabled_voices().items()
         ],
     }
 

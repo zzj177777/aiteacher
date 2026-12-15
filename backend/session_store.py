@@ -39,6 +39,8 @@ def initialize():
         CREATE TABLE IF NOT EXISTS events(session_id TEXT NOT NULL, event_key TEXT NOT NULL, kind TEXT NOT NULL, payload TEXT NOT NULL, response TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY(session_id,event_key));
         """)
         courses.initialize(db)
+        from . import quality
+        quality.initialize(db)
         teacher_styles.initialize(db)
 
 
@@ -52,12 +54,16 @@ def load_state(db, sid):
 
 
 def save_state(db, sid, state):
+    from . import evidence
+    evidence.sync(db, sid, state)
     db.execute("UPDATE sessions SET state=? WHERE id=?", (json.dumps(state, ensure_ascii=False), sid))
 
 
 def read_session(db, sid, token):
     row = db.execute("SELECT * FROM sessions WHERE id=?", (sid,)).fetchone()
-    if not row or not (secrets.compare_digest(row["token_hash"], hashlib.sha256(token.encode()).hexdigest()) or courses.can_access_session(db, sid, token)):
+    session_access = (row and secrets.compare_digest(row['token_hash'], hashlib.sha256(token.encode()).hexdigest())
+                      and not courses.registered_session(db, sid))
+    if not row or not (session_access or courses.can_access_session(db, sid, token)):
         raise HTTPException(404, "课堂不存在或恢复凭据无效。")
     state = json.loads(row["state"])
     state['course'] = courses.session_course(db, sid)

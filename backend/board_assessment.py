@@ -12,7 +12,7 @@ from fastapi import Depends, HTTPException
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-from . import assessment_agent, chat_classroom as chat, usage, learning_profile
+from . import knowledge_graph, assessment_agent, chat_classroom as chat, usage, learning_profile
 from .board_diagnostics import failure
 from .errors import TeachingError
 
@@ -64,7 +64,9 @@ def register_routes(app, connect, lock, read_session, token_value, board_for):
                    'DO UPDATE SET id=excluded.id,record=excluded.record', (record['id'], sid, bid, json.dumps(record, ensure_ascii=False)))
 
     def save_state(db, sid, state):
+        from . import evidence
         state['revision'] += 1
+        evidence.sync(db, sid, state)
         db.execute('UPDATE sessions SET state=? WHERE id=?', (json.dumps(state, ensure_ascii=False), sid))
 
     def board_ready(board):
@@ -113,7 +115,8 @@ def register_routes(app, connect, lock, read_session, token_value, board_for):
             with usage.scope(session_id=sid, agent='assessment', job_id=record['id']):
                 result = assessment_agent.run(chat.checked_call, chat.context(state, request['objective']), request['objective'], request=request)
                 chat.check_course_output({**state, 'job': {'text': request['objective']}}, result['message'] + '\n' + result['question'])
-            record.update(status='completed', message=result['message'], question=result['question'], objective=result['objective'],
+            record['topic'] = knowledge_graph.evidence_topic(state, result['objective'], result['question'],selected=result.get('point_id'))
+            record.update(status='completed', asked_at=datetime.now(timezone.utc).isoformat(), message=result['message'], question=result['question'], objective=result['objective'],
                           private_question={'id': record['id'], 'question': result['question'], 'rubric': result['rubric'],
                                             'objective': result['objective'], 'node_id': request['node_id']})
         except Exception as exc:
@@ -152,6 +155,7 @@ def register_routes(app, connect, lock, read_session, token_value, board_for):
             rows = db.execute('SELECT record FROM digital_board_answers WHERE session_id=? AND board_id=?', (sid, board_id)).fetchall()
             if any(json.loads(r['record']).get('status') == 'pending' for r in rows):
                 raise HTTPException(409, '当前回答仍在检查，请稍候。')
+            submitted_at=datetime.now(timezone.utc).isoformat()
             attempt = {'id': str(uuid4()), 'agent': 'assessment', 'assessment_id': record['id'], 'step_id': body.step_id,
                        'answer': body.answer.strip(), 'skipped': body.skip, 'status': 'pending'}
             state['_learning_profile'] = learning_profile.learner_context(db, sid)
@@ -176,11 +180,18 @@ def register_routes(app, connect, lock, read_session, token_value, board_for):
                     attempt.update(status='failed', error='课堂已变化，本次结果未计入学习证据，请重试。')
                 else:
                     if result['verdict'] not in ('not_answer', 'skipped'):
+                        helped = any(json.loads(r['record']).get('verdict') == 'not_answer'
+                                     for r in rows)
+                        if db.execute("SELECT 1 FROM sqlite_master WHERE name='digital_board_detours'").fetchone():
+                            helped = helped or bool(db.execute(
+                                "SELECT 1 FROM digital_board_detours WHERE session_id=? AND board_id=? AND json_extract(record,'$.status')='completed' AND json_extract(record,'$.created_at')>=?",
+                                (sid, board_id, record.get('asked_at') or record.get('created_at') or '')).fetchone())
                         latest['evidence'].append({'id': attempt['id'], 'node_id': record['request']['node_id'],
-                            'question_id': record['id'], 'question': record['question'], 'answer': body.answer.strip(),
+                            'hint_used': helped, 'question': record['question'], 'answer': body.answer.strip(),
                             'verdict': result['verdict'], 'observation': result['observation'], 'next_suggestion': result['next_suggestion'],
                             'source': 'model_judgment', 'agent': 'assessment', 'delivery': 'whiteboard', 'board_id': board_id,
-                            **learning_profile.assessment_metadata(latest, record['objective'], record['question'])})
+                            **learning_profile.assessment_metadata(latest, record['objective'], record['question'],
+                                topic=record.get('topic'), question_id=record['id'], assisted=helped, asked_at=record.get('asked_at'), answered_at=submitted_at)})
                     task = chat.handoff(latest, 'assessment', 'planner', record['objective'], '白板测评已反馈，请据此安排补讲、再测或继续。', result)
                     task.update(board_id=board_id, assessment_id=record['id'])
                     if result['verdict'] in ('not_answer', 'skipped'): task['evidence_ids'] = []

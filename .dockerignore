@@ -1,0 +1,17 @@
+.git
+.env*
+node_modules
+.venv
+.verification
+dist
+data
+**/__pycache__
+*.sqlite*
+*.log
+*.pem
+*.key
+**/*ocr*
+src/ExamOcr.tsx
+src/ExamRegionOcr.tsx
+src/examOcrRequest.ts
+backend/exam_vision.swift

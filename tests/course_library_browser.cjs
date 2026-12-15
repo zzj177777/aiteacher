@@ -7,7 +7,7 @@ const base=process.env.COURSE_TEST_URL||'http://127.0.0.1:8014';
 const output=path.resolve(__dirname,'../.verification');
 (async()=>{
  fs.mkdirSync(output,{recursive:true});
- const browser=await chromium.launch({channel:'msedge',headless:true});
+ const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'msedge',headless:true});
  try{
   const context=await browser.newContext({viewport:{width:1440,height:1100},reducedMotion:'reduce'}),page=await context.newPage(),errors=[];
   page.on('pageerror',error=>errors.push(error.message));
@@ -43,7 +43,10 @@ const output=path.resolve(__dirname,'../.verification');
   await page.locator(`[data-session-id="${sid}"]`).getByRole('heading',{name:'二元一次方程',exact:true}).waitFor();
   await page.locator(`[data-session-id="${sid}"]`).getByRole('button',{name:/二元一次方程/}).click();
   await page.getByRole('region',{name:'课堂对话'}).waitFor();
-  assert.equal(await page.locator('.conversation-message').count(),before.messages.length);
+  const messages=page.locator('.conversation-message');
+  assert.equal(await messages.count(),before.messages.filter(message=>message.kind!=='handoff').length);
+  await page.getByRole('checkbox',{name:'显示 Agent 交接'}).check();
+  assert.equal(await messages.count(),before.messages.length);
   await page.reload();await page.getByRole('region',{name:'课堂对话'}).waitFor();
   const restored=(await api(`/api/sessions/${sid}`,null,library.token)).snapshot;
   assert.deepEqual(restored.plan,before.plan);assert.equal(restored.revision,before.revision);

@@ -2,11 +2,13 @@ import {forceCollide, forceLink, forceManyBody, forceSimulation, forceX, forceY}
 import {Minus, Plus, RotateCcw} from 'lucide-react';
 import {useEffect, useId, useMemo, useRef, useState, type PointerEvent} from 'react';
 import './elastic-knowledge-graph.css';
+import {colors} from './study';
 
 type Group = {id: string; label: string; points: readonly string[]};
 type Point = {title: string; group: string};
 type Edge = {source: string; target: string};
 type Props = {
+  progress:Record<string,{status:string;status_label:string}>;
   groups: readonly Group[];
   points: Readonly<Record<string, Point>>;
   edges: readonly Edge[];
@@ -93,7 +95,7 @@ function edgeEnd(target: Node, source: Node) {
 
 type Gesture = {pointer: number; start: Position; last: Position; node?: Node; moved: boolean};
 
-export default function ElasticKnowledgeGraph({groups, points, edges, selected, onOpen, title}: Props) {
+export default function ElasticKnowledgeGraph({progress,groups, points, edges, selected, onOpen, title}: Props) {
   const scene = useMemo(() => createScene(groups, points, edges, title), [groups, points, edges, title]);
   const [focusGroup, setFocusGroup] = useState<string | null>(null);
   const [view, setView] = useState(fullView);
@@ -207,10 +209,11 @@ export default function ElasticKnowledgeGraph({groups, points, edges, selected, 
           onClick={event => {if (event.detail === 0) activate(node);}}
           onKeyDown={event => {if (event.key === 'Enter' || event.key === ' ') {event.preventDefault(); activate(node);}}}>
           <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={node.kind === 'point' ? 12 : 17}/>
+          {node.kind==='point'&&<circle cx={w/2-4} cy={-h/2+4} r={6} fill={colors[progress[node.id]?.status]||'#a7b3b1'} stroke="white"><title>{progress[node.id]?.status_label||'尚未测评'}</title></circle>}
           <text textAnchor="middle" dominantBaseline="central">{node.label}</text>
         </g>;
       })}
     </svg>
-    <p className="qkg-elastic-legend">实线是章节归属，虚线箭头是先修关系。</p>
+    <p className="qkg-elastic-legend">实线是章节归属，虚线箭头是先修关系。灰色未测，红色需练习，黄色有辅助，蓝色需复测，绿色有多题独立证据。</p>
   </section>;
 }

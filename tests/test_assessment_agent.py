@@ -168,6 +168,8 @@ class WhiteboardAssessmentTests(unittest.TestCase):
         self.assertEqual(self.call(self.base+'/assessment')[1]['id'],q['id'])
         self.assertEqual(self.answer(q,'5','answer-retry')[1]['verdict'],'correct')
         self.assertEqual([e['verdict'] for e in self.state()['evidence']],['incorrect','correct'])
+        self.assertTrue(self.state()['evidence'][1]['assisted'])
+        self.assertEqual(self.state()['evidence'][1]['retry_count'],1)
         self.assertEqual(chat.current_node(self.state())['status'],'current')
 
     def test_skip_and_requests_for_help_are_not_mastery_or_wrong_answer(self):

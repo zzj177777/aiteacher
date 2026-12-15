@@ -16,7 +16,7 @@ def frames(*items):
 
 class SpeechProviderTests(unittest.TestCase):
     def setUp(self):
-        env = patch.dict(os.environ, {'DOUBAO_TTS_API_KEY': 'fixture-private-key', 'TTS_DEFAULT_VOICE': 'doubao-silang'})
+        env = patch.dict(os.environ, {'DOUBAO_TTS_API_KEY': 'fixture-private-key', 'TTS_DEFAULT_VOICE': 'doubao-silang', 'TTS_DOUBAO_ONLY': 'false'})
         env.start(); self.addCleanup(env.stop)
         self.voice = sp.resolve_voice('doubao-silang')
         self.audio = b'fixture-mp3' * 50
@@ -84,6 +84,15 @@ class SpeechProviderTests(unittest.TestCase):
         self.assertEqual(error.exception.status_code, 503)
         with self.assertRaises(HTTPException) as error: sp.resolve_voice('arbitrary-voice')
         self.assertEqual(error.exception.status_code, 422)
+
+    def test_doubao_only_excludes_edge_even_when_installed(self):
+        with patch.dict(os.environ, {'TTS_DOUBAO_ONLY': 'true', 'TTS_DEFAULT_VOICE': 'edge-xiaoxiao'}):
+            catalog = sp.voice_catalog(True)
+            self.assertEqual(catalog['default_voice'], 'doubao-silang')
+            self.assertEqual(sp.resolve_voice()['id'], catalog['default_voice'])
+            self.assertTrue(all(v['provider'] == 'doubao' for v in catalog['voices']))
+            with self.assertRaises(HTTPException):
+                sp.resolve_voice('edge-xiaoxiao')
 
     def test_catalog_contains_no_credentials(self):
         catalog = sp.voice_catalog(False)

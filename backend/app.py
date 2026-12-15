@@ -4,6 +4,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from . import chat_classroom, courses, curriculum, digital_board, digital_human, materials, model_debug, plain_language, teacher_styles, usage
+from . import study, accounts, quality
 from .exam_analysis import router as exam_analysis_router
 from .lesson import public_state
 from .prompt_editor import router as prompt_editor_router
@@ -72,6 +73,10 @@ def get_session(sid: str, token=Depends(token_value)):
 
 
 courses.register_routes(app, connect, LOCK, token_value)
+study.register(app, connect, LOCK, token_value)
+study.register_diagnosis(app, connect, LOCK, token_value)
+accounts.register(app, connect, LOCK, token_value)
+quality.register(app, connect, LOCK, token_value)
 digital_human.register_routes(app, connect, LOCK, read_session, token_value)
 digital_board.register_routes(app, connect, LOCK, read_session, token_value)
 curriculum.register_routes(app, connect, LOCK, token_value, read_session, envelope, run_chat)
@@ -180,6 +185,8 @@ if DIST.exists():
 @app.get("/prompt-debug")
 @app.get("/exam-analysis")
 @app.get("/learning-profile")
+@app.get("/account")
+@app.get("/admin")
 @app.get("/exam-ocr")
 @app.get("/knowledge-graph/quadratic-function")
 @app.get("/knowledge-graph/linear-algebra")

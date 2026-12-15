@@ -1,5 +1,5 @@
 /** Shared browser-owned learning space for text and digital classrooms. */
-export type LearningLibraryAccess={library_id:string;token:string};
+export type LearningLibraryAccess={username?:string;library_id:string;token:string};
 const key='aiteacher.learning.library.v1';
 let initializing:Promise<LearningLibraryAccess>|null=null;
 
@@ -23,3 +23,8 @@ export async function connectLearningSession(credential:{session_id:string;token
  if(!response.ok||result.rejected?.includes(credential.session_id))throw new Error('当前会话未连接到这个学习空间，课程管理工具暂不可用。');
  return access;
 }
+
+// Close stale views when another tab switches learners.
+if(typeof window!=='undefined')window.addEventListener('storage',e=>{
+ if(e.key===key&&e.oldValue!==null)window.location.replace('/?home');
+});

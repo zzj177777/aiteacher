@@ -1,5 +1,6 @@
 """Read the printed questions in an exam photo with DeepSeek vision."""
 
+from . import usage
 import base64
 import json
 import os
@@ -129,10 +130,16 @@ def deepseek_key():
     return ""
 
 
-def call_vision(image: bytearray, image_type: str, key: str) -> PageAnalysis:
+@usage.metered
+def call_vision(image: bytearray, image_type: str, key: str, *, model="deepseek-flash") -> PageAnalysis:
+    from .errors import TeachingError
+    try:
+        usage.reserve_call()
+    except TeachingError as exc:
+        raise HTTPException(429, exc.message) from None
     encoded = base64.b64encode(image).decode("ascii")
     payload = {
-        "model": "deepseek-flash",
+        "model": model,
         "instructions": INSTRUCTIONS,
         "input": [{"role": "user", "content": [
             {"type": "input_image", "image_url": f"data:{image_type};base64,{encoded}", "detail": "original"},
@@ -172,6 +179,7 @@ def call_vision(image: bytearray, image_type: str, key: str) -> PageAnalysis:
         raise HTTPException(502, "分析结果过大，请将本页分成较小的图片。")
     try:
         result = json.loads(raw)
+        usage.capture(result)
         status = result["status"]
         if status == "incomplete":
             reason = (result.get("incomplete_details") or {}).get("reason")
@@ -210,7 +218,16 @@ async def analyze(request: Request, response: Response):
             image_type == "image/webp" and not image.startswith(b"RIFF")
         ):
             raise HTTPException(422, "文件内容与图片格式不符，请重新选择。")
-        result = await run_in_threadpool(call_vision, image, image_type, key)
+        from .session_store import LOCK, connect
+        from .courses import library
+        from .session_service import token_value
+        lid = None
+        auth = request.headers.get('authorization')
+        if auth:
+            with LOCK,connect() as db:
+                lid = library(db,token_value(auth))
+        with usage.scope(agent='exam_analysis', library_id=lid):
+            result = await run_in_threadpool(call_vision, image, image_type, key, model='deepseek-flash')
     finally:
         SLOTS.release()
     response.headers["Cache-Control"] = "no-store"
