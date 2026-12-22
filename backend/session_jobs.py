@@ -6,6 +6,7 @@ from copy import deepcopy
 from uuid import uuid4
 
 from . import chat_classroom, curriculum, model_debug, plain_language, planner, planner_course_tools, usage, learning_profile
+from .student_memory import classroom as memory
 from .errors import TeachingError, diagnostic, failure_text
 from .lecturer import current_task, remote_lecture
 from .lesson import message
@@ -125,6 +126,7 @@ def run_chat(sid, job_id, context):
         with LOCK, connect() as db:
             planner_course_tools.attach_context(db,sid,candidate)
             candidate['_learning_profile']=learning_profile.learner_context(db, sid)
+            candidate['_student_memory']=memory.for_session(db, sid)
         if not configured(): raise TeachingError('configuration','model_unavailable','模型连接配置不完整。')
         with usage.scope(session_id=sid,job_id=job_id,agent='planner'),model_debug.scope(session_id=sid,job_id=job_id):
             chat_classroom.run(candidate, checkpoint=checkpoint)
@@ -148,6 +150,7 @@ def run_chat(sid, job_id, context):
         effect=candidate.pop('_course_effect',None)
         candidate.pop('_course_access',None)
         candidate.pop('_learning_profile',None)
+        candidate.pop('_student_memory',None)
         if effect:
             db.execute('SAVEPOINT planner_course_effect')
             try:

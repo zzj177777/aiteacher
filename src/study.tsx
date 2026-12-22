@@ -1,10 +1,11 @@
 import {useEffect, useRef, useState} from 'react';
 import {ArrowRight, ListChecks, ChartSpline, Grid2X2, ChevronRight, Target} from 'lucide-react';
+import {api,type Dashboard} from './coach/model';
 import {ensureLearningLibrary} from './learningLibraryAccess';
 import './study.css';
 
 type Mode='diagnostic'|'lesson'|'review'|'exam'|'transfer';
-export type StudyGoal={graph_id?:string; point_id?:string; evidence_id?:string; mode:Mode; question?:unknown; self_report?:string};
+export type StudyGoal={paper_id?:string;item_id?:string;item_revision?:number;graph_id?:string; point_id?:string; evidence_id?:string; mode:Mode; question?:unknown; self_report?:string};
 type Session={title:string;session_id:string;mode:Mode};
 type Review={title:string;next_action:string;recent_evidence:{id:string}[]};
 type Today={pending:Session[];reviews:Review[]};
@@ -38,7 +39,14 @@ export function TodayPanel(){
   const [data,setData]=useState<Today>(),[error,setError]=useState('');
   useEffect(()=>{let live=true;libraryRequest<Today>('today').then(d=>{if(live)setData(d);})
     .catch(()=>{if(live)setError('暂时无法加载任务，请刷新重试。');});return()=>{live=false;};},[]);
-  const total=(data?.pending.length||0)+(data?.reviews.length||0);
+  const [java,setJava]=useState<Dashboard>();
+  useEffect(()=>{
+    let live=true;
+    ensureLearningLibrary().then(a=>api<Dashboard>(a.token,'/dashboard'))
+      .then(d=>{if(live)setJava(d);}).catch(()=>{});
+    return ()=>{live=false;};
+  },[]);
+  const total=(data?.pending.length||0)+(data?.reviews.length||0)+(java?.due||0);
   return <section className="home-panel daily" aria-label="今日学习">
     <div className="panel-header">
       <h2><ListChecks/>{data&&!total?'推荐练习':'今日任务'}{total>0&&<small>{total}</small>}</h2>
@@ -46,6 +54,8 @@ export function TodayPanel(){
     </div>
     {error&&<p role="alert">{error}</p>}
     {!data&&!error&&<p role="status">正在读取任务…</p>}
+    {!!java?.due&&<a className="task-row" href="/java-practice?due=1"><i><Target/></i>
+      <span>Java 面试陪练<small>{java.due} 道题到期重写</small></span><ChevronRight size={17}/></a>}
     {data&&!total&&<>
       <a className="task-row" href="/knowledge-graph/linear-algebra#determinantProperties">
         <i><Grid2X2/></i><span>行列式的性质<small>线性代数 · 行变换</small></span><ChevronRight size={17}/>

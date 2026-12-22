@@ -13,6 +13,8 @@ from pathlib import Path
 from fastapi import HTTPException
 
 from . import chat_classroom, courses, curriculum, teacher_styles
+from .student_memory import classroom as memory
+from .student_memory.engine import initialize as initialize_memory
 from .teaching_session import upgrade_legacy
 from .tutor import ROOT
 
@@ -39,6 +41,11 @@ def initialize():
         CREATE TABLE IF NOT EXISTS events(session_id TEXT NOT NULL, event_key TEXT NOT NULL, kind TEXT NOT NULL, payload TEXT NOT NULL, response TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY(session_id,event_key));
         """)
         courses.initialize(db)
+        from . import exam_papers
+        exam_papers.initialize(db)
+        from . import exam_bank
+        exam_bank.initialize(db)
+        initialize_memory(db)
         from . import quality
         quality.initialize(db)
         teacher_styles.initialize(db)
@@ -56,6 +63,7 @@ def load_state(db, sid):
 def save_state(db, sid, state):
     from . import evidence
     evidence.sync(db, sid, state)
+    memory.sync(db, sid, state)
     db.execute("UPDATE sessions SET state=? WHERE id=?", (json.dumps(state, ensure_ascii=False), sid))
 
 

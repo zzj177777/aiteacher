@@ -18,8 +18,15 @@ export default function TextbookLibrary({semesterId,onBack,backLabel}:{semesterI
  const text=query.trim().toLocaleLowerCase();
  const books=(catalog?.books||[]).filter(book=>(!grade||book.grade===Number(grade))&&(!term||book.term===Number(term))&&(!text||[book.title,book.grade_label,book.volume,book.series,book.publisher].join(' ').toLocaleLowerCase().includes(text)));
  return <main className="textbook-library">
-  <header className="textbook-header"><div><span className="textbook-logo"><LibraryBig size={23}/></span><strong>教材资料库</strong><small>小学数学 · 人教版</small></div><button onClick={onBack}><ArrowLeft size={16}/>{backLabel}</button></header>
-  <section className="textbook-hero"><div><span className="textbook-eyebrow">TEXTBOOK LIBRARY</span><h1>课本有出处，<br/><em>学习有参照。</em></h1><p>一至六年级 · 上下册 · 官方来源</p></div><div className="textbook-hero-note"><BookOpen size={28}/><strong>{catalog?.local_book_count?`${catalog.local_book_count} 册已有本地教材`:'收藏可靠的课本'}</strong><p>本地存档可直接阅读和下载 PDF。<br/>历史教材与当前目录分开标记。</p></div></section>
+  <header className="textbook-header"><div><span className="textbook-logo"><LibraryBig size={23}/></span><strong>教材资料库</strong><small>{semesterId?"小学数学 · 人教版":"大学笔记 · 小学教材"}</small></div><button onClick={onBack}><ArrowLeft size={16}/>{backLabel}</button></header>
+  {!semesterId&&<section className="university-notes" aria-label="大学笔记">
+   <div><span>大学数学 · 原创笔记</span><h2>线性代数</h2>
+    <p>行列式、矩阵、向量、线性方程组、特征值与特征向量、二次型</p>
+    <p>38 节知识讲解与例题 · 72 道分层习题及解析 · 支持全文检索</p>
+   </div>
+   <a target="_blank" rel="noopener noreferrer" href="/assets/notes/linear-algebra.html">阅读笔记<ArrowUpRight size={16}/></a>
+  </section>}
+  <section className="textbook-hero"><div><span className="textbook-eyebrow">TEXTBOOK LIBRARY</span><h1>课本有出处，<br/><em>学习有参照。</em></h1><p>小学数学 · 人教版 · 一至六年级上下册</p></div><div className="textbook-hero-note"><BookOpen size={28}/><strong>{catalog?.local_book_count?`${catalog.local_book_count} 册已有本地教材`:'收藏可靠的课本'}</strong><p>本地存档可直接阅读和下载 PDF。<br/>历史教材与当前目录分开标记。</p></div></section>
   <section className="textbook-content" aria-label="教材检索">
    <div className="textbook-filters"><label className="textbook-search"><Search size={18}/><input aria-label="搜索教材名称" placeholder="搜索名称、年级或出版社" value={query} onChange={e=>setQuery(e.target.value)}/></label><label>年级<select aria-label="筛选年级" value={grade} onChange={e=>setGrade(e.target.value)}><option value="">全部年级</option>{gradeNames.map((name,i)=><option value={i+1} key={name}>{name}</option>)}</select></label><label>册次<select aria-label="筛选册次" value={term} onChange={e=>setTerm(e.target.value)}><option value="">上下册</option><option value="1">上册</option><option value="2">下册</option></select></label><button className="textbook-reset" onClick={()=>{setGrade('');setTerm('');setQuery('');}}>查看全部</button></div>
    {error?<div className="textbook-empty" role="alert"><p>{error}</p><button onClick={()=>setRetry(value=>value+1)}>重新加载</button></div>:!catalog?<p className="textbook-empty" role="status">正在读取教材索引…</p>:<>
@@ -33,7 +40,7 @@ export default function TextbookLibrary({semesterId,onBack,backLabel}:{semesterI
      </div>
     </article>)}</div>
     {!books.length&&<div className="textbook-empty"><BookOpen size={28}/><h3>没有找到匹配的教材</h3><p>试试更换年级，或清空搜索条件。</p></div>}
-    <footer className="textbook-source"><a href={catalog.source.url} target="_blank" rel="noopener noreferrer">目录来源：{catalog.source.name}<ExternalLink size={13}/></a><p>本地教材按来源版本独立保存，含官方历史专题与公开镜像存档。具体版次请以课本版权页为准。</p><p>当前搜索范围为教材名称等索引信息；PDF 尚未进行正文检索入库，AI 暂不能检索其正文。</p></footer>
+    <footer className="textbook-source"><a href={catalog.source.url} target="_blank" rel="noopener noreferrer">目录来源：{catalog.source.name}<ExternalLink size={13}/></a><p>本地教材按来源版本独立保存，含官方历史专题与公开镜像存档。具体版次请以课本版权页为准。</p><p>小学教材仅检索名称等索引信息；PDF 尚未进行正文检索入库，AI 暂不能检索其正文。</p></footer>
    </>}
   </section>
  </main>;

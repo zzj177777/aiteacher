@@ -80,14 +80,27 @@ fs.mkdirSync(out,{recursive:true});
   await go(second,'/account');await click(second,'退出当前账号');await home(second);
   await go(second,'/learning-profile');await second.getByText('还没有测评记录').waitFor();
   await go(page,'/learning-profile');await page.getByText('有困难',{exact:true}).waitFor();
-  await page.route('**/api/exam-analysis',route=>route.fulfill({json:{questions:[{
+  const question={
    number:'1',stem:'二次方程的两根之积是多少？',choices:[],main_skill:'韦达定理',supporting_skills:[],
    key_step:null,figure:null,answer:'6',solution_steps:[],missing_information:[],teaching_support:{
     planning:{objective:'韦达定理',prerequisites:[]},lesson:{outline:['识别系数'],common_pitfalls:['符号'],checkpoint:'系数是什么？'},
-    assessment:{variation:'更换数据',rubric:['正确应用公式']}}}],page_notes:[]}}));
+    assessment:{variation:'更换数据',rubric:['正确应用公式']}}};
+  const mockPage={id:'page',name:'page.png',mime:'image/png',mode:null,items:[],page_notes:[]};
+  const mockPaper={id:'paper',title:'练习',pages:[mockPage]};
+  await page.route(/\/api\/exam-papers(?:\/|$)/,route=>{
+   const req=route.request();
+   if(req.method()==='GET'&&req.url().endsWith('/file'))return route.fulfill({contentType:'image/png',body:Buffer.from('fixture')});
+   if(req.method()==='GET')return route.fulfill({json:[]});
+   if(req.url().includes('?mode=analyze')){
+    mockPage.mode='analyze';
+    mockPage.items=[{id:'q',mark:'',question}];
+   }
+   if(req.method()==='PATCH')mockPage.items[0].mark=req.postDataJSON().mark;
+   return route.fulfill({json:mockPaper});
+  });
   await go(page,'/exam-analysis');
   await page.locator('input[type=file]').setInputFiles({name:'page.png',mimeType:'image/png',buffer:Buffer.from('fixture')});
-  await click(page,'分析未完成页');await page.getByLabel('考试时的情况').selectOption('guess');
+  await click(page,'转录并分析');await page.getByLabel('考试时的情况').selectOption('guess');
   await click(page,'安排专项诊断 · 1 题');await page.getByText('试卷自评只用于安排诊断',{exact:false}).waitFor();
   await go(page,'/learning-profile');
   await page.locator('.learning-profile-topics article').first().waitFor();

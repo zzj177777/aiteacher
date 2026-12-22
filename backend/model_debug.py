@@ -15,7 +15,7 @@ LIMIT=30
 MAX_TEXT=700000
 _scope=ContextVar('model_debug_scope',default={})
 _call=ContextVar('model_debug_call',default=None)
-_private={'authorization','api_key','access_token','token','token_hash','rubric','private_rubric',
+_private={'student_memory','_student_memory','authorization','api_key','access_token','token','token_hash','rubric','private_rubric',
           'reasoning_content','reasoning','chain_of_thought'}
 
 

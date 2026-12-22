@@ -1,0 +1,19 @@
+.ja-title .ja-settings {font-size:12px;color:var(--muted)}
+.ja-settings svg {width:15px}
+.jc .local-settings {width:min(414px,calc(100% - 20px));max-width:none;max-height:calc(100dvh - 20px);padding:20px;border:1px solid #e5e4fb;border-radius:19px;color:var(--ink);box-shadow:0 18px 40px #24225521;scrollbar-width:thin}
+.local-settings::backdrop {background:#ececf7e0;backdrop-filter:blur(4px)}
+.local-settings b,.local-settings label[for] {display:flex;gap:6px;align-items:center}
+.local-settings b svg,.local-settings label svg {color:var(--accent)}
+.local-settings>.jc-line b {color:var(--accent);font-size:16px}
+.local-settings h2 {margin:17px 0 4px;font-size:19px}
+.local-settings p {margin:5px 0 14px;line-height:1.65}
+.local-settings input,.local-settings select,.local-settings .jc-primary,.local-settings .local-alt {width:100%}
+.local-settings input,.local-settings select {margin:5px 0 10px}
+.local-settings label {font-weight:600}
+.local-settings a,.local-settings button {font-size:13px}
+.local-settings .jc-primary {margin:16px 0 6px}
+.local-settings small {line-height:1.7}
+.local-settings section {border-top:1px solid var(--line);padding-top:13px;margin-top:14px}
+.local-settings section b {font-size:13px;margin-bottom:5px}
+.local-settings section button {margin-top:7px;color:var(--muted);font-size:12px}
+.local-settings [role=status] {color:var(--accent)}

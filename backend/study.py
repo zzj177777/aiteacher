@@ -19,6 +19,9 @@ class Goal(BaseModel):
     mode: Literal['lesson','diagnostic','review','transfer','exam'] = 'diagnostic'
     evidence_id: str | None = Field(None, max_length=120)
     question: Question | None = None
+    paper_id: str | None = None
+    item_id: str | None = None
+    item_revision: int | None = None
     self_report: Literal['wrong','guess','unknown','known'] | None = None
 
 
@@ -69,7 +72,12 @@ def target(goal, profile):
 
 
 def prepare(db, lid, goal, profile):
-    topic, brief = target(goal,profile)
+    queue=None
+    if goal.mode=='exam' and goal.item_id:
+        from . import exam_learning
+        topic,brief,queue=exam_learning.plan(db,lid,goal,profile)
+    else:
+        topic, brief = target(goal,profile)
     title = topic.get('point_title') or topic.get('objective') or '专项练习'
     state = chat.new_state()
     state.update(study_target=topic, study_brief=brief)
@@ -81,7 +89,11 @@ def prepare(db, lid, goal, profile):
     if brief.get('diagnosis'):
         d=brief['diagnosis']
         state['messages'][0]['text'] += ' 先想一想：'+d['diagnostic_question']
-    if goal.mode == 'exam':
+    if queue:
+        state['exam_route']=dict(target=topic,queue=queue,total=len(queue))
+        state['messages'][0]['text']='第 '+brief['source']['number']+' 题 · '+topic['objective']+'。自评不计分，先检查解题步骤。'
+        exam_learning.ask(state)
+    elif goal.mode == 'exam':
         state['messages'][0]['text'] += ' 试卷自评只用于安排诊断。点击「AI 出一道诊断题」开始。'
     elif topic.get('point_id'):
         from .quality import require_available
@@ -114,7 +126,7 @@ def start(db, lid, body):
         if prior['digest'] != digest:
             raise HTTPException(409,'同一个请求标识不能用于不同任务。')
         return json.loads(prior['result'])
-    profile = learning_profile.for_library(db,lid)['topics'] if any(g.evidence_id for g in body.goals) else []
+    profile = learning_profile.for_library(db,lid)['topics'] if any(g.evidence_id or g.item_id for g in body.goals) else []
     try:
         tasks = [prepare(db,lid,g,profile) for g in body.goals if g.self_report!='known']
     except ValueError as exc:

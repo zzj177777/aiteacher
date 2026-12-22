@@ -14,10 +14,12 @@ const ExamAnalysis = lazy(() => import('./ExamAnalysis'));
 const DigitalClassroom = lazy(() => import('./DigitalClassroom'));
 const PromptWorkbench = lazy(() => import('./PromptWorkbench'));
 
+const JavaCoach=lazy(()=>import('./coach/JavaCoach'));
 const Account=lazy(()=>import('./Account'));
 const Admin=lazy(()=>import('./Admin'));
 
 const pages = {
+  '/java-practice': {title:'Java 面试陪练',Component:JavaCoach},
   '/account': {title:'我的账号',Component:Account},
   '/admin': {title:'教学管理',Component:Admin},
   [quadraticGraphPath]: {title: '二次函数知识图谱', Component: QuadraticKnowledgeGraph},
@@ -35,7 +37,7 @@ if (page) document.title = `${page.title} · AI 私教`;
 createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     {page ? <Suspense fallback={<p>正在打开{page.title}…</p>}>
-      {['/account','/learning-profile','/exam-analysis','/exam-ocr'].includes(location.pathname)
+      {['/java-practice','/account','/learning-profile','/exam-analysis','/exam-ocr'].includes(location.pathname)
         ? <StudentShell title={page.title}><page.Component /></StudentShell>
         : <page.Component />}
     </Suspense> : <CourseLibrary />}

@@ -62,3 +62,39 @@
   .exam-analysis-grid { grid-template-columns: minmax(0, 1fr); }
   .exam-analysis-preview { max-height: 52vh; overflow: auto; }
 }
+
+.exam-history { margin-top:28px; }
+.exam-history h2, .exam-paper-title h2 { font-size:19px; margin:0; overflow-wrap:anywhere; }
+.exam-history h2 span { color:var(--exam-muted); font-size:14px; font-weight:500; }
+.exam-history > p { color:var(--exam-muted); padding:16px 0; }
+.exam-history article,.exam-paper-title,.exam-tabs,.exam-paper-title span { display:flex; gap:10px; align-items:center; }
+.exam-history article { margin-top:12px; border:1px solid var(--exam-line); padding:8px 14px 8px 6px; background:white; border-radius:14px; }
+.exam-history .exam-open { flex:1; min-width:0; padding:10px; text-align:left; border:0; gap:14px; }
+.exam-history .exam-open span { flex:1; min-width:0; overflow-wrap:anywhere; font-size:15px; }
+.exam-history .exam-open small { display:block; color:var(--exam-muted); margin-top:4px; }
+.exam-open b,.exam-open svg,.exam-empty svg { flex:none; color:var(--accent); }
+.exam-paper-title { flex-wrap:wrap; margin-bottom:16px; }
+.exam-paper-title span { font-size:13px; color:#24785a; gap:5px; margin-left:auto; }
+.exam-files { margin-bottom:18px; }
+.exam-analysis-pages { margin-top:12px; }
+.exam-tabs { gap:3px; flex-wrap:wrap; }
+.exam-tabs button { border-color:transparent; }
+.exam-tabs button[aria-pressed=true] { color:var(--accent-dark); background:var(--lavender); font-weight:650; }
+.exam-analysis-panel > header { flex-wrap:wrap; }
+.exam-analysis-preview { max-height:74vh; overflow:auto; }
+.exam-analysis-results, .exam-question-body { grid-template-columns:minmax(0,1fr); }
+.exam-analysis-results :is(.formula-inline,.formula-block,.katex-display) { max-width:100%; overflow-x:auto; }
+.exam-analysis-results .formula-inline { display:inline-block; vertical-align:middle; }
+.exam-empty { display:grid; gap:15px; justify-items:center; text-align:center; padding:42px 12px; color:var(--exam-muted); }
+.exam-transcript { padding:8px; white-space:pre-wrap; line-height:1.95; }
+.exam-transcript button { display:block; margin-top:22px; }
+.exam-analysis .exam-analysis-error { padding:12px; background:#fff5e6; border-radius:10px; margin:10px 0; }
+@media(min-width: 741px) { .exam-source { position:sticky; top:16px; } }
+@media(max-width:740px) {
+  .exam-analysis-preview { max-height:44vh; }
+  .exam-history .exam-open { gap:8px; }
+  .exam-open b { display:none; }
+  .exam-paper-title h2 { order:3; width:100%; }
+  .exam-analysis-pages { flex-wrap:nowrap; overflow:auto; padding-bottom:5px; }
+  .exam-analysis-pages button { flex:none; }
+}

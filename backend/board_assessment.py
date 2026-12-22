@@ -13,6 +13,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from . import knowledge_graph, assessment_agent, chat_classroom as chat, usage, learning_profile
+from .student_memory import classroom as memory
 from .board_diagnostics import failure
 from .errors import TeachingError
 
@@ -67,6 +68,7 @@ def register_routes(app, connect, lock, read_session, token_value, board_for):
         from . import evidence
         state['revision'] += 1
         evidence.sync(db, sid, state)
+        memory.sync(db, sid, state)
         db.execute('UPDATE sessions SET state=? WHERE id=?', (json.dumps(state, ensure_ascii=False), sid))
 
     def board_ready(board):
@@ -110,6 +112,7 @@ def register_routes(app, connect, lock, read_session, token_value, board_for):
                       'source_message_id': source['id'], 'step_id': board['result']['steps'][-1]['id'],
                       'request': request, 'created_at': datetime.now(timezone.utc).isoformat()}
             state['_learning_profile'] = learning_profile.learner_context(db, sid)
+            state['_student_memory'] = memory.for_session(db, sid)
             revision = state['revision']; store(db, sid, board_id, record)
         try:
             with usage.scope(session_id=sid, agent='assessment', job_id=record['id']):
@@ -159,6 +162,7 @@ def register_routes(app, connect, lock, read_session, token_value, board_for):
             attempt = {'id': str(uuid4()), 'agent': 'assessment', 'assessment_id': record['id'], 'step_id': body.step_id,
                        'answer': body.answer.strip(), 'skipped': body.skip, 'status': 'pending'}
             state['_learning_profile'] = learning_profile.learner_context(db, sid)
+            state['_student_memory'] = memory.for_session(db, sid)
             revision = state['revision']
             db.execute('INSERT INTO digital_board_answers VALUES(?,?,?,?,?,?)',
                        (attempt['id'], sid, board_id, body.step_id, body.idempotency_key, json.dumps(attempt, ensure_ascii=False)))

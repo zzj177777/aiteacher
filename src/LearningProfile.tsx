@@ -1,9 +1,11 @@
 import {useEffect, useState} from 'react';
 import {BookOpen} from 'lucide-react';
+import {api,describe,fmt,type Dashboard} from './coach/model';
 import RichText from './RichText';
 import {ensureLearningLibrary} from './learningLibraryAccess';
 import './learning-profile.css';
 import {libraryRequest,StudyButton} from './study';
+import StudentMemory from './StudentMemory';
 
 type Evidence = {diagnosis?:{source?:string;hypothesis?:string;evidence?:string;confidence?:string;error_type:string;diagnostic_question:string;prerequisite_id?:string;prerequisite_title?:string;suggested_lesson?:string};assisted:boolean;repeat:boolean;status:string;id: string; assessed_at: string | null; question: string; answer: string; observation: string};
 type Count={total:number;correct:number};
@@ -31,6 +33,7 @@ export default function LearningProfile() {
     try{await libraryRequest('diagnose/'+encodeURIComponent(id),{});setRetry(i=>i+1);}
     catch(e){setDiagnosticError((e as Error).message);}finally{setAnalyzing('');}
   }
+  const [java,setJava]=useState<Dashboard>();
   const [metrics,setMetrics]=useState<Record<string, Count>>({});
   const [topics, setTopics] = useState<Topic[] | null>(null);
   const [sessions, setSessions] = useState<StudySession[]>([]);
@@ -43,6 +46,7 @@ export default function LearningProfile() {
     void (async () => {
       try {
         const {token} = await ensureLearningLibrary();
+        void api<Dashboard>(token,'/dashboard').then(d=>{if(!controller.signal.aborted)setJava(d);}).catch(()=>{});
         const response = await fetch('/api/learning-library/profile', {
           headers: {Authorization: `Bearer ${token}`}, signal: controller.signal,
         });
@@ -66,8 +70,15 @@ export default function LearningProfile() {
 
   return <main className="learning-profile">
     <header><p>查看课堂进度、作答记录和测评反馈。</p></header>
+    <StudentMemory/>
     {error && <p role="alert">{error} <button onClick={() => {setError(''); setRetry(attempt => attempt + 1);}}>重试</button></p>}
     {!error && !topics && <p role="status">正在读取学习档案…</p>}
+    {java&&java.attempts>0&&<section className="learning-profile-progress">
+      <h2><a href="/java-practice">Java 面试陪练</a> · {java.passed}/100 自报通过</h2>
+      <p>{java.attempts} 次练习 · <a href="/java-practice?due=1">{java.due} 题待复习</a></p>
+      <ul>{java.recent.map(r=><li key={r.id}><a href={'/java-practice?round='+r.id}>{r.title}</a>
+        <span>{describe(r)} · {fmt(r.seconds)} · 提示 {r.hints} 次</span></li>)}</ul>
+    </section>}
     {sessions.length > 0 && <section className="learning-profile-progress" aria-labelledby="learning-progress-title">
       <h2 id="learning-progress-title">近期课堂进度</h2>
       <ul>{sessions.map(session => <li key={session.id}>
@@ -78,7 +89,7 @@ export default function LearningProfile() {
     </section>}
     {topics?.length === 0 && <div className="learning-profile-empty">
       <BookOpen size={25} aria-hidden="true"/>
-      <h2>还没有测评记录</h2>
+      <h2>{java?.attempts?'还没有课堂测评记录':'还没有测评记录'}</h2>
       <p>在课堂或白板上提交作答，测评完成后结果会出现在这里。</p>
       <a className="ui-primary" href="/?home">去学习</a>
     </div>}

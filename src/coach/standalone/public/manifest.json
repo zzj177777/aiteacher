@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Java 陪练 · 独立版",
+  "version": "1.0.0",
+  "minimum_chrome_version": "116",
+  "description": "力扣中国站 Hot 100 侧栏助手。用自己的 DeepSeek 密钥讨论思路、分析 Java 代码和模拟面试。练习记录保存在本机。",
+  "permissions": ["sidePanel", "scripting", "storage"],
+  "host_permissions": ["https://leetcode.cn/*", "https://api.deepseek.com/*"],
+  "content_security_policy": {"extension_pages": "script-src 'self'; object-src 'none'; connect-src https://api.deepseek.com; base-uri 'none'"},
+  "background": {"service_worker": "worker.js"},
+  "action": {"default_title": "打开 Java 陪练 · 独立版"},
+  "side_panel": {"default_path": "index.html"}
+}

@@ -368,13 +368,13 @@ main.chat-app :is(.conversation-message,.learning-route,.conversation-compose,.c
   background:white;box-shadow:var(--panel-shadow);border:1px solid var(--stroke);border-radius:14px
 }
 main.chat-app .conversation-message {padding:17px 20px}
-main.chat-app .conversation-message>div:first-child {flex-wrap:wrap;gap:5px 12px}
-main.chat-app .conversation-message>div>strong {display:flex;align-items:center;gap:8px;color:#24786c;font-size:14px}
-main.chat-app .conversation-message>div>strong::before {content:'';border-radius:50%;width:8px;height:8px;background:currentColor}
-main.chat-app .conversation-message.lecturer>div>strong {color:var(--accent-dark)}
-main.chat-app .conversation-message.assessment>div>strong {color:#ae640e}
+main.chat-app .conversation-message>.conversation-message-header {flex-wrap:wrap;gap:5px 12px}
+main.chat-app .conversation-message>.conversation-message-header>strong {display:flex;align-items:center;gap:8px;color:#24786c;font-size:14px}
+main.chat-app .conversation-message>.conversation-message-header>strong::before {content:'';border-radius:50%;width:8px;height:8px;background:currentColor}
+main.chat-app .conversation-message.lecturer>.conversation-message-header>strong {color:var(--accent-dark)}
+main.chat-app .conversation-message.assessment>.conversation-message-header>strong {color:#ae640e}
 main.chat-app .conversation-message.student {background:#ebe9ff;border-color:#e2e0fc}
-main.chat-app .conversation-message.student>div>strong {color:#4e46ab}
+main.chat-app .conversation-message.student>.conversation-message-header>strong {color:#4e46ab}
 main.chat-app .route-graph .current button,main.chat-app .intake-card button[aria-pressed=true],main.chat-app .intake-goal.selected {
   color:var(--accent-dark);background:#f4f3ff;border-color:#b6b0f4;box-shadow:none
 }

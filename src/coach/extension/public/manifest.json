@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "AI 私教 · Java 面试陪练",
+  "version": "1.4.0",
+  "minimum_chrome_version": "116",
+  "description": "跟随力扣 Hot 100 当前题，讨论思路、引导教学、按需分析 Java 代码、练习算法与 Java 八股面试并讲解原理。",
+  "permissions": ["sidePanel", "scripting", "storage"],
+  "host_permissions": ["https://leetcode.cn/*", "http://127.0.0.1/*"],
+  "background": {"service_worker": "worker.js"},
+  "action": {"default_title": "打开 Java 面试陪练"},
+  "side_panel": {"default_path": "index.html"}
+}

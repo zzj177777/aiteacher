@@ -1,11 +1,24 @@
 import React,{lazy,Suspense,useEffect,useId,useRef,useState} from 'react';
+import type {ModelFields} from './teachingModel';
 import '../node_modules/jsxgraph/distrib/jsxgraph.css';
+import './teaching-lab.css';
+
+const TeachingLab=lazy(()=>import('./TeachingLab'));
+const modelNames:ReadonlyMap<string,string>=new Map([
+  ['model_lab','互动实验'],['animate_scene','分步动画'],['draw_geometry','几何画板'],
+]);
 
 const TeachingMindmap=lazy(()=>import('./TeachingMindmap'));
 
-export type DrawingSpec={id:string;tool:string;title:string;caption:string;engine:string;expression?:string;x_min?:number;x_max?:number;y_min?:number;y_max?:number;a?:number;b?:number;rectangles?:number;sampling?:string;diagram?:string;markdown?:string};
+export type DrawingSpec=ModelFields&{id:string;tool:string;title:string;caption:string;engine:string;expression?:string;a?:number;b?:number;rectangles?:number;sampling?:string;diagram?:string;markdown?:string};
 
-export default function TeachingDrawing({spec}:{spec:DrawingSpec}){
+export default function TeachingDrawing({spec,onDraft}:{spec:DrawingSpec;onDraft?:(text:string)=>boolean}){
+ const kind=modelNames.get(spec.tool);
+ if(kind)return <Suspense fallback={<p role="status">正在准备实验…</p>}><TeachingLab spec={spec} kind={kind} onDraft={onDraft}/></Suspense>;
+ return <TeachingChart spec={spec}/>;
+}
+
+function TeachingChart({spec}:{spec:DrawingSpec}){
  const unique='teaching-'+useId().replace(/[^a-zA-Z0-9-]/g,'');
  const host=useRef<HTMLDivElement>(null);const [error,setError]=useState('');const [loading,setLoading]=useState(true);
  const [count,setCount]=useState(spec.rectangles??8);const [sampling,setSampling]=useState(spec.sampling??'right');

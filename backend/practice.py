@@ -179,6 +179,13 @@ def grade(state, answer):
         resource = knowledge_graph.load(topic['graph_id'])['points'][topic['point_id']]
         message(state,'lecturer','先核对这一步。'+resource['concept']+'\n\n易错点：'+resource['mistake']+
                 '\n\n你第一步是怎么做的？可以告诉我思路，或换一道新题检验。',status='local')
+    if q.get('exam_retry'):
+        if correct:
+            from .exam_learning import ask as next_probe
+            next_probe(state)
+        else:
+            ask(state,True)
+            state['pending_question']['exam_retry']=True
     return {'graded':True}
 
 

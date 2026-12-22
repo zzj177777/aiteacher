@@ -4,7 +4,9 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from . import chat_classroom, courses, curriculum, digital_board, digital_human, materials, model_debug, plain_language, teacher_styles, usage
-from . import study, accounts, quality
+from . import study, accounts, quality, java_coach
+from .student_memory import service as memory_service
+from . import exam_papers, exam_bank
 from .exam_analysis import router as exam_analysis_router
 from .lesson import public_state
 from .prompt_editor import router as prompt_editor_router
@@ -20,6 +22,8 @@ initialize()
 app = FastAPI(title="AI 私教 · 聊天实验室", version="0.2.0")
 app.include_router(materials.router)
 app.include_router(exam_analysis_router)
+app.include_router(exam_papers.router)
+app.include_router(exam_bank.router)
 app.include_router(prompt_editor_router)
 
 
@@ -73,9 +77,11 @@ def get_session(sid: str, token=Depends(token_value)):
 
 
 courses.register_routes(app, connect, LOCK, token_value)
+memory_service.register(app, connect, LOCK, token_value)
 study.register(app, connect, LOCK, token_value)
 study.register_diagnosis(app, connect, LOCK, token_value)
 accounts.register(app, connect, LOCK, token_value)
+java_coach.register(app, connect, LOCK, token_value)
 quality.register(app, connect, LOCK, token_value)
 digital_human.register_routes(app, connect, LOCK, read_session, token_value)
 digital_board.register_routes(app, connect, LOCK, read_session, token_value)
@@ -186,6 +192,7 @@ if DIST.exists():
 @app.get("/exam-analysis")
 @app.get("/learning-profile")
 @app.get("/account")
+@app.get("/java-practice")
 @app.get("/admin")
 @app.get("/exam-ocr")
 @app.get("/knowledge-graph/quadratic-function")

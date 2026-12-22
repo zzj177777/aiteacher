@@ -27,6 +27,9 @@ def run(call, classroom, objective, answer=None, *, request=None, question=None)
         prompt_text('assessment_agent_run_3'))
     # Other pending questions and their rubrics are irrelevant to this task.
     classroom = dict(classroom)
+    # Personalized questions, independent grading.
+    if answer is not None:
+        classroom.pop('student_memory', None)
     classroom['pending_question'] = question if answer is not None and question else (
         classroom.get('pending_question') if answer is not None else None)
     definition = {'type': 'function', 'function': {

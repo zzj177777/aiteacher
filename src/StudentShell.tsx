@@ -1,7 +1,7 @@
 import {useEffect, useRef, useState, type ReactNode} from 'react';
 import {
   BookOpen, Bot, CalendarDays, ChartNoAxesColumn, ChevronDown, ChevronRight,
-  FileScan, FolderOpen, House, Menu, Network, PanelLeftClose, PanelLeftOpen, X,
+  CodeXml, FileScan, FolderOpen, House, Menu, Network, PanelLeftClose, PanelLeftOpen, X,
 } from 'lucide-react';
 import {ensureLearningLibrary} from './learningLibraryAccess';
 
@@ -67,6 +67,7 @@ export default function StudentShell({children, title, actions, onHome, onCourse
         </div>
         <div className="nav-group">
           <small>学习工具</small>
+          <a title="Java 陪练" href="/java-practice" aria-current={path==='/java-practice'?'page':undefined}><CodeXml/><span>Java 陪练</span></a>
           <a title="试卷分析" href="/exam-analysis" aria-current={path.startsWith('/exam-')?'page':undefined}><FileScan/><span>试卷分析</span></a>
           <button aria-label="知识图谱" title="知识图谱" aria-expanded={graphs} onClick={()=>{setCompact(false);setGraphs(!graphs||compact);}}>
             <Network/><span>知识图谱</span><ChevronDown className="nav-more"/>

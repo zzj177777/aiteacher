@@ -72,6 +72,33 @@ class CourseApiTests(unittest.TestCase):
         self.assertEqual(status, 200)
         return result
 
+    def test_memory_controls_are_scoped_to_library(self):
+        owner, other = self.library(), self.library()
+        endpoint = '/api/learning-library/memory'
+        self.assertNotEqual(self.call(endpoint)[0],200)
+        lesson = self.lesson(owner)
+        with closing(sqlite3.connect(self.db)) as db, db:
+            state = json.loads(db.execute('SELECT state FROM sessions WHERE id=?',(lesson['session_id'],)).fetchone()[0])
+            state['evidence'] = [dict(id='test',question='换行后值变吗',answer='不变',verdict='incorrect',
+                topic={'subject':'线性代数','point_title':'换行变号'},observation='需确认交换两行的影响')]
+            db.execute('UPDATE sessions SET state=? WHERE id=?',(json.dumps(state),lesson['session_id']))
+        self.assertFalse(self.call(endpoint,token=owner)[1]['items'])
+        status, body = self.call(endpoint,'POST',dict(action='refresh'),owner)
+        self.assertEqual(status,200)
+        self.assertFalse(body['configured'])
+        item, = body['items']
+        self.assertNotIn('slot',item)
+        self.assertFalse(self.call(endpoint,token=other)[1]['items'])
+        self.assertEqual(self.call(endpoint,'POST',dict(action='delete',id=item['id']),other)[0],404)
+        self.assertEqual(self.call(endpoint,'POST',dict(action='correct',id=item['id'],text='  '),owner)[0],422)
+        updated=self.call(endpoint,'POST',dict(action='correct',id=item['id'],text='需要重新验证。'),owner)[1]
+        self.assertEqual(updated['items'][0]['source'],'student')
+        self.assertFalse(self.call(endpoint,'POST',dict(action='configure',enabled=False),owner)[1]['enabled'])
+        self.assertEqual(self.call(endpoint,'POST',dict(action='refresh'),owner)[0],409)
+        self.assertFalse(self.call(endpoint,'POST',dict(action='clear'),owner)[1]['items'])
+        self.call(endpoint,'POST',dict(action='configure',enabled=True),owner)
+        self.assertFalse(self.call(endpoint,'POST',dict(action='refresh'),owner)[1]['items'])
+
     def test_create_resume_and_progress_preservation(self):
         token = self.library()
         course = self.course(token)
