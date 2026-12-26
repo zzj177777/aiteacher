@@ -64,6 +64,105 @@ class BankTests(unittest.TestCase):
     def analyze(self):
         return bank.analyze('p',self.q,0,lid='mine')
 
+    def lesson(self, online=True):
+        from fastapi import BackgroundTasks
+        item=self.analyze()
+        goal=study.Goal(mode='exam_lesson',paper_id='p',item_id=self.q,item_revision=item['revision'])
+        request=study.Start(key='worked-example',goals=[goal])
+        background=BackgroundTasks()
+        with store.connect() as db, patch('backend.tutor.configured',return_value=online):
+            tasks=study.start(db,'mine',request,background)
+            self.assertEqual(study.start(db,'mine',request,background),tasks)
+            self.assertEqual(len(background.tasks),int(online))
+            sid=tasks[0]['session_id']
+            return sid,store.load_state(db,sid)
+
+    def teach(self,state,issue='无'):
+        args=dict(issue=issue,approach='看矩阵阶数',why_1='先乘后减',why_2='交换行变号',
+                  check='复核得到负五',signal='二行二列',recipe='先求两个积，再相减',
+                  limit='三阶不能直接套',contrast='倒过来由结果求未知元')
+        with patch.object(chat,'call_tool',return_value=dict(tool='submit_lecturer_walkthrough',arguments=args)) as model:
+            chat.run(state)
+            system,context,tools=model.call_args.args
+            self.assertIn('先完整示范原题',system)
+            self.assertEqual(context['classroom']['targeted_practice']['source']['stem'],STEM)
+
+    def test_lesson_then_method_then_independent_transfer(self):
+        sid,state=self.lesson()
+        self.assertEqual(state['messages'][0]['text'],STEM)
+        self.assertIsNone(state['pending_question'])
+        with self.assertRaises(ValueError):
+            chat.event(state,'chat_continue',{})
+        self.teach(state)
+        self.assertIn('先乘后减',state['messages'][-1]['text'])
+        self.assertNotIn('三阶不能直接套',str(chat.public(state)))
+        with self.assertRaises(ValueError):
+            chat.event(state,'study_transfer',{})
+        chat.event(state,'chat_continue',{})
+        self.assertIn('三阶不能直接套',state['messages'][-1]['text'])
+        self.assertNotIn('判据甲',str(chat.public(state)))
+        self.assertEqual(state['evidence'],[])
+        with patch('backend.tutor.configured',return_value=True):
+            chat.event(state,'study_transfer',{})
+        new=dict(question='第一行是 1 和 x，第二行是 1 和 3，行列式值为 1，求 x。',
+                 message='说明思路',rubric='私有标准',objective='逆用公式')
+        with patch.object(chat,'specialist',return_value=new):
+            chat.run(state)
+        self.assertNotIn('私有标准',str(chat.public(state)))
+        self.assertEqual(state['exam_lesson']['stage'],'practice')
+        for verdict in ('not_answer','partial','correct'):
+            chat.event(state,'chat_message',{'text':{'not_answer':'怎么做','partial':'3−x','correct':'3−x=1，x=2'}[verdict]})
+            self.assertEqual(state['job']['route'],'assessment_answer')
+            with patch.object(chat,'specialist',return_value=dict(message='说明',verdict=verdict,observation='符号')):
+                chat.run(state)
+            self.assertEqual(bool(state['pending_question']),verdict!='correct')
+        self.assertEqual([e['verdict'] for e in state['evidence']],['partial','correct'])
+        self.assertEqual(state['evidence'][-1]['dimension'],'transfer')
+        self.assertEqual(state['evidence'][-1]['exam_item'],self.q)
+        self.assertTrue(state['evidence'][-1]['assisted'])
+        self.assertEqual(state['exam_lesson']['stage'],'done')
+        with store.connect() as db:
+            store.save_state(db,sid,state)
+            self.assertEqual(db.execute('SELECT COUNT(*) FROM learning_attempts').fetchone()[0],2)
+        with patch('backend.tutor.configured',return_value=True):
+            chat.event(state,'study_transfer',{})
+        with patch.object(chat,'specialist',return_value=new),self.assertRaises(TeachingError):
+            chat.run(state)
+
+    def test_exam_lesson_fallback_and_hint(self):
+        _,state=self.lesson(False)
+        self.assertIn('2×4',state['messages'][1]['text'])
+        chat.event(state,'chat_continue',{})
+        self.assertIn('ad-bc',state['messages'][-1]['text'])
+        with patch('backend.tutor.configured',return_value=False),self.assertRaises(ValueError):
+            chat.event(state,'study_transfer',{})
+        with patch('backend.tutor.configured',return_value=True):
+            chat.event(state,'study_transfer',{})
+        with patch.object(chat,'specialist',return_value=dict(message='说明',question='交换两行后求值',
+                objective='公式',rubric='检查变号')):
+            chat.run(state)
+        q=state['pending_question']
+        chat.event(state,'chat_example',{})
+        with patch.object(chat,'specialist',return_value=dict(message='看看对角线',covered='提示')):
+            chat.run(state)
+        self.assertIs(state['pending_question'],q)
+        self.assertTrue(q['assisted'])
+        self.assertFalse(state['evidence'])
+
+    def test_exam_lesson_conflict_and_scope(self):
+        _,state=self.lesson()
+        self.teach(state,'有矛盾，检查符号')
+        self.assertTrue(state['exam_lesson']['issue'])
+        self.assertFalse(any(m.get('kind')=='worked' for m in state['messages']))
+        with self.assertRaises(ValueError):
+            chat.event(state,'chat_continue',{})
+        rev=state['exam_lesson']['revision']
+        with store.connect() as db:
+            for lid,revision in [('theirs',rev),('mine',rev+1)]:
+                goal=study.Goal(mode='exam_lesson',paper_id='p',item_id=self.q,item_revision=revision)
+                with self.assertRaises(HTTPException):
+                    study.start(db,lid,study.Start(key='invalid-item',goals=[goal]))
+
     def test_cross_page_and_subquestions(self):
         self.assertEqual((self.p['raw_count'],len(self.p['items']),self.p['total']),(5,3,15))
         second,third=self.p['items'][1:]

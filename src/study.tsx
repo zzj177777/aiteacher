@@ -4,7 +4,7 @@ import {api,type Dashboard} from './coach/model';
 import {ensureLearningLibrary} from './learningLibraryAccess';
 import './study.css';
 
-type Mode='diagnostic'|'lesson'|'review'|'exam'|'transfer';
+type Mode='diagnostic'|'lesson'|'review'|'exam'|'exam_lesson'|'transfer';
 export type StudyGoal={paper_id?:string;item_id?:string;item_revision?:number;graph_id?:string; point_id?:string; evidence_id?:string; mode:Mode; question?:unknown; self_report?:string};
 type Session={title:string;session_id:string;mode:Mode};
 type Review={title:string;next_action:string;recent_evidence:{id:string}[]};
@@ -19,20 +19,23 @@ export async function libraryRequest<T>(path:string,body?:unknown):Promise<T>{
   return data;
 }
 
-export function StudyButton({goals,label}:{goals:StudyGoal[];label:string}){
+export function StudyButton({goals,label,offerDigital=false}:{goals:StudyGoal[];label:string;offerDigital?:boolean}){
   const [busy,setBusy]=useState(false),[error,setError]=useState('');
   const id=useRef({body:'',key:''});
-  async function start(){
+  async function start(digital=false){
     setBusy(true);setError('');
     try{
       const body=JSON.stringify(goals);
       if(body!==id.current.body)id.current={body,key:crypto.randomUUID()};
       const tasks=await libraryRequest<Session[]>('study',{key:id.current.key,goals});
-      window.location.assign('/?lesson='+encodeURIComponent(tasks[0].session_id));
+      const sid=encodeURIComponent(tasks[0].session_id);
+      window.location.assign(digital?'/digital-classroom?session='+sid:'/?lesson='+sid);
     }catch(e){setError((e as Error).message);setBusy(false);}
   }
-  return <><button className="study-start" type="button" disabled={busy||!goals.length} onClick={start}>
-    {busy?'正在安排…':label}<ArrowRight size={15}/></button>{error&&<small role="alert">{error}</small>}</>;
+  return <><button className="study-start" type="button" disabled={busy||!goals.length} onClick={()=>start()}>
+    {busy?'正在安排…':label}<ArrowRight size={15}/></button>
+    {offerDigital&&<button className="study-start study-digital" type="button" disabled={busy||!goals.length} onClick={()=>start(true)}>数字人课堂<ArrowRight size={15}/></button>}
+    {error&&<small role="alert">{error}</small>}</>;
 }
 
 export function TodayPanel(){
@@ -65,7 +68,7 @@ export function TodayPanel(){
       </a>
     </>}
     {data?.pending.map(t=><a className="task-row" key={t.session_id} href={'/?lesson='+t.session_id}><i><Target/></i>
-      <span>{t.title}<small>{t.mode==='exam'?'试卷诊断':'待练习'}</small></span><ChevronRight size={17}/></a>)}
+      <span>{t.title}<small>{t.mode==='exam_lesson'?'讲题小课':t.mode==='exam'?'试卷诊断':'待练习'}</small></span><ChevronRight size={17}/></a>)}
     {data?.reviews.map(t=><div className="task-row" key={t.recent_evidence[0].id}><span>{t.title}</span>
       <StudyButton goals={[{evidence_id:t.recent_evidence[0].id,mode:'review'}]} label={t.next_action}/></div>)}
   </section>;

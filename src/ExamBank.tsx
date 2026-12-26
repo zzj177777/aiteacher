@@ -13,7 +13,7 @@ type Analysis={answer:string;chapter:string;focus:string;main:string;kind:string
 type Stem={stem:string;choices:{label:string;text:string}[];figure:string|null;score:number|null;label:string};
 type Check={status:string;detail:string};
 type Item=Stem&{id:string;revision:number;analysis:Analysis|null;check:Check|null;approved:boolean;pages:number[];
-  flags:string[];missing:string[];graph:string;subject:string;section:string;references?:string[];origin:string;model:string;updated:string;mark:string};
+  sources:string[];flags:string[];missing:string[];graph:string;subject:string;section:string;references?:string[];origin:string;model:string;updated:string;mark:string};
 export type Paper={title:string;id:string;year:string;subject:string;school:string;items:Item[];total:number;unknown:number;expected:number|null;
   expected_count:number;gaps:number[];raw_count:number;pages:number;done:number};
 type Mock={id:string;pid:string;created:string;title:string;variants:boolean;questions:(Stem&{qid:string;generated:boolean;answer:string;solution:string;check:Check})[]};
@@ -106,6 +106,10 @@ function Detail({row,bank,open,run,reload,analyze}:{row:Row;bank:Bank;open:(r:Ro
  {i.pages.map(n=><a key={n} href={original(p,n)} target="_blank" rel="noreferrer">原卷第 {n} 页 ↗</a>)}</div>
  <small>{p.title} · {i.section}</small>
  <Question i={i}/>
+ {usable(i)?<section className="eb-tools eb-lesson">
+   <div><b><BookOpen size={17}/>讲解这道题</b><small>先读懂原题，再提炼方法，最后练一道变式。</small></div>
+   <StudyButton key={i.id+i.revision} goals={[{mode:'exam_lesson',paper_id:p.id,item_id:i.id,item_revision:i.revision}]} label="文字课堂" offerDigital/>
+ </section>:!a&&<small>完成本题分析并核对题面后，即可开启讲题小课。</small>}
  {[...i.flags,...i.missing,...(a?.missing||[])].map((v,n)=><small key={n} className="eb-warn">{v}</small>)}
  <div className="eb-tools"><button disabled={!!i.missing.length} onClick={analyze}><Sparkles size={14}/>{a?'重新分析本题':'分析本题'}</button>
  <Editor key={i.id+i.revision} row={row} points={points} run={run} reload={reload}/></div>
@@ -118,7 +122,7 @@ function Detail({row,bank,open,run,reload,analyze}:{row:Row;bank:Bank;open:(r:Ro
  <div key={k} className="eb-point"><span>{k===a.main?'核心':a.prerequisites.includes(k)?'先修':'辅助'}</span><b>{title(k)}</b><small>{profile.find(t=>t.point_id===k)?.status_label||'暂无实测'}</small>
  <StudyButton label="补课" goals={[{mode:'lesson',graph_id:i.graph,point_id:k}]}/></div>)}
  {!!a.new_points.length&&<small>建议补充图谱　{a.new_points.join('、')}</small>}
- <div className="eb-tools">{usable(i)?<StudyButton goals={[{mode:'exam',paper_id:p.id,item_id:i.id,item_revision:i.revision}]} label="开始分步诊断"/>:<small className="eb-warn">请先核对本题，当前不可用于诊断或组卷。</small>}
+ <div className="eb-tools">{usable(i)?<StudyButton goals={[{mode:'exam',paper_id:p.id,item_id:i.id,item_revision:i.revision}]} label="开始分步诊断"/>:<small className="eb-warn">请先核对本题，当前不可用于讲题、诊断或组卷。</small>}
  <small>{!i.approved&&'参考稿尚未人工审核。'}实际作答后才更新学习档案</small></div>
  <h3>解法与步骤</h3><div>{a.methods.join(' / ')}　·　{a.skills.join('、')}</div>
  {a.steps.map((s,n)=><section key={n} className="eb-step"><b>{n+1}　{title(s.point)}</b>
@@ -261,7 +265,7 @@ export default function ExamBank(){
   return (!filter||label(i)===filter||(filter==='图谱建议'&&a?.new_points.length)||
     (filter==='新题型'&&a&&!i.approved&&!Object.values(bank.kinds).flat().includes(a.kind)))&&text.toLowerCase().includes(query.trim().toLowerCase());
  });
- const row=listed.find(r=>r.i.id===qid)||listed[0];
+ const row=listed.find(r=>r.i.id===qid||r.i.sources?.includes(qid))||listed[0];
  function open(r:Row){
   if(tab===2){
    const target=new URL(location.href);

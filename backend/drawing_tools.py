@@ -2,9 +2,9 @@
 import re
 from uuid import uuid4
 
-from . import interactive_scene
+from . import interactive_scene, matrix_demo
 
-TOOLS = {'draw_function': 'JSXGraph', 'draw_riemann_sum': 'JSXGraph', 'draw_diagram': 'Mermaid',
+TOOLS = {matrix_demo.TOOL:'SymPy','draw_function': 'JSXGraph', 'draw_riemann_sum': 'JSXGraph', 'draw_diagram': 'Mermaid',
          'draw_mindmap': 'Markmap', **interactive_scene.TOOLS}
 
 
@@ -21,6 +21,7 @@ def schema():
     limits = {'title': 120, 'caption': 500, 'expression': 200, 'diagram': 3500, 'markdown': 6000}
     props = {k: {'type': 'string', 'maxLength': n} for k, n in limits.items()}
     props.update(interactive_scene.fields())
+    props['matrix']=matrix_demo.SCHEMA
     props['tool'] = {'type': 'string', 'enum': list(TOOLS)}
     for key in (*interactive_scene.BOUNDS, 'a', 'b'):
         props[key] = {'type': 'number'}
@@ -43,7 +44,9 @@ def validate(items):
         for key,limit in [('title',120),('caption',500)]:
             if not isinstance(spec.get(key),str) or not spec[key].strip() or len(spec[key])>limit: raise ValueError('绘图说明格式无效。')
         clean=dict(spec)
-        if name in interactive_scene.TOOLS:
+        if name == matrix_demo.TOOL:
+            clean = matrix_demo.validate(spec)
+        elif name in interactive_scene.TOOLS:
             clean = interactive_scene.validate(spec)
         elif name=='draw_mindmap':
             markdown=spec.get('markdown')
@@ -76,15 +79,16 @@ _SUGGESTIONS = (
     (r'思维导图|知识(?:框架|梳理|脉络)|概念树|mind ?map', 'draw_mindmap', '梳理层次与分支'),
     (r'黎曼和|矩形(?:和|逼近)|积分.*细分', 'draw_riemann_sum', '调整分割，比较近似值'),
     (r'流程图|时序图|调用链|状态转移图|步骤关系', 'draw_diagram', '表示过程、顺序或依赖'),
+    (matrix_demo.RELEVANT.pattern, matrix_demo.TOOL, '按原矩阵精确计算行列式、非零子式与逐步消元'),
     (r'互动|交互|滑[杆块]|实验台|调参|改变参数|参数.*影响', 'model_lab', '改变单个参数，对比图形和数值'),
     (r'动画|动起来|运动轨迹|随时间|动态演示|动点|行波', 'animate_scene', '通过播放和暂停观察连续变化'),
     (r'线性变换|面积倍率', 'model_lab', '观察单位正方形变换前后的面积与方向'),
     (r'三角形|几何|向量|投影|四边形|圆心|点与直线|坐标变换', 'draw_geometry', '呈现位置与方向关系'),
     (r'函数图[象像]|曲线|抛物线|单调性|函数.*零点|画.*函数|正弦|余弦', 'draw_function', '对照解析式和图像'),
 )
-_REQUESTED = re.compile(r'画|绘制|可视化|思维导图|动画|交互|互动|实验台|流程图|时序图|用图|配图|图解|滑[块杆]')
+_REQUESTED = re.compile(r'演示|画|绘制|可视化|思维导图|动画|交互|互动|实验台|流程图|时序图|用图|配图|图解|滑[块杆]')
 _TEXT_ONLY = re.compile(r'(?:别|不要|不用|无需|不需(?:要)?|不想)(?:再|给我|用|看|做|任何|配|绘制|加)*'
-                        r'(?:画|图|动画|实验台|互动|交互|可视化)|(?:^|[，。\s]|请|我想|希望)(?:只用文字|纯文字|仅文字|只要文字)')
+                        r'(?:演示|工具|画|图|动画|实验台|互动|交互|可视化)|(?:^|[，。\s]|请|我想|希望)(?:只用文字|纯文字|仅文字|只要文字)')
 
 
 def guidance(state, objective):
@@ -100,6 +104,20 @@ def guidance(state, objective):
                 break
         if 'suggestion' in result:
             break
+    if not text_only:
+        brief=state.get('study_brief') or {}
+        stem=(brief.get('source') or {}).get('stem','')
+        walkthrough=state.get('exam_lesson') and (state.get('job') or {}).get('intent')=='explain_exam'
+        if walkthrough and matrix_demo.RELEVANT.search(stem+' '+objective):
+            rows=matrix_demo.extract(stem)
+        elif result.get('suggestion')==matrix_demo.TOOL or re.search('矩阵|消元|行变换',request):
+            rows=matrix_demo.extract(request) or matrix_demo.extract(objective)
+            if not rows and state.get('exam_lesson') and re.search('演示|原题|这道题|这个矩阵',request):
+                rows=matrix_demo.extract(stem)
+        else:
+            rows=None
+        if rows:
+            result.update(suggestion=matrix_demo.TOOL,matrix=rows,reason='已绑定题面矩阵，展示精确计算结果，讲清如何操作。')
     recent = [v for message in state.get('messages', [])[-24:] if message.get('agent') == 'lecturer'
               for v in (message.get('visuals') or []) if isinstance(v, dict) and v.get('title')]
     if recent:
@@ -108,6 +126,9 @@ def guidance(state, objective):
     # Restore only the matching model so the lecturer can interpret its variables and units.
     if '当前数据为' in request:
         for visual in reversed(recent):
+            if visual.get('tool')==matrix_demo.TOOL and f"在「{visual['title']}」中" in request:
+                result={'mode':'followup','reference':{k:visual[k] for k in ('title','matrix','tool')}}
+                break
             if visual.get('tool') in interactive_scene.TOOLS and f"在「{visual['title']}」中" in request:
                 result = {'mode': 'followup', 'reference': experiment_reference(visual)}
                 break
@@ -136,8 +157,13 @@ def prepare(items, guidance):
     """Drop invalid tool calls independently so one bad diagram never hides a sound explanation."""
     if guidance['mode'] == 'none':
         return [], None
+    error=None
     if not isinstance(items, list) or len(items) > 3:
-        return [], '配图列表格式无效，已保留文字讲解。'
+        items=[]
+        error='配图列表格式无效，已保留文字讲解。'
+    if guidance.get('matrix'):
+        # Never let the generated values replace the question's operands.
+        items=[matrix_demo.request(guidance['matrix']),*[v for v in items if not isinstance(v,dict) or v.get('tool')!=matrix_demo.TOOL][:2]]
     valid = []
     for item in items:
         try:
@@ -146,7 +172,7 @@ def prepare(items, guidance):
             continue
     if len(valid) != len(items):
         return valid, '部分配图未通过校验，已保留文字讲解和可用的图。可以请老师简化或重画。'
-    return valid, None
+    return valid, error
 
 
 def public_text(visuals):

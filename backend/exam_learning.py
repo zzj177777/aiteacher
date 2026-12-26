@@ -31,6 +31,11 @@ def plan(db, lid, goal, profile):
         lesson=dict(outline=[s['action'] for s in a['steps']],common_pitfalls=[s['pitfall'] for s in a['steps']]),
         assessment=dict(variation=a['variation'],rubric=a['rubric']),references=item.get('references',[]),
         bank=dict(paper_id=goal.paper_id,item_id=item['id'],revision=item['revision']))
+    if goal.mode=='exam_lesson':
+        brief['mode']='exam_lesson'
+        brief['source'].update(approved=item['approved'],checked=item['check']['status']=='pass')
+        brief['lesson'].update(kind=a['kind'], signals=a['signals'], key=a['key'],
+                               methods=a['methods'], answer=a['answer'])
     return target,brief,queue
 
 

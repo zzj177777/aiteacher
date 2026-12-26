@@ -1,8 +1,9 @@
 import {useEffect,useRef,useState,type MutableRefObject} from 'react';
+import BuiltinTeacher from './BuiltinTeacher';
 import type {Live2DModel,Cubism4InternalModel} from 'pixi-live2d-display/cubism4';
 
-export type DigitalCharacter={id:string;name:string;mode:'live2d'|'portrait';available:boolean;description:string;model_url?:string;portrait_url?:string;mouth_parameter?:string;note?:string;credit:string;source_url:string};
-export const defaultCharacter:DigitalCharacter={id:'mao',name:'Mao',mode:'live2d',available:true,description:'魔法少女 · 动态形象',model_url:'/digital-assets/characters/mao/mao_pro.model3.json',credit:'Sample model © Live2D Inc.',source_url:'https://www.live2d.com/en/learn/sample/'};
+export type DigitalCharacter={id:string;name:string;mode:'live2d'|'portrait'|'builtin';available:boolean;description:string;model_url?:string;portrait_url?:string;mouth_parameter?:string;note?:string;credit:string;source_url:string};
+export const defaultCharacter:DigitalCharacter={id:'lin',name:'林老师',mode:'builtin',available:true,description:'内置动态老师',credit:'AI 私教原创形象',source_url:''};
 
 let coreLoading:Promise<void>|undefined;
 function loadCore(){
@@ -19,6 +20,7 @@ export default function DigitalAvatar({mouth,speaking,character=defaultCharacter
  const host=useRef<HTMLDivElement>(null);const [error,setError]=useState('');const [ready,setReady]=useState(false);const [attempt,setAttempt]=useState(0);
  useEffect(()=>{
   let alive=true;let dispose:undefined|(()=>void);setError('');setReady(false);
+  if(character.mode==='builtin'){setReady(true);return;}
   if(character.mode==='portrait')return()=>{alive=false;};
   (async()=>{try{
    await loadCore();
@@ -45,9 +47,9 @@ export default function DigitalAvatar({mouth,speaking,character=defaultCharacter
   return()=>{alive=false;dispose?.();};
  },[attempt,mouth,character.id,character.model_url,character.mode,character.mouth_parameter]);
  return <div className={`digital-avatar ${speaking?'is-speaking':''} ${character.mode==='portrait'?'portrait-mode':''}`}>
-  <div className="digital-avatar-stars"/>{character.mode==='portrait'?<img key={`${character.id}-${attempt}`} className="digital-avatar-portrait" src={character.portrait_url} alt="Hiyori 趴桌造型（静态形象）" onLoad={()=>setReady(true)} onError={()=>setError('图片未能加载')}/>:<div ref={host} className="digital-avatar-canvas" aria-label={`${character.name} 动漫老师`} data-ready={ready}/>}
+  <div className="digital-avatar-stars"/>{character.mode==='builtin'?<BuiltinTeacher speaking={speaking} mouth={mouth}/>:character.mode==='portrait'?<img key={`${character.id}-${attempt}`} className="digital-avatar-portrait" src={character.portrait_url} alt="Hiyori 趴桌造型（静态形象）" onLoad={()=>setReady(true)} onError={()=>setError('图片未能加载')}/>:<div ref={host} className="digital-avatar-canvas" aria-label={`${character.name} 动漫老师`} data-ready={ready}/>}
   {!ready&&!error&&<p className="digital-avatar-notice" role="status">老师正在来到教室…</p>}
   {error&&<div className="digital-avatar-notice" role="alert"><strong>角色暂时没有加载成功</strong><p>你仍然可以看板书、听讲解。</p><button onClick={()=>setAttempt(v=>v+1)}>重新加载角色</button></div>}
-  <div className="digital-teacher-name"><span className={speaking?'speaking-dot':''}/><div><strong>{character.name}</strong><small>{speaking?'正在为你讲解':character.mode==='portrait'?'静态形象 · 语音授课':'你的动漫学习伙伴'}</small></div><span className="digital-live-badge">{character.mode==='portrait'?'静态形象':'LIVE 2D'}</span></div>
+  <div className="digital-teacher-name"><span className={speaking?'speaking-dot':''}/><div><strong>{character.name}</strong><small>{speaking?'正在为你讲解':character.mode==='portrait'?'静态形象 · 语音授课':'你的动漫学习伙伴'}</small></div><span className="digital-live-badge">{character.mode==='portrait'?'静态形象':character.mode==='builtin'?'语音联动':'LIVE 2D'}</span></div>
  </div>;
 }

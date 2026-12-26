@@ -5,7 +5,7 @@ import secrets
 from typing import Literal
 from uuid import uuid4
 
-from fastapi import Depends, HTTPException
+from fastapi import BackgroundTasks, Depends, HTTPException
 from pydantic import BaseModel, Field, ConfigDict
 
 from . import chat_classroom as chat, courses, evidence, knowledge_graph as kg, learning_profile, practice
@@ -16,7 +16,7 @@ class Goal(BaseModel):
     model_config = ConfigDict(extra='forbid')
     graph_id: str | None = Field(None, max_length=80)
     point_id: str | None = Field(None, max_length=80)
-    mode: Literal['lesson','diagnostic','review','transfer','exam'] = 'diagnostic'
+    mode: Literal['lesson','diagnostic','review','transfer','exam','exam_lesson'] = 'diagnostic'
     evidence_id: str | None = Field(None, max_length=120)
     question: Question | None = None
     paper_id: str | None = None
@@ -73,7 +73,9 @@ def target(goal, profile):
 
 def prepare(db, lid, goal, profile):
     queue=None
-    if goal.mode=='exam' and goal.item_id:
+    if goal.mode=='exam_lesson' and not (goal.paper_id and goal.item_id and goal.item_revision):
+        raise ValueError('请从已分析的题目进入讲题小课。')
+    if goal.mode in ('exam','exam_lesson') and goal.item_id:
         from . import exam_learning
         topic,brief,queue=exam_learning.plan(db,lid,goal,profile)
     else:
@@ -89,7 +91,10 @@ def prepare(db, lid, goal, profile):
     if brief.get('diagnosis'):
         d=brief['diagnosis']
         state['messages'][0]['text'] += ' 先想一想：'+d['diagnostic_question']
-    if queue:
+    if goal.mode=='exam_lesson':
+        from . import exam_lesson
+        title=exam_lesson.initialize(state)
+    elif queue:
         state['exam_route']=dict(target=topic,queue=queue,total=len(queue))
         state['messages'][0]['text']='第 '+brief['source']['number']+' 题 · '+topic['objective']+'。自评不计分，先检查解题步骤。'
         exam_learning.ask(state)
@@ -116,7 +121,9 @@ def prepare(db, lid, goal, profile):
     return {'session_id':sid, 'title':title}
 
 
-def start(db, lid, body):
+def start(db, lid, body, background=None):
+    if len(body.goals)>1 and any(g.mode=='exam_lesson' for g in body.goals):
+        raise HTTPException(422,'每次讲题请选择一道原题。')
     content = body.model_dump_json()
     if len(content)>120000:
         raise HTTPException(413,'题目内容过多，请分批安排。')
@@ -128,11 +135,14 @@ def start(db, lid, body):
         return json.loads(prior['result'])
     profile = learning_profile.for_library(db,lid)['topics'] if any(g.evidence_id or g.item_id for g in body.goals) else []
     try:
-        tasks = [prepare(db,lid,g,profile) for g in body.goals if g.self_report!='known']
+        tasks = [prepare(db,lid,g,profile) for g in body.goals if g.mode=='exam_lesson' or g.self_report!='known']
     except ValueError as exc:
         raise HTTPException(422,str(exc)) from None
     if not tasks:
         raise HTTPException(422,'没有需要诊断的题目。')
+    if background is not None and body.goals[0].mode=='exam_lesson':
+        from . import exam_lesson
+        exam_lesson.schedule(db,tasks[0]['session_id'],background)
     db.execute('INSERT INTO study_requests VALUES(?,?,?,?)',(lid,body.key,digest,json.dumps(tasks)))
     return tasks
 
@@ -142,9 +152,9 @@ def register(app,connect,lock,token_value):
         initialize(db)
 
     @app.post('/api/learning-library/study')
-    def create(body:Start, token=Depends(token_value)):
+    def create(body:Start, background:BackgroundTasks, token=Depends(token_value)):
         with lock,connect() as db:
-            return start(db,courses.library(db,token),body)
+            return start(db,courses.library(db,token),body,background)
 
     @app.get('/api/learning-library/today')
     def today(token=Depends(token_value)):
@@ -152,7 +162,8 @@ def register(app,connect,lock,token_value):
             lid=courses.library(db,token)
             profile=learning_profile.for_library(db,lid)
             pending=db.execute("""SELECT t.*,json_extract(s.state,'$.study_brief.review_of') AS review_of FROM study_tasks t JOIN sessions s ON s.id=t.session_id
-                WHERE t.library_id=? AND NOT EXISTS(SELECT 1 FROM learning_attempts a WHERE a.session_id=t.session_id)
+                WHERE t.library_id=? AND (NOT EXISTS(SELECT 1 FROM learning_attempts a WHERE a.session_id=t.session_id)
+                OR (t.mode='exam_lesson' AND json_extract(s.state,'$.exam_lesson.stage')='practice'))
                 AND json_extract(s.state,'$.completed')=0 ORDER BY t.created_at DESC LIMIT 50""",(lid,))
             pending = [dict(row) for row in pending]
             in_progress = {item['review_of'] for item in pending}

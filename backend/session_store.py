@@ -74,6 +74,9 @@ def read_session(db, sid, token):
     if not row or not (session_access or courses.can_access_session(db, sid, token)):
         raise HTTPException(404, "课堂不存在或恢复凭据无效。")
     state = json.loads(row["state"])
+    if state.get('exam_lesson'):
+        from .exam_lesson import attach_demo
+        attach_demo(state)
     state['course'] = courses.session_course(db, sid)
     state['section'] = curriculum.section_context(db, sid)
     if (chat_classroom.ensure_outline(state) if state.get('mode')=='chat' else upgrade_legacy(state)):

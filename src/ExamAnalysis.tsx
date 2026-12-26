@@ -83,7 +83,7 @@ function TeachingBrief({support}: {support: TeachingSupport}) {
   </details>;
 }
 
-function QuestionCard({question, index,mark,onMark, printed, disabled}: {question: Question; index: number; printed:boolean; disabled:boolean; mark:string;onMark:(v:string)=>void}) {
+function QuestionCard({bankLink,question, index,mark,onMark, printed, disabled}: {bankLink:string; question: Question; index: number; printed:boolean; disabled:boolean; mark:string;onMark:(v:string)=>void}) {
   return <article className="exam-question">
     <header>
       <h3>{question.number || `可见题目 ${index + 1}`}</h3>
@@ -108,6 +108,7 @@ function QuestionCard({question, index,mark,onMark, printed, disabled}: {questio
       {question.solution_steps.length > 0 && <details><summary>查看解题步骤</summary>
         <ol>{question.solution_steps.map((step, i) => <li key={i}><RichText text={step}/></li>)}</ol>
       </details>}
+      <a className="eb-link" href={bankLink}>到题库查看分析与讲题小课 →</a>
       {question.teaching_support && <TeachingBrief support={question.teaching_support}/>}
     </div>
   </article>;
@@ -337,7 +338,7 @@ function Archive() {
               <RichText text={active.transcript || '本页没有可转录的印刷内容。'}/>
               {active.mode === 'transcribe' && <button disabled={busy} onClick={() => process([active],'transcribe')}>重新转录本页</button>}
             </div> : active.items.length ? active.items.map(({question,mark,id},i) =>
-              <QuestionCard key={id} question={question} index={i} mark={mark} disabled={busy} printed={active.mode==='transcribe'}
+              <QuestionCard key={id} bankLink={'/exam-analysis?'+new URLSearchParams({bank:paper.id,question:id})} question={question} index={i} mark={mark} disabled={busy} printed={active.mode==='transcribe'}
                 onMark={value => void run(async () => setPaper(await paperRequest(root+'/questions/'+id, {
                   method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify({mark:value}),
                 })))}/>) : <p>本页没有可拆分的题目，请核对原图。</p>}

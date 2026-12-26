@@ -1,0 +1,22 @@
+.mx-demo{font:14px/1.65 system-ui,sans-serif;color:#233a45;margin:12px 0;min-width:0;max-width:100%;border:1px solid #d5e4df;background:#fff;border-radius:14px;overflow:hidden;white-space:normal}
+.mx-demo>header,.mx-demo>footer,.mx-pair,.mx-tabs,.mx-controls,.mx-samples{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mx-demo>header,.mx-demo>footer{padding:12px 16px;justify-content:space-between;background:#eff7f4;color:#205744}
+.mx-demo>header strong{font-size:16px}
+.mx-demo small{font-size:12px;color:#617184}
+.mx-demo .mx-tabs,.mx-demo .mx-samples{margin:12px 14px}
+.mx-demo .mx-controls{justify-content:center}
+.mx-demo button,.chat-app .mx-demo button,.digital-classroom .mx-demo button{display:inline-flex;align-items:center;justify-content:center;line-height:1.5;min-width:32px;padding:6px 10px;border:1px solid #dbe4e3;color:#36534f;border-radius:8px;font-size:13px;background:#fff;cursor:pointer;white-space:normal}
+.mx-demo button:is(:hover,[aria-pressed=true]),.chat-app .mx-demo button[aria-pressed=true],.digital-classroom .mx-demo button[aria-pressed=true]{background:#246353;color:#fff;border-color:#246353}
+.mx-demo button:disabled{opacity:.45;cursor:default}
+.mx-lesson{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:10px;padding:4px 16px 14px}
+.mx-pair{justify-content:center;gap:16px;padding:10px 0;overflow:auto;font-size:16px}
+.mx-demo .mx-grid{border-collapse:separate;border-spacing:3px;table-layout:auto;width:auto;margin:0;border:solid #37445d;border-width:0 2px;border-radius:7px}
+.mx-demo .mx-grid.mx-det{border-radius:0}
+.mx-demo .mx-grid td{border:0;padding:2px 6px;text-align:center;min-width:30px;line-height:1.6;border-radius:5px;transition:background .2s}
+.mx-demo .mx-grid .mx-key{color:#fff;background:#674acb}
+.mx-demo .mx-grid .mx-cut{color:#768292;background:#f2f4f6;text-decoration:line-through}
+.mx-demo .mx-grid .mx-source{background:#ebe6fc;color:#6149ac}
+.mx-demo .mx-grid .mx-keep{background:#d9f3e9;color:#126047}
+.mx-demo .formula-inline{vertical-align:middle;max-width:100%;overflow:auto}
+.mx-demo .mx-grid .formula-inline{overflow:visible}
+@media(max-width:620px){.mx-demo .mx-tabs{gap:5px;margin:10px 6px}.mx-demo .mx-tabs button{padding:6px;font-size:12px}.mx-pair{gap:7px;font-size:14px}.mx-lesson{padding:4px 8px 12px}.mx-demo .mx-grid td{padding:2px 3px;min-width:21px}}

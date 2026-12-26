@@ -40,6 +40,8 @@ def public(record):
 
 
 def ready(state):
+    if state.get('exam_lesson'):
+        raise HTTPException(409, '讲题小课通过「做一道变式」统一出题和评阅。')
     if state.get('completed'): raise HTTPException(409, '本次学习已结束，不能再安排测评。')
     if (state.get('job') or {}).get('status') == 'pending':
         raise HTTPException(409, '课堂正在生成内容，请稍后安排测评。')

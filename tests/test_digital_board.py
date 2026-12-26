@@ -214,6 +214,31 @@ class BoardApiTests(unittest.TestCase):
         self.assertEqual(code, 200); self.assertEqual(result['status'], 'completed')
         return result
 
+    def test_exam_walkthrough_uses_original_and_skips_standard_board_quiz(self):
+        self.state.update(exam_lesson={'stage':'worked'},study_brief={'rubric':'private'})
+        self.state['messages'][0]['kind']='worked'
+        self.state['messages'].insert(0,dict(kind='original',agent='lecturer',id='orig',text='已知条件',status='local'))
+        result=self.create()
+        payload=self.model_calls[0][1]
+        self.assertEqual(payload['exam_context'],dict(original='已知条件',stage='原题精讲'))
+        self.assertNotIn('private',str(payload))
+        self.assertEqual(self.call('/boards/'+result['id']+'/assessment',{})[0],409)
+        self.assertEqual(self.call('/boards',{'message_id':'orig'})[0],404)
+        self.assertEqual(len(self.model_calls),1)
+
+    def test_exam_saved_method_board_works_without_ai(self):
+        self.state['exam_lesson']={'stage':'method'}
+        self.state['messages'][0].update(status='local',kind='method',visuals=[],
+            text='**识别线索**\n二阶方阵\n\n**通用步骤**\n计算 $ad-bc$')
+        with patch.object(board,'configured',return_value=False):
+            value=self.create()
+            steps=value['result']['steps']
+            self.assertEqual([step['title'] for step in steps],['识别线索','通用步骤'])
+            self.assertEqual(steps[-1]['board'],'计算 $ad-bc$')
+            self.assertEqual(self.create()['id'],value['id'])
+        self.assertFalse(self.model_calls)
+        self.assertFalse(self.state['evidence'])
+
     def test_auth_private_rubric_and_cache_without_teaching_changes(self):
         self.assertEqual(self.call('/boards', {'message_id': 'lecture'}, None)[0], 401)
         self.assertEqual(self.call('/boards', {'message_id': 'lecture'}, 'wrong')[0], 404)

@@ -35,3 +35,14 @@
 .eb-editor{width:100%}.eb-editor label{display:grid;gap:4px;min-width:0}.eb-editor textarea{width:100%;resize:vertical}
 .eb button{white-space:normal}.eb fieldset:disabled button{opacity:.6}
 @media(max-width:850px){.eb-layout{grid-template-columns:minmax(0,1fr)}.eb-list{display:flex;position:static;overflow:auto}.eb-list button{flex:none;max-width:210px}.eb .eb-nav button{padding:7px}.eb-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.eb-detail{padding:12px}.eb-head small{margin-left:0}}
+
+.eb-lesson{background:#f1f8f4;border:1px solid #d5e9df;border-radius:12px;padding:13px 15px;gap:12px}
+.eb-lesson>div{flex:1 1 215px}
+.eb-lesson b{display:flex;align-items:center;gap:7px;font-size:15px;color:#215b46}
+.eb-lesson small{margin-top:4px}
+.eb .eb-lesson .study-start{background:#226349;color:white;border-color:#226349;padding:10px 16px}
+.eb .eb-lesson .study-start:hover{background:#154934}
+.eb-lesson [role=alert]{flex-basis:100%;color:#a32e22}
+.eb .eb-lesson .study-start:not(.study-digital){background:#fff;color:#215b46;border:1px solid #abcbbb}
+.eb .eb-lesson .study-start:not(.study-digital):hover{background:#e6f2eb}
+@media(max-width:600px){.eb-lesson>div{flex-basis:100%}.eb .eb-lesson .study-start{flex:1;padding:10px 6px;justify-content:center}}

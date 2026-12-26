@@ -30,7 +30,7 @@ type Assessment={id:string;agent:'assessment';status:string;step_id:string;quest
 const cleared=(check:CheckResult|undefined)=>check?.status==='completed'&&(check.verdict==='correct'||check.verdict==='skipped');
 const labels:Record<string,string>={correct:'这一步答对了',partial:'已经接近了，再试一下',incorrect:'换个角度再想想',uncertain:'还需要一点说明',not_answer:'这是一个问题，可以向老师提问',skipped:'已标记稍后再练'};
 
-export default function StepBoard({credential,source,disabled,voiceEnabled,autoPlay=true,onSpeak,onStop,onAsk,onContinue,onOriginal,onRefresh,onDebug,onDraft}:{onDraft?:(text:string)=>boolean;credential:Credential;source:BoardSource;disabled:boolean;voiceEnabled:boolean;autoPlay?:boolean;onSpeak:(message:NarrationMessage)=>void;onStop:()=>void;onAsk:(text:string)=>void;onContinue:()=>void;onOriginal:()=>void;onRefresh:()=>Promise<void>;onDebug?:(content:StepDebugContent|null)=>void}){
+export default function StepBoard({credential,source,disabled,voiceEnabled,autoPlay=true,onSpeak,onStop,onAsk,onContinue,onOriginal,onRefresh,onDebug,onDraft,finishLabel}:{finishLabel?:string;onDraft?:(text:string)=>boolean;credential:Credential;source:BoardSource;disabled:boolean;voiceEnabled:boolean;autoPlay?:boolean;onSpeak:(message:NarrationMessage)=>void;onStop:()=>void;onAsk:(text:string)=>void;onContinue:()=>void;onOriginal:()=>void;onRefresh:()=>Promise<void>;onDebug?:(content:StepDebugContent|null)=>void}){
  const [board,setBoard]=useState<Board|null>(null),[index,setIndex]=useState(0),[loading,setLoading]=useState(true),[error,setError]=useState(''),[retry,setRetry]=useState(0);
  const [questionReady,setQuestionReady]=useState(false),[answer,setAnswer]=useState(''),[checking,setChecking]=useState(false),[checkError,setCheckError]=useState('');
  const [assessment,setAssessment]=useState<Assessment|null>(null),[assessmentLoading,setAssessmentLoading]=useState(false),[assessmentError,setAssessmentError]=useState(''),[assessmentRetry,setAssessmentRetry]=useState(0);
@@ -51,6 +51,10 @@ export default function StepBoard({credential,source,disabled,voiceEnabled,autoP
  const selected=choiceQuestion?selectedChoices(choiceQuestion.options,answer):[];
  const blocks=attentionEnabled?attentionSentences(step?.board||''):whiteboardBlocks(step?.board||'');
  const figures=step?.visual_ids.flatMap(id=>{const drawing=source.visuals?.find(v=>v.id===id);return drawing?[drawing]:[];})||[];
+ // A saved board may predate the matrix tool. Keep its step IDs and reading position.
+ const steps=board?.result?.steps||[];
+ const linked=source.visuals?.find(v=>v.tool==='matrix_demo'&&!steps.some(s=>s.visual_ids.includes(v.id)));
+ if(linked&&step&&index===Math.max(0,steps.findIndex(s=>/展开|消元|行变换|子式/.test(s.title))))figures.push(linked);
  const questionPage=figures.length+1,feedbackPage=questionPage+1;
  const page=view.stepId===step?.id?view.page:0;
  const total=board?.result?.steps.length||0;
@@ -96,7 +100,7 @@ export default function StepBoard({credential,source,disabled,voiceEnabled,autoP
   return()=>{alive=false;controller.abort();if(timer)clearTimeout(timer);};
  },[credential.session_id,source.id,retry]);
  useEffect(()=>{
-  if(!board||!step||index!==total-1||page<questionPage)return;
+  if(finishLabel||!board||!step||index!==total-1||page<questionPage)return;
   let alive=true;const controller=new AbortController();let timer:ReturnType<typeof setTimeout>|undefined;let polls=0;
   setAssessmentLoading(true);setAssessmentError('');
   async function load(first:boolean){try{
@@ -132,8 +136,8 @@ export default function StepBoard({credential,source,disabled,voiceEnabled,autoP
   const compatible=attentionEnabled?saved?.text_mode==='sentence':saved?.text_mode!=='sentence';
   // Old per-page checks remain in history; only the final board hosts the section check.
   const savedPage=resume&&Number.isInteger(saved.page)?Math.max(0,Math.min(saved.page!,feedbackPage)):0;
-  setView({stepId:step.id,page:index<total-1&&savedPage>=questionPage?0:savedPage,revealed:resume&&compatible&&Number.isInteger(saved.revealed)?Math.max(1,Math.min(saved.revealed!,blocks.length)):1});
-  const hadCheck=!!board.checks[step.id],shouldSpeak=autoPlay||entered.current;entered.current=true;setQuestionReady(hadCheck||!voiceEnabled||!shouldSpeak);
+  setView({stepId:step.id,page:(finishLabel||index<total-1)&&savedPage>=questionPage?0:savedPage,revealed:resume&&compatible&&Number.isInteger(saved.revealed)?Math.max(1,Math.min(saved.revealed!,blocks.length)):1});
+  const hadCheck=!!board.checks[step.id],shouldSpeak=autoPlay||entered.current||!!finishLabel&&!resume;entered.current=true;setQuestionReady(hadCheck||!voiceEnabled||!shouldSpeak);
   const key=board.id+':'+step.id;
   if(!anchor&&!hadCheck&&shouldSpeak&&voiceEnabled&&!spoken.current.has(key)&&!disabled){spoken.current.add(key);playStep();}
  },[board?.id,step?.id]);
@@ -217,7 +221,9 @@ export default function StepBoard({credential,source,disabled,voiceEnabled,autoP
    const value=await api<{understood_step_ids:string[]}>(`/boards/${board.id}/understood`,{step_id:step.id});
    if(!live.current||stamp!==sourceEpoch.current)return;
    setBoard(old=>old?{...old,understood_step_ids:value.understood_step_ids}:old);
-   setBridge('');if(index<total-1)navigate(index+1);else revealQuestion();
+   setBridge('');if(index<total-1)navigate(index+1);
+   else if(finishLabel)callbacks.current.onContinue();
+   else revealQuestion();
   }catch(e){if(live.current&&stamp===sourceEpoch.current)setCheckError((e as Error).message);}
   finally{if(live.current&&stamp===sourceEpoch.current)setReadingBusy(false);}
  }
@@ -254,8 +260,8 @@ export default function StepBoard({credential,source,disabled,voiceEnabled,autoP
   finally{if(live.current&&current.current===stepId)setChecking(false);}
  }
  function formSubmit(e:FormEvent){e.preventDefault();void submit();}
- if(loading)return <section className="step-board-loading" aria-label="逐步板书"><span className="step-board-kicker">正在整理这段讲解</span><h2>把重点拆成几小步…</h2><p>逐块讲清楚，小结后再检查理解。</p><button type="button" onClick={onOriginal}>先看授课原文</button></section>;
- if(error||!board?.result||!step)return <section className="step-board-error" role="alert"><h2>暂用授课原文继续学习</h2><p>{error}</p><BoardFailure diagnostic={board?.diagnostic} attempts={attempts}/><BoardRecovery report={board?.recovery}/><details className="board-original-fallback" open><summary>保留的授课原文</summary><div><RichText text={source.text}/></div></details><div><button disabled={disabled} onClick={()=>setRetry(v=>v+1)}>重新整理板书</button><button onClick={onOriginal}>展开原文继续学习</button></div></section>;
+ if(loading)return <section className="step-board-loading" aria-label="逐步板书"><span className="step-board-kicker">正在整理这段讲解</span><h2>把重点拆成几小步…</h2><p>{finishLabel?'按讲稿整理板书与语音。':'逐块讲清楚，小结后再检查理解。'}</p><button type="button" onClick={onOriginal}>先看授课原文</button></section>;
+ if(error||!board?.result||!step)return <section className="step-board-error" role="alert"><h2>暂用授课原文继续学习</h2><p>{error}</p><BoardFailure diagnostic={board?.diagnostic} attempts={attempts}/><BoardRecovery report={board?.recovery}/><details className="board-original-fallback" open><summary>保留的授课原文</summary><div><RichText text={source.text}/></div></details><div><button disabled={disabled} onClick={()=>setRetry(v=>v+1)}>重新整理板书</button><button onClick={onOriginal}>展开原文继续学习</button>{finishLabel&&<button disabled={disabled} onClick={onContinue}>{finishLabel}</button>}</div></section>;
  function turn(next:number){callbacks.current.onStop();setView(old=>({...old,page:next}));}
  function nextWriting(){
   callbacks.current.onStop();setAttentionPlaying(false);
@@ -267,7 +273,7 @@ export default function StepBoard({credential,source,disabled,voiceEnabled,autoP
  return <><section ref={root} className="step-board whiteboard" aria-label="固定课堂白板" data-message-id={source.id} data-board-id={board.id} data-step-id={step.id} data-page={page}>
   <div className="whiteboard-toolbar"><button aria-label="回看上一步板书" disabled={index===0||checking||helpBusy||helpOpen||disabled} onClick={()=>navigate(index-1)}><ArrowLeft size={15}/>上一块</button><div className="whiteboard-counter"><span>白板 <strong>{index+1}</strong> / {total}</span>{source.teacher_style&&<span className="teacher-style-badge">本段：{source.teacher_style.name}</span>}<BoardRecovery report={board.recovery}/></div><button aria-label="重听这一步" disabled={checking||helpBusy||helpOpen||disabled} onClick={playStep}><RotateCcw size={14}/>重听这步</button></div>
   {bridge&&<div className="main-return-bridge" role="status"><span>接回主线</span><div className="return-bridge-text"><RichText text={bridge}/></div><button aria-label="收起衔接说明" onClick={()=>setBridge('')}>×</button></div>}
-  <div className="whiteboard-title"><div><span className="step-board-kicker">{onFeedback?'看看本小节的反馈':onQuestion?'这一小节讲完了，试一道题':page>0?'用一张图看明白':'这块白板，只弄懂一件事'}</span><h2><RichText text={onQuestion||onFeedback?'测评 Agent · 小节检查':step.title}/></h2></div><span className="whiteboard-page-label">{onFeedback?'小结反馈':onQuestion?'小结检查':page>0?`图 ${page} / ${figures.length}`:`${attentionEnabled?'句子':'板书'} ${Math.min(view.revealed,blocks.length)} / ${blocks.length}`}</span></div>
+  <div className="whiteboard-title"><div><span className="step-board-kicker">{onFeedback?'看看本小节的反馈':onQuestion?'这一小节讲完了，试一道题':figures[page-1]?.tool==='matrix_demo'?'对照原题，动手验证':page>0?'用一张图看明白':'这块白板，只弄懂一件事'}</span><h2><RichText text={onQuestion||onFeedback?'测评 Agent · 小节检查':step.title}/></h2></div><span className="whiteboard-page-label">{onFeedback?'小结反馈':onQuestion?'小结检查':page>0?`图 ${page} / ${figures.length}`:`${attentionEnabled?'句子':'板书'} ${Math.min(view.revealed,blocks.length)} / ${blocks.length}`}</span></div>
   {(onQuestion||onFeedback)&&<div className="assessment-agent-label"><strong>测评 Agent</strong><span>独立出题与判答 · 白板呈现</span></div>}
   {onQuestion&&assessmentLoading&&<p role="status">测评 Agent 正在根据本小节讲解准备题目…</p>}
   {onQuestion&&assessmentError&&<div role="alert"><p>{assessmentError}</p>{assessment?.diagnostic&&<BoardFailure diagnostic={assessment.diagnostic} attempts={[]}/>}<button disabled={assessmentLoading} onClick={()=>setAssessmentRetry(v=>v+1)}>重试测评</button></div>}
@@ -289,7 +295,7 @@ export default function StepBoard({credential,source,disabled,voiceEnabled,autoP
    {page>0?<button disabled={checking||readingBusy} onClick={()=>turn(onFeedback?questionPage:page-1)}><ArrowLeft size={14}/>{onFeedback?'看题目':'回看'}</button>:<button onClick={onOriginal}>讲稿与记录</button>}
   </div><div className="whiteboard-footer-right">
    <button className="whiteboard-confused" disabled={checking||helpBusy||readingBusy||disabled||branchLoading} onClick={()=>openHelp()}>没懂</button>
-   {!onQuestion&&!onFeedback?<><span className="whiteboard-voice-hint">{branchLoading?'正在恢复课堂…':questionReady?'按自己的节奏继续':'可以随时停下来问'}</span><button className="whiteboard-primary" disabled={checking||readingBusy||helpBusy||helpOpen||disabled||branchLoading} onClick={()=>void continueTeaching()}>{readingBusy?'正在保存…':'听懂了，继续'}<ArrowRight size={15}/></button></>:
+   {!onQuestion&&!onFeedback?<><span className="whiteboard-voice-hint">{branchLoading?'正在恢复课堂…':questionReady?'按自己的节奏继续':'可以随时停下来问'}</span><button className="whiteboard-primary" disabled={checking||readingBusy||helpBusy||helpOpen||disabled||branchLoading} onClick={()=>void continueTeaching()}>{readingBusy?'正在保存…':figures[page]?.tool==='matrix_demo'?'打开矩阵演示':finishLabel&&index===total-1&&page===figures.length?finishLabel:'听懂了，继续'}<ArrowRight size={15}/></button></>:
     onQuestion?<><button disabled={checking||disabled||assessmentLoading||assessment?.status!=='completed'} onClick={()=>void submit(true)}>稍后再练</button>{check?.verdict==='correct'?<button className="whiteboard-primary" onClick={()=>turn(feedbackPage)}>查看反馈<ArrowRight size={15}/></button>:<button className="whiteboard-primary" disabled={checking||disabled||assessmentLoading||assessment?.status!=='completed'||!answer.trim()} onClick={()=>void submit()}>{checking?'正在检查…':'检查本小节'}</button>}</>:
     cleared(check)?<>{check?.skipped&&<button onClick={()=>turn(questionPage)}>回来补答</button>}<button className="whiteboard-primary" disabled={disabled} onClick={()=>{callbacks.current.onStop();onContinue();}}>继续课程<ArrowRight size={15}/></button></>:
     <><button disabled={checking||disabled} onClick={()=>onAsk('请根据刚才测评的回答和反馈，针对我的薄弱点补讲，先不要推进下一节点。')}>请老师补讲</button><button className="whiteboard-primary" disabled={checking||disabled} onClick={()=>turn(questionPage)}>再试一次<ArrowRight size={15}/></button></>}
