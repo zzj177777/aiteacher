@@ -22,6 +22,7 @@ def schema():
     props = {k: {'type': 'string', 'maxLength': n} for k, n in limits.items()}
     props.update(interactive_scene.fields())
     props['matrix']=matrix_demo.SCHEMA
+    props['method']={'type':'string','enum':['expand','reduce','minor','diagonal']}
     props['tool'] = {'type': 'string', 'enum': list(TOOLS)}
     for key in (*interactive_scene.BOUNDS, 'a', 'b'):
         props[key] = {'type': 'number'}
@@ -120,6 +121,22 @@ def guidance(state, objective):
             result.update(suggestion=matrix_demo.TOOL,matrix=rows,reason='已绑定题面矩阵，展示精确计算结果，讲清如何操作。')
     recent = [v for message in state.get('messages', [])[-24:] if message.get('agent') == 'lecturer'
               for v in (message.get('visuals') or []) if isinstance(v, dict) and v.get('title')]
+    if not text_only:
+        last=next((m for m in reversed(state.get('messages',[])) if m.get('agent')=='lecturer'
+                   and m.get('status') not in ('pending','cancelled') and m.get('kind')!='handoff'),{})
+        previous=next((v for v in last.get('visuals') or [] if v.get('tool')==matrix_demo.TOOL),None)
+        change=re.search(r'换.{0,6}(?:法|思路|方式|解|做)|另.{0,5}(?:法|思路|解)|其他解法|别的解法|不同方法|换一种$',request)
+        method,axis=matrix_demo.preference(request)
+        if change or method:
+            rows=matrix_demo.extract(request) or result.get('matrix') or matrix_demo.extract(stem)
+            if not rows and previous and (change or re.search('矩阵|行列式|消元|展开|子式',request)):
+                rows=previous.get('matrix')
+            if rows:
+                if not method and change:
+                    old=((previous or {}).get('demo') or {}).get('method') or matrix_demo.preference(last.get('text',''))[0] or 'expand'
+                    method='reduce' if old!='reduce' else ('expand' if len(rows)==len(rows[0]) else 'minor')
+                result.update(matrix=rows,suggestion=matrix_demo.TOOL,method=method,axis=axis,
+                              reason='本轮必须使用指定解法，文字和演示一致。expand 为行列式展开，reduce 为行消元，minor 为非零子式，diagonal 为二阶或三阶对角线法。')
     if recent:
         result['recent_titles'] = [v['title'] for v in recent[-2:]]
     # The student's explicit “带入提问” draft supplies measurements, never raw UI telemetry.
@@ -163,7 +180,17 @@ def prepare(items, guidance):
         error='配图列表格式无效，已保留文字讲解。'
     if guidance.get('matrix'):
         # Never let the generated values replace the question's operands.
-        items=[matrix_demo.request(guidance['matrix']),*[v for v in items if not isinstance(v,dict) or v.get('tool')!=matrix_demo.TOOL][:2]]
+        supplied=next((v for v in items if isinstance(v,dict) and v.get('tool')==matrix_demo.TOOL),{})
+        spec=matrix_demo.request(guidance['matrix'])
+        title=supplied.get('title','')
+        inferred,axis=matrix_demo.preference(guidance.get('explanation','')+' '+(title if isinstance(title,str) else ''))
+        method=guidance.get('method') or supplied.get('method') or inferred
+        if method in ('expand','reduce','minor','diagonal'):
+            spec['method']=method
+            if method=='expand':
+                spec['axis']=guidance.get('axis') if guidance.get('axis') is not None else axis
+            spec['caption']='按上一步、下一步查看本轮计算。'
+        items=[spec,*[v for v in items if not isinstance(v,dict) or v.get('tool')!=matrix_demo.TOOL][:2]]
     valid = []
     for item in items:
         try:

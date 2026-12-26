@@ -344,6 +344,8 @@ def specialist(state, agent, objective, answer=None):
         else:
             instruction+=prompt_text('chat_classroom_specialist_1')
             instruction+=prompt_text('chat_classroom_specialist_2')
+            if visual_guidance.get('method'):
+                instruction+=' 本轮演示方法指定为'+visual_guidance['method']+'，按学生指定行列或方法讲解，不重复上一种解法。'
         if state.get('exam_lesson') and state['pending_question']:
             instruction+=' 只给当前变式的一个方向提示，不解出结果，不出新题。'
         elif (state.get('job') or {}).get('intent')=='example':
@@ -493,7 +495,7 @@ def run(state, checkpoint=None):
     job['stage_agent']=target
     result=specialist(state,target,objective)
     debug_trace_id=result.pop('_debug_trace_id',None)
-    visuals,visual_error=(drawing_tools.prepare(result.get('visuals',[]),drawing_tools.guidance(state,objective))
+    visuals,visual_error=(drawing_tools.prepare(result.get('visuals',[]),dict(drawing_tools.guidance(state,objective),explanation=result['message']))
                          if target=='lecturer' else ([],None))
     check_course_output(state,'\n'.join([objective,result['message'],result.get('covered',''),result.get('question',''),
                                         *drawing_tools.public_text(visuals)]))

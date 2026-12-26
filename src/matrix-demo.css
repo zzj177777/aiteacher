@@ -20,3 +20,4 @@
 .mx-demo .formula-inline{vertical-align:middle;max-width:100%;overflow:auto}
 .mx-demo .mx-grid .formula-inline{overflow:visible}
 @media(max-width:620px){.mx-demo .mx-tabs{gap:5px;margin:10px 6px}.mx-demo .mx-tabs button{padding:6px;font-size:12px}.mx-pair{gap:7px;font-size:14px}.mx-lesson{padding:4px 8px 12px}.mx-demo .mx-grid td{padding:2px 3px;min-width:21px}}
+.mx-progress{color:#246353;font-weight:600;text-align:center}.mx-controls button:last-child:not(:disabled){color:white;background:#246353}.mx-lesson{overflow-wrap:anywhere}

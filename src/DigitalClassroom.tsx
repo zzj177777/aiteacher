@@ -67,7 +67,7 @@ export default function DigitalClassroom(){
  const grade=lesson?.stage==='done'&&latestTeacher?.status==='local'&&latestTeacher.agent==='lecturer'
    ?[...visible].reverse().find(m=>m.agent==='assessment'&&m.status==='ai'):undefined;
  const matrixVisual=lesson&&!snapshot?.pending_question&&!lesson.issue?
-  [...visible].reverse().flatMap(m=>m.visuals||[]).find(v=>v.tool==='matrix_demo'):undefined;
+  boardSource?.visuals?.find(v=>v.tool==='matrix_demo'):undefined;
  const activeAssessment=assessmentMessage?snapshot?.pending_question:null;
  const whiteboardActive=!!boardSource||!!activeAssessment;
  const done=snapshot?.plan?.nodes.filter(n=>n.status==='completed').length||0;

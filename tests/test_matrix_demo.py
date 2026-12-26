@@ -60,3 +60,36 @@ class MatrixDemoTests(unittest.TestCase):
             state.update(job=dict(text=job),pending_question=pending)
             hint=drawing_tools.guidance(state,STEM)
             self.assertEqual(drawing_tools.prepare([matrix_demo.request(matrix_demo.extract(STEM))],hint),([],None))
+
+    def test_method_changes_keep_operands_not_previous_demo(self):
+        rows=matrix_demo.extract(STEM)
+        previous=drawing_tools.prepare([],dict(mode='auto',matrix=rows))[0][0]
+        state=dict(messages=[],exam_lesson={'stage':'worked'},study_brief={'source':{'stem':STEM}})
+        for request,method in [('换一种解法','reduce'),('换一种方法','expand'),('按第二行展开','expand'),('用消元法','reduce')]:
+            state['messages'].append(dict(agent='lecturer',visuals=[previous]))
+            state['job']=dict(text=request)
+            hint=drawing_tools.guidance(state,'讲解')
+            visuals,error=drawing_tools.prepare([dict(matrix_demo.request([[8,9],[7,6]]),method='minor')],hint)
+            self.assertIsNone(error)
+            fresh=visuals[0]
+            self.assertNotEqual(fresh['id'],previous['id'])
+            self.assertEqual(fresh['demo']['method'],method)
+            self.assertEqual(fresh['matrix'],rows)
+            if request=='按第二行展开':
+                expansion=fresh['demo']['expansion']
+                self.assertTrue(expansion['byRow'])
+                self.assertEqual([term['row'] for term in expansion['terms']],[1,1])
+                self.assertEqual(expansion['formula'],r'\lambda - 2')
+            previous=fresh
+
+    def test_signed_cofactors(self):
+        data=matrix_demo.validate(dict(matrix=[[1,2],[3,4]],method='expand',axis=1))['demo']
+        self.assertEqual([t['value'] for t in data['expansion']['terms']],['-6','4'])
+        self.assertEqual(data['expansion']['formula'],'-2')
+
+    def test_diagonal_method(self):
+        for rows in ([[1,2],[3,4]],[[2,5,7],[1,3,4],[8,9,2]]):
+            demo=matrix_demo.validate(dict(matrix=rows,method='diagonal'))['demo']
+            self.assertEqual(sum(int(t['value']) for t in demo['diagonals']),int(demo['expansion']['formula']))
+        with self.assertRaises(ValueError):
+            matrix_demo.validate(dict(matrix=[[1]*4]*4,method='diagonal'))

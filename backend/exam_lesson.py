@@ -172,7 +172,7 @@ def enrich(state):
         state['exam_lesson']['issue'] = True
         chat.message(state,'lecturer','**原题需要核对**\n'+result['issue']+'\n\n请回到题库核对原卷和解析，修订后重新开启小课。',status='ai')
     else:
-        visuals,error=drawing_tools.prepare(result['visuals'],guidance)
+        visuals,error=drawing_tools.prepare(result['visuals'],dict(guidance,explanation=worked(brief,result)))
         state['method_visuals'],state['method_visual_error']=drawing_tools.prepare(result['method_visuals'],{'mode':'auto'})
         state['method_notes'] = method_text(result)
         chat.message(state,'lecturer',worked(brief,result),kind='worked',status='ai',visuals=visuals,visual_error=error,

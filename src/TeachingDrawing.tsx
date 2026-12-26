@@ -14,7 +14,7 @@ const TeachingMindmap=lazy(()=>import('./TeachingMindmap'));
 export type DrawingSpec=ModelFields&{demo?:MatrixData;id:string;tool:string;title:string;caption:string;engine:string;expression?:string;a?:number;b?:number;rectangles?:number;sampling?:string;diagram?:string;markdown?:string};
 
 export default function TeachingDrawing({spec,onDraft}:{spec:DrawingSpec;onDraft?:(text:string)=>boolean}){
- if(spec.tool==='matrix_demo')return spec.demo?<MatrixDemo data={spec.demo} title={spec.title} onDraft={onDraft}/>:<p>矩阵数据不完整，请重新演示。</p>;
+ if(spec.tool==='matrix_demo')return spec.demo?<MatrixDemo key={spec.id} data={spec.demo} title={spec.title} onDraft={onDraft}/>:<p>矩阵数据不完整，请重新演示。</p>;
  const kind=modelNames.get(spec.tool);
  if(kind)return <Suspense fallback={<p role="status">正在准备实验…</p>}><TeachingLab spec={spec} kind={kind} onDraft={onDraft}/></Suspense>;
  return <TeachingChart spec={spec}/>;

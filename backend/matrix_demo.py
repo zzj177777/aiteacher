@@ -97,23 +97,42 @@ def minor(a,original,rank):
     return best[1]
 
 
-def expansion(a):
+def expansion(a,axis=None):
+    """Expand along the requested row/column or a sparse column."""
     from sympy import latex
-    col=min(range(a.cols),key=lambda c:sum(bool(v) for v in a[:,c]))
+    if axis is not None and not -a.rows<=axis<a.rows:
+        raise ValueError('展开位置超出矩阵范围。')
+    by_row=axis is not None and axis<0
+    pos=(-axis-1 if by_row else axis) if axis is not None else min(range(a.cols),key=lambda c:sum(bool(v) for v in a[:,c]))
     terms=[]
-    for row in range(a.rows):
+    for i in range(a.rows):
+        row,col=(pos,i) if by_row else (i,pos)
         if a[row,col]:
             sub=a.minor_submatrix(row,col)
-            terms.append(dict(row=row,coefficient=latex(a[row,col]),minor=latex(sub.det())))
-    return dict(col=col,terms=terms,formula=latex(a.det()))
+            value=(-1)**(row+col)*a[row,col]*sub.det()
+            terms.append(dict(row=row,col=col,coefficient=latex(a[row,col]),minor=latex(sub.det()),value=latex(value)))
+    return dict(col=pos,byRow=by_row,terms=terms,formula=latex(a.det()))
+
+
+def preference(text):
+    axis=re.search(r'第?\s*([一二三四1-4])\s*([行列])[^。；]{0,8}展开',text)
+    if axis:
+        n='一二三四'.find(axis[1])+1 or int(axis[1])
+        return 'expand',-n if axis[2]=='行' else n-1
+    if re.search('对角线法|萨鲁斯|沙路|Sarrus|二阶公式|交叉相乘',text,re.I): return 'diagonal',None
+    if re.search('按行展开|沿行展开',text): return 'expand',-1
+    if re.search('消元|阶梯形|行变换|三角化|上三角|高斯',text): return 'reduce',None
+    if re.search('非零子式|子式法',text): return 'minor',None
+    if re.search('展开|代数余子式',text): return 'expand',None
+    return None,None
 
 
 @lru_cache(maxsize=64)
-def _compute(key):
+def _compute(key,axis=None):
     from sympy import latex
     a,symbol=parse([list(row) for row in key])
     square=a.rows==a.cols
-    expand=expansion(a) if square else None
+    expand=expansion(a,axis) if square else None
     samples=[None]
     start=0
     if symbol is not None:
@@ -128,17 +147,36 @@ def _compute(key):
         frames,rank=elimination(numeric)
         cases.append(dict(value=str(value) if value is not None else None,rank=rank,
                           det=str(numeric.det()) if square else None,frames=frames,minor=minor(numeric,a,rank)))
-    return dict(parameter='λ' if symbol is not None and symbol.name=='lambda' else str(symbol or ''),
+    diagonals=[]
+    if square and a.rows in (2,3):
+        from math import prod
+        n=a.rows
+        for sign in (1,-1):
+            for start_col in ([0 if sign==1 else 1] if n==2 else range(n)):
+                cols=[(start_col+sign*r)%n for r in range(n)]
+                factors=[a[r,c] for r,c in enumerate(cols)]
+                diagonals.append(dict(cols=cols,sign=sign,value=latex(sign*prod(factors))))
+    return dict(diagonals=diagonals,parameter='λ' if symbol is not None and symbol.name=='lambda' else str(symbol or ''),
                 original=[[latex(v) for v in row] for row in a.tolist()],expansion=expand,cases=cases,start=start)
 
 
 def validate(spec):
-    if set(spec)-{'matrix','title','caption','tool'}:
+    if set(spec)-{'matrix','title','caption','tool','method','axis'}:
         raise ValueError('演示参数无效。')
     rows=spec.get('matrix')
     parse(rows)
     key=tuple(tuple(str(cell).strip() for cell in row) for row in rows)
-    return {**spec,'demo':_compute(key)}
+    inferred,position=preference(spec.get('title',''))
+    method=spec.get('method') or inferred
+    axis=spec.get('axis',position) if method=='expand' else None
+    if (axis is not None and type(axis)!=int) or method not in (None,'reduce','expand','minor','diagonal'):
+        raise ValueError('不支持的演示方法。')
+    data=_compute(key,axis)
+    if method=='diagonal' and not data['diagonals']:
+        raise ValueError('对角线法仅适用于二、三阶方阵。')
+    if method=='expand' and not data['expansion']:
+        raise ValueError('非方阵不能展开行列式。')
+    return {**spec,'demo':{**data,'method':method or ('expand' if data['expansion'] else 'reduce')}}
 
 
 def request(rows):
