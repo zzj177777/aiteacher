@@ -5,7 +5,7 @@ import {ensureLearningLibrary} from './learningLibraryAccess';
 import './study.css';
 
 type Mode='diagnostic'|'lesson'|'review'|'exam'|'exam_lesson'|'transfer';
-export type StudyGoal={paper_id?:string;item_id?:string;item_revision?:number;graph_id?:string; point_id?:string; evidence_id?:string; mode:Mode; question?:unknown; self_report?:string};
+export type StudyGoal={asset_id?:string;asset_version?:number;paper_id?:string;item_id?:string;item_revision?:number;graph_id?:string; point_id?:string; evidence_id?:string; mode:Mode; question?:unknown; self_report?:string};
 type Session={title:string;session_id:string;mode:Mode};
 type Review={title:string;next_action:string;recent_evidence:{id:string}[]};
 type Today={pending:Session[];reviews:Review[]};

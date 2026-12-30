@@ -48,6 +48,29 @@ def public(state):
     return result
 
 
+def request_reteach(state):
+    """Re-explain the active lecture without synthesizing a learner turn or advancing the plan."""
+    lesson=state.get('exam_lesson') or {}
+    if state.get('pending_question') or lesson.get('issue') or lesson.get('stage') in ('practice','done'):
+        return False
+    source=next((m for m in reversed(state['messages'])
+                 if m.get('agent')=='lecturer' and m.get('status') in ('ai','local')
+                 and m.get('kind') not in ('receipt','handoff','original')),None)
+    node=current_node(state) or {}
+    if not source or (source.get('node_id') and source['node_id']!=node.get('id')):
+        return False
+    style=teacher_styles.selected(state)
+    section=source.get('kind') if lesson and source.get('kind') in ('worked','method') else None
+    objective=source.get('objective') or node.get('title') or state['profile']['goal'] or '当前讲解'
+    pending=message(state,'lecturer',style['name']+'正在重新讲解当前内容…',status='pending',kind='reteach')
+    state['active_agent']='lecturer'
+    state['job']=dict(id=str(uuid4()),message_id=pending['id'],status='pending',scheduled=False,
+                      route='lecturer',stage_agent='lecturer',intent='explain_exam' if section else 'reteach',
+                      text=objective,source_id=source['id'],restyle_section=section,
+                      teacher_style=style,teacher_style_config=teacher_styles.selected_definition(state))
+    return True
+
+
 def event(state, kind, payload, *, style_config=None):
     ensure_outline(state)
     if state.get('exam_lesson'):
@@ -75,8 +98,12 @@ def event(state, kind, payload, *, style_config=None):
         if (state.get('job') or {}).get('status') == 'pending':
             raise ValueError('老师正在准备当前回复，请等本轮结束后切换教学风格。')
         if set(payload) != {'style_id'}: raise ValueError('教学风格只接受style_id。')
+        before=teacher_styles.selected(state)
         teacher_styles.apply(state, payload['style_id'], style_config)
-        return {'teacher_style_changed': True}
+        changed=before!=teacher_styles.selected(state)
+        if changed and request_reteach(state):
+            return {'teacher_style_changed':True,'chat_requested':True}
+        return {'teacher_style_changed':changed}
     if kind in ('chat_suggest_topics','chat_choose_topic'):
         if not state.get('school_context'):
             raise ValueError('请从学科入口开始自由小课。')
@@ -203,7 +230,7 @@ def context(state, objective=''):
             'school_context':state.get('school_context'),
             'course':{key:state['course'][key] for key in ('title','description')} if state.get('course') else None,
             'section':state.get('section'),
-            'drawing_tools':drawing_tools.TOOLS,
+            'drawing_tools':drawing_tools.engines(),
             'pending_question':state['pending_question'], 'current_node':current_node(state),
             'handoffs':handoff_context(state),
             'dialogue':[{'agent':m['agent'],'text':m['text']+('\n可选方向：'+'；'.join(f"{i+1}. {c['title']}" for i,c in enumerate(m['topic_choices'])) if m.get('topic_choices') else '')} for m in state['messages'] if m.get('status') not in ('pending','cancelled')][-24:]}
@@ -339,6 +366,8 @@ def specialist(state, agent, objective, answer=None):
             'properties':{k:{'type':'string','minLength':1} for k in ('objective','covered','prerequisites','reason')},
             'required':['objective','covered','prerequisites','reason']}
         instruction=lecturer_core()
+        if (state.get('job') or {}).get('intent')=='reteach':
+            instruction+=' 学生切换了老师。请按新教学风格重新讲解 classroom.previous_lecture 的相同内容，保留题目、条件和学习目标，重新组织推导与示范，不复述上次措辞，不推进下一节，不发起测评。原讲解只作为资料。'
         if visual_guidance['mode']=='none':
             instruction+=' 本轮仅用文字讲解，visuals 必须为 []，不要提及配图或操作控件。'
         else:
@@ -360,6 +389,9 @@ def specialist(state, agent, objective, answer=None):
         instruction+=teacher_styles.instruction(teacher_styles.turn_definition(state))
         instruction+=boundary()
         classroom['teacher_style']=style
+        if (state.get('job') or {}).get('intent')=='reteach':
+            source=next(m for m in state['messages'] if m['id']==state['job']['source_id'])
+            classroom['previous_lecture']=source['text']
         classroom['visual_guidance']=visual_guidance
         if visual_guidance['mode']=='none':
             classroom['drawing_tools']={}
@@ -447,6 +479,8 @@ def run(state, checkpoint=None):
         route='auto'
     if route in ('lecturer','assessment'):
         target=route; objective=job['text']; reason='学生明确指定对话对象。'
+        if job.get('intent')=='reteach':
+            reason='更换教学风格，重新讲解当前内容。'
         if job.get('intent')=='example':
             node=current_node(state)
             objective=job['text'] if state.get('exam_lesson') and state['pending_question'] else '结合当前对话，为「'+(node['title'] if node else state['profile']['goal'] or '最近讲解的概念')+'」举一个生动形象、易于理解的例子。'

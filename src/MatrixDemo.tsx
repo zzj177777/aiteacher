@@ -6,7 +6,9 @@ type Cells=string[][];
 type Frame={label:string;values:Cells;source:number|null;target:number|null};
 type Sample={value:string|null;rank:number;det:string|null;frames:Frame[];
   minor:{rows:number[];cols:number[];value:string}|null};
-export type MatrixData={method?:"reduce"|"expand"|"minor"|"diagonal";diagonals?:{cols:number[];sign:number;value:string}[];parameter:string;original:Cells;start:number;cases:Sample[];
+type Derivation={steps:{title:string;note:string;formulas:string[]}[]};
+export type MatrixData=Derivation|NumericDemo;
+type NumericDemo={method?:"reduce"|"expand"|"minor"|"diagonal";diagonals?:{cols:number[];sign:number;value:string}[];parameter:string;original:Cells;start:number;cases:Sample[];
   expansion:{byRow?:boolean;formula:string;col:number;terms:{row:number;col?:number;value?:string;coefficient:string;minor:string}[]}|null};
 
 function Matrix({cells,mark,det=false}:{cells:Cells;mark?:(r:number,c:number)=>string;det?:boolean}){
@@ -16,7 +18,41 @@ function Matrix({cells,mark,det=false}:{cells:Cells;mark?:(r:number,c:number)=>s
  </tbody></table>;
 }
 
-export default function MatrixDemo({data,title,onDraft}:{data:MatrixData;title:string;onDraft?:(text:string)=>boolean}){
+type Props={data:MatrixData;title:string;onDraft?:(text:string)=>boolean};
+
+export default function MatrixDemo({data,title,onDraft}:Props){
+ if('steps' in data)return <OriginalSteps steps={data.steps} onDraft={onDraft}/>;
+ return <NumericSteps data={data} title={title} onDraft={onDraft}/>;
+}
+
+function OriginalSteps({steps,onDraft}:Derivation&Pick<Props,'onDraft'>){
+ const [index,move]=useState(0),[error,warn]=useState('');
+ const step=steps[index],last=index===steps.length-1;
+ function ask(){
+  const draft='在「原题推导」中，我看到第 '+(index+1)+' 步「'+step.title+'」，当前数据为'+step.formulas.map(f=>'$'+f+'$').join('，')+'。请讲清这一步的依据。';
+  warn(onDraft?.(draft)?'':'输入框空间不足，请精简后再试。');
+ }
+ return <section className="mx-demo mx-proof" data-index={index} aria-label="矩阵运算演示">
+  <header><strong>原题推导</strong><small>第 {index+1} / {steps.length} 步</small></header>
+  <progress max={steps.length} value={index+1} aria-label="推导进度"/>
+  <div className="mx-lesson">
+   <div className="mx-controls">
+    <button type="button" disabled={!index} onClick={()=>move(index-1)}>上一步</button>
+    <button type="button" disabled={!index} onClick={()=>move(0)}>复位</button>
+    <button type="button" disabled={last} onClick={()=>move(index+1)}>下一步</button>
+   </div>
+   <div aria-live="polite" aria-atomic="true" className="mx-proof-body">
+    <strong>{step.title}</strong>
+    <div>{step.note}</div>
+    {step.formulas.map((f,i)=><div key={index+'-'+i} className="mx-equation"><RichText text={'$'+f+'$'}/></div>)}
+   </div>
+   {error&&<small role="alert">{error}</small>}
+  </div>
+  {onDraft&&<footer><button type="button" onClick={ask}>带入提问</button></footer>}
+ </section>;
+}
+
+function NumericSteps({data,title,onDraft}:Omit<Props,'data'>&{data:NumericDemo}){
  const {parameter,original,expansion,cases}=data;
  const [sample,choose]=useState(data.start),[index,move]=useState(0);
  const [mode,show]=useState(data.method??(expansion?'expand':'reduce'));
@@ -40,7 +76,7 @@ export default function MatrixDemo({data,title,onDraft}:{data:MatrixData;title:s
   const draft='在「'+title+'」中，当前数据为'+reading+'。我在看第 '+(index+1)+' 步「'+step+'」，请再解释这一步的依据。';
   if(!onDraft?.(draft))warn('输入框空间不足，请精简后再试。');
  }
- return <section className="mx-demo" aria-label="矩阵运算演示">
+ return <section className="mx-demo" data-method={mode} data-index={index} aria-label="矩阵运算演示">
   <header><strong>{title}</strong><small>精确计算 · SymPy</small></header>
   <div className="mx-tabs">
    {expansion&&<button type="button" aria-pressed={mode==='expand'} onClick={()=>change('expand')}>行列式展开</button>}

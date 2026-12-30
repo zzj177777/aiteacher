@@ -1,6 +1,6 @@
 import {useEffect, useRef, useState, type ReactNode} from 'react';
 import {
-  BookOpen, Bot, CalendarDays, ChartNoAxesColumn, ChevronDown, ChevronRight,
+  GraduationCap, PencilLine, User, BookOpen, Bot, CalendarDays, ChartNoAxesColumn, ChevronDown, ChevronRight,
   CodeXml, FileScan, FolderOpen, House, Menu, Network, PanelLeftClose, PanelLeftOpen, X,
 } from 'lucide-react';
 import {ensureLearningLibrary} from './learningLibraryAccess';
@@ -61,7 +61,9 @@ export default function StudentShell({children, title, actions, onHome, onCourse
         <div className="nav-group" onClick={()=>setDrawer(false)}>
           <a title="学习首页" href="/?home" aria-current={path==='/'&&!courses?'page':undefined}
             onClick={e=>{if(onHome){e.preventDefault();onHome();}}}><House/><span>学习首页</span></a>
-          <a title="我的课程" href="/?home&view=courses" aria-current={courses?'page':undefined}
+          <a title="学习中心" href="/learn" aria-current={path==='/learn'?'page':undefined}><GraduationCap/><span>学习中心</span></a>
+          <a title="刷题中心" href="/practice" aria-current={path==='/practice'?'page':undefined}><PencilLine/><span>刷题中心</span></a>
+          <a title="我的课程"  href="/?home&view=courses" aria-current={courses?'page':undefined}
             onClick={e=>{if(onCourses){e.preventDefault();onCourses();}}}><BookOpen/><span>我的课程</span></a>
           <a title="学习档案" href="/learning-profile" aria-current={path==='/learning-profile'?'page':undefined}><ChartNoAxesColumn/><span>学习档案</span></a>
         </div>
@@ -96,6 +98,10 @@ export default function StudentShell({children, title, actions, onHome, onCourse
         {actions}
       </header>
       {children}
+      <nav aria-label="快捷导航" className="bottom-dock">
+        {([['首页','/?home',House],['学习','/learn',GraduationCap],['刷题','/practice',PencilLine],['学情','/learning-profile',ChartNoAxesColumn],['我的','/account',User]] as const).map(([name,url,Icon])=>
+          <a key={name} href={url} aria-current={path===url.split('?')[0]?'page':undefined}><Icon size={21}/>{name}</a>)}
+      </nav>
     </div>
   </div>;
 }

@@ -93,3 +93,46 @@ class MatrixDemoTests(unittest.TestCase):
             self.assertEqual(sum(int(t['value']) for t in demo['diagonals']),int(demo['expansion']['formula']))
         with self.assertRaises(ValueError):
             matrix_demo.validate(dict(matrix=[[1]*4]*4,method='diagonal'))
+
+    def test_similarity_uses_target_not_given_matrix(self):
+        text=r'已知 A 与 $B=\begin{pmatrix}3&-2&0\\-2&2&-2\\0&-2&1\end{pmatrix}$ 相似，求行列式 $|2A-E|$'
+        old=matrix_demo.request([[1,0],[0,1]])
+        old.update(id='prior',demo={})
+        source=dict(kind='worked',id='source',text='展开',visuals=[old])
+        state=dict(exam_lesson={'stage':'worked'},study_brief={'source':{'stem':text}},messages=[source])
+        exam_lesson.attach_demo(state)
+        visual=source['visuals'][0]
+        self.assertEqual(visual['id'],'prior')
+        steps=visual['demo']['steps']
+        self.assertIn(r'5&-4&0\\-4&3&-4\\0&-4&1',steps[3]['formulas'][0])
+        self.assertEqual(steps[-1]['formulas'][0],'|2A-E|=|2B-E|=-81')
+        exam_lesson.attach_demo(state)
+        self.assertIs(source['visuals'][0],visual)
+
+    def test_original_parameter_rank_rejects_extra_root(self):
+        text=r'设 $A=\begin{pmatrix}k&1&1\\1&k&1\\1&1&k\end{pmatrix}$ 且秩 $(A)=2$，求 k'
+        v,e=drawing_tools.prepare([matrix_demo.request([[7,2],[3,4]])],dict(mode='auto',exam_stem=text))
+        self.assertIsNone(e)
+        steps=v[0]['demo']['steps']
+        self.assertIn('k&1&1',steps[0]['formulas'][0])
+        self.assertEqual(sum(t['title']=='验证候选值' for t in steps),2)
+        self.assertIn('排除',steps[-2]['note'])
+        self.assertTrue(steps[-1]['formulas'][0].endswith('k=-2'))
+
+    def test_original_system_inverse_and_form(self):
+        from backend.matrix_steps import plan
+        system=r'方程组 $\begin{cases} x_1+x_2+ax_3=a^2 \\ x_1+ax_2+x_3=1 \\ ax_1+x_2+x_3=1 \end{cases}$ 无解'
+        self.assertIn('a^{2}',plan(system)[0]['formulas'][0])
+        self.assertIn('-2',plan(system)[-1]['formulas'][0])
+        inverse=r'求矩阵 $A=\begin{pmatrix}1&1\\1&2\end{pmatrix}$ 的逆矩阵'
+        self.assertIn('cc|cc',plan(inverse)[1]['formulas'][0])
+        self.assertIn(r'2&-1\\-1&1',plan(inverse)[-1]['formulas'][0])
+        form=r'若二次型 $f(x_1,x_2,x_3)=x_1^2+4x_2^2+4x_3^2+2\lambda x_1x_2-2x_1x_3+4x_2x_3$ 为正定的，则'
+        self.assertIn(r'1&\lambda&-1',plan(form)[0]['formulas'][0])
+        self.assertIn(r'\lambda < 1',plan(form)[-1]['formulas'][0])
+
+    def test_unknown_problem_does_not_use_arbitrary_sample(self):
+        result,error=drawing_tools.prepare([matrix_demo.request([[7,2],[3,4]])],
+                                           dict(mode='auto',exam_stem='矩阵 A 与矩阵 B 等价吗？'))
+        self.assertFalse(result)
+        self.assertIn('原题',error)

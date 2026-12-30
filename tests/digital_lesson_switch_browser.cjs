@@ -5,7 +5,7 @@ const origin='http://digital-lesson-switch.test',dist=path.resolve(__dirname,'..
 const old={session_id:'lesson-old',token:'OLD_TEST_TOKEN',title:'第一节'},next={session_id:'lesson-next',token:'TEXT_TEST_TOKEN',title:'第二节'};
 function snapshot(sid){const completed=sid===old.session_id,title=completed?'第一节已结束':'第二节：新的学习内容';return {mode:'chat',revision:3,working:false,completed,active_agent:'lecturer',profile:{goal:title,background:''},messages:[{id:sid+'-lecture',agent:'lecturer',status:'ai',text:title}],plan:{id:sid+'-plan',goal:title,steps:[title],nodes:[{id:sid+'-node',title,status:completed?'completed':'current',delivered:true}]},tasks:[],evidence:[],report:null,pending_question:null};}
 (async()=>{
- const browser=await chromium.launch({channel:'msedge',headless:true});
+ const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'msedge',headless:true});
  try{
   const context=await browser.newContext({viewport:{width:1440,height:1000},reducedMotion:'reduce'}),errors=[],requests=[];let activeDetour=null;
   context.setDefaultTimeout(10000);
@@ -60,6 +60,7 @@ function snapshot(sid){const completed=sid===old.session_id,title=completed?'第
   await digital.getByRole('heading',{name:'新课第一块白板',exact:true}).waitFor();
   assert.equal(await digital.getByText('旧课末尾白板',{exact:true}).count(),0);
   assert.equal(await digital.locator('textarea[aria-label="给数字人老师发消息"]').isDisabled(),false);
+  await digital.getByRole('button',{name:'步骤调试',exact:true}).click();
   const debug=digital.getByRole('complementary',{name:'当前步骤调试'});
   assert.equal(await debug.locator('pre[aria-label="授课 Agent 原始输出"]').textContent(),snapshot(next.session_id).messages[0].text,'show the lecturer output rather than the rewritten narration');
   await debug.locator('.step-debug-input summary').filter({hasText:'系统提示词'}).click();

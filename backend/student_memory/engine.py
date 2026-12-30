@@ -38,6 +38,9 @@ def initialize(db):
     CREATE TABLE IF NOT EXISTS memory_history(
         owner TEXT, session TEXT, messages INTEGER, attempts INTEGER, PRIMARY KEY(owner,session));
     CREATE INDEX IF NOT EXISTS memory_due ON learner_memory(due) WHERE due IS NOT NULL;
+    CREATE TABLE IF NOT EXISTS live_memory_events(
+        owner TEXT, uid TEXT, question TEXT, helped INTEGER, PRIMARY KEY(owner,uid));
+    CREATE INDEX IF NOT EXISTS live_questions ON live_memory_events(owner,question);
     CREATE TABLE IF NOT EXISTS memory_offsets(
         owner TEXT, session TEXT, messages INTEGER, attempts INTEGER, PRIMARY KEY(owner,session));
     """)
@@ -122,6 +125,7 @@ class Engine:
             self.run('DELETE FROM memory_history WHERE owner=?')
             self.change(history=0, due=None, lease=None, notice='')
         if clear:
+            self.run('DELETE FROM live_memory_events WHERE owner=?')
             self.run('DELETE FROM memory_cards WHERE owner=?')
         self.change(enabled=int(enabled))
 

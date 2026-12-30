@@ -129,6 +129,9 @@ def apply_session_event(sid: str, body: Event, token: str, teacher_style_token: 
         if body.type in ('study_lesson','study_variant','study_transfer') and state.get('study_target'):
             from .quality import require_available
             require_available(db,state['study_target'])
+            if body.type=='study_lesson':
+                from .content_library import bind_default
+                bind_default(db,state['study_target'],state.setdefault('study_brief',{}))
         style_config = teacher_styles.resolve(db, body.payload.get('style_id'), teacher_style_token) if state.get('mode') == 'chat' and body.type == 'chat_teacher_style' else None
         try:
             result = chat_classroom.event(state, body.type, body.payload, style_config=style_config) if state.get('mode') == 'chat' else apply_event(state, body.type, body.payload)

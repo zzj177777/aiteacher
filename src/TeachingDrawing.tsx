@@ -13,11 +13,26 @@ const TeachingMindmap=lazy(()=>import('./TeachingMindmap'));
 
 export type DrawingSpec=ModelFields&{demo?:MatrixData;id:string;tool:string;title:string;caption:string;engine:string;expression?:string;a?:number;b?:number;rectangles?:number;sampling?:string;diagram?:string;markdown?:string};
 
-export default function TeachingDrawing({spec,onDraft}:{spec:DrawingSpec;onDraft?:(text:string)=>boolean}){
- if(spec.tool==='matrix_demo')return spec.demo?<MatrixDemo key={spec.id} data={spec.demo} title={spec.title} onDraft={onDraft}/>:<p>矩阵数据不完整，请重新演示。</p>;
- const kind=modelNames.get(spec.tool);
- if(kind)return <Suspense fallback={<p role="status">正在准备实验…</p>}><TeachingLab spec={spec} kind={kind} onDraft={onDraft}/></Suspense>;
- return <TeachingChart spec={spec}/>;
+type Props={spec:DrawingSpec;onDraft?:(text:string)=>boolean};
+type Renderer=React.ComponentType<Props>;
+const renderers=new Map<string,Renderer>();
+
+export function registerDrawing(name:string,renderer:Renderer){
+ if(renderers.has(name))throw new Error('教学工具重复注册 '+name);
+ renderers.set(name,renderer);
+}
+
+registerDrawing('matrix_demo',({spec,onDraft})=>spec.demo?<MatrixDemo data={spec.demo} title={spec.title} onDraft={onDraft}/>:<p>矩阵数据不完整，请重新演示。</p>);
+for(const [name,kind] of modelNames){
+ registerDrawing(name,({spec,onDraft})=><Suspense fallback={<p role="status">正在准备实验…</p>}><TeachingLab spec={spec} kind={kind} onDraft={onDraft}/></Suspense>);
+}
+for(const name of ['draw_function','draw_riemann_sum','draw_mindmap','draw_diagram']){
+ registerDrawing(name,TeachingChart);
+}
+
+export default function TeachingDrawing(props:Props){
+ const Renderer=renderers.get(props.spec.tool);
+ return Renderer?<Renderer key={props.spec.id} {...props}/>:<p>当前页面暂不支持此演示。</p>;
 }
 
 function TeachingChart({spec}:{spec:DrawingSpec}){

@@ -4,7 +4,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from . import chat_classroom, courses, curriculum, digital_board, digital_human, materials, model_debug, plain_language, teacher_styles, usage
-from . import study, accounts, quality, java_coach
+from . import content_library, operations, study, accounts, quality, java_coach
 from .student_memory import service as memory_service
 from . import exam_papers, exam_bank
 from .exam_analysis import router as exam_analysis_router
@@ -83,6 +83,8 @@ study.register_diagnosis(app, connect, LOCK, token_value)
 accounts.register(app, connect, LOCK, token_value)
 java_coach.register(app, connect, LOCK, token_value)
 quality.register(app, connect, LOCK, token_value)
+content_library.register(app, connect, LOCK, token_value)
+operations.register(app, connect, LOCK)
 digital_human.register_routes(app, connect, LOCK, read_session, token_value)
 digital_board.register_routes(app, connect, LOCK, read_session, token_value)
 curriculum.register_routes(app, connect, LOCK, token_value, read_session, envelope, run_chat)
@@ -194,6 +196,9 @@ if DIST.exists():
 @app.get("/account")
 @app.get("/java-practice")
 @app.get("/admin")
+@app.get("/ops")
+@app.get("/learn")
+@app.get("/practice")
 @app.get("/exam-ocr")
 @app.get("/knowledge-graph/quadratic-function")
 @app.get("/knowledge-graph/linear-algebra")

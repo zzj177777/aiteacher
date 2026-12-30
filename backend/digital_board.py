@@ -127,6 +127,7 @@ def register_routes(app, connect, lock, read_session, token_value):
     def source_for(state, message_id):
         source = next((m for m in state.get('messages', []) if m.get('id') == message_id and m.get('agent') == 'lecturer'
                        and m.get('kind') != 'handoff' and (m.get('status') == 'ai' or
+                       m.get('kind')=='resource' and m.get('status')=='local' or
                        state.get('exam_lesson') and m.get('status') == 'local' and m.get('kind') in ('worked','method'))), None)
         if not source: raise HTTPException(404, '授课原文不存在。')
         return source
@@ -183,7 +184,9 @@ def register_routes(app, connect, lock, read_session, token_value):
             if prior and (prior['status'] != 'failed' or not body.retry):
                 return JSONResponse(public(db, sid, prior), status_code=202 if prior['status'] == 'pending' else 200)
             if prior: save_run(db, sid, source['id'], prior)
-            local = False
+            local = source.get('kind')=='resource' and source.get('status')=='local'
+            if local:
+                source['exam_context']={'stage':'知识讲解','original':''}
             if state.get('exam_lesson'):
                 source['exam_context'] = {
                     'original': next((m['text'] for m in state['messages'] if m.get('kind')=='original'), ''),

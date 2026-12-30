@@ -34,11 +34,15 @@ def initialize(db):
 
 
 def library(db, token):
+    return library_by_hash(db, hashlib.sha256(token.encode()).hexdigest())
+
+
+def library_by_hash(db, token_hash):
     row = db.execute('SELECT id FROM learning_libraries WHERE token_hash=?',
-                     (hashlib.sha256(token.encode()).hexdigest(),)).fetchone()
+                     (token_hash,)).fetchone()
     if not row:
         row = db.execute('SELECT library_id AS id FROM learner_devices WHERE token_hash=? AND expires>?',
-                         (hashlib.sha256(token.encode()).hexdigest(), now())).fetchone()
+                         (token_hash, now())).fetchone()
     if not row:
         raise HTTPException(404, '学习空间不存在或恢复凭据无效。')
     return row['id']

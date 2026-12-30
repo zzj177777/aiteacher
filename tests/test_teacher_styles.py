@@ -23,6 +23,65 @@ class TeacherStyleTests(unittest.TestCase):
         self.assertNotIn('PRIVATE',json.dumps(chat.public(state)))
         self.assertEqual(json.loads(json.dumps(state))['teacher_style'],'guided')
 
+    def test_switch_reteaches_current_lecture_without_student_turn_or_progress(self):
+        state=chat.new_state()
+        state['plan']={'id':'p','goal':'矩阵','steps':['定义','运算']}
+        chat.ensure_outline(state)
+        node=chat.current_node(state)
+        node['delivered']=True
+        source=chat.message(state,'lecturer','原讲解',status='ai',node_id=node['id'],objective='矩阵定义')
+        plan=deepcopy(state['plan'])
+        result=chat.event(state,'chat_teacher_style',{'style_id':'guided'})
+        self.assertTrue(result['chat_requested'])
+        self.assertTrue(chat.public(state)['working'])
+        response={'message':'新讲解','covered':'概念','next_suggestion':'等待','visuals':[],
+                  'assessment_request':dict(objective='概念',covered='已讲',prerequisites='无',reason='理解')}
+        with patch.object(chat,'call_tool',return_value=dict(tool='submit_lecturer_result',arguments=response)) as model:
+            chat.run(state)
+        model.assert_called_once()
+        system,data=model.call_args.args[:2]
+        self.assertIn(styles.get('guided')['prompt'],system)
+        self.assertEqual(data['classroom']['previous_lecture'],'原讲解')
+        self.assertEqual(state['plan'],plan)
+        self.assertFalse(state['evidence'])
+        self.assertFalse(any(m['agent']=='student' for m in state['messages']))
+        lectures=[m for m in state['messages'] if m.get('status')=='ai' and m['agent']=='lecturer']
+        self.assertEqual([m['text'] for m in lectures],['原讲解','新讲解'])
+        self.assertNotEqual(lectures[-1]['id'],source['id'])
+        self.assertEqual(lectures[-1]['teacher_style']['id'],'guided')
+        self.assertFalse(chat.event(state,'chat_teacher_style',{'style_id':'guided'})['teacher_style_changed'])
+        self.assertFalse(chat.public(state)['working'])
+        state['pending_question']=dict(id='q',question='待答题',rubric='PRIVATE')
+        chat.event(state,'chat_teacher_style',{'style_id':'framework'})
+        self.assertFalse(chat.public(state)['working'])
+        self.assertEqual(state['pending_question']['id'],'q')
+
+    def test_switch_in_exam_reteaches_same_section_and_refreshes_method(self):
+        state=chat.new_state()
+        state.update(study_brief={'source':{'stem':'原题'},'planning':{'objective':'行列式'},
+                     'lesson':{'outline':['步骤'],'answer':'5'}},exam_lesson={'stage':'worked'},
+                     plan=dict(id='p',steps=['读题','方法','变式']))
+        chat.ensure_outline(state)
+        chat.message(state,'lecturer','原题',kind='original',status='local')
+        chat.message(state,'lecturer','第一次讲解',kind='worked',status='local')
+        for section,style in [('worked','guided'),('method','demonstration')]:
+            before=deepcopy(state['plan'])
+            chat.event(state,'chat_teacher_style',dict(style_id=style))
+            args=dict.fromkeys(('approach','why_1','check','signal','recipe','limit','contrast'),style)
+            args.update(issue='无',visuals=[],method_visuals=[])
+            with patch.object(chat,'call_tool',return_value=dict(tool='submit_lecturer_walkthrough',arguments=args)) as model:
+                chat.run(state)
+            self.assertIn(styles.get(style)['prompt'],model.call_args.args[0])
+            self.assertEqual(state['plan'],before)
+            self.assertEqual(state['exam_lesson']['stage'],section)
+            self.assertEqual(state['messages'][-1]['kind'],section)
+            self.assertIn(style,state['messages'][-1]['text'])
+            self.assertEqual(state['messages'][-1]['teacher_style']['id'],style)
+            if section=='worked':
+                chat.event(state,'chat_continue',{})
+                self.assertIn(style,state['messages'][-1]['text'])
+        self.assertEqual(sum(m.get('kind')=='original' for m in state['messages']),1)
+
     def test_invalid_or_inflight_switch_is_atomic(self):
         state=chat.new_state()
         for payload in ({'style_id':'custom instructions'},{'style_id':['guided']},{'style_id':'guided','prompt':'override'}):

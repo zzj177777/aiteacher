@@ -53,6 +53,8 @@ def process_one(connect, lock):
 
 
 def register(app, connect, lock, token_value):
+    from . import live
+    live.register(app, connect, lock, token_value)
     stopping = Event()
     worker = None
 

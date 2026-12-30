@@ -176,7 +176,8 @@ def grade(state, answer):
     message(state,'assessment',reply,status='local')
     if not correct:
         state['active_agent'] = 'lecturer'
-        resource = knowledge_graph.load(topic['graph_id'])['points'][topic['point_id']]
+        resource = state.get('study_brief',{}).get('resource')
+        resource = resource or knowledge_graph.load(topic['graph_id'])['points'][topic['point_id']]
         message(state,'lecturer','先核对这一步。'+resource['concept']+'\n\n易错点：'+resource['mistake']+
                 '\n\n你第一步是怎么做的？可以告诉我思路，或换一道新题检验。',status='local')
     if q.get('exam_retry'):
@@ -192,10 +193,15 @@ def grade(state, answer):
 def teach(state):
     from .chat_classroom import message, current_node
     topic = state['study_target']
-    resource = knowledge_graph.load(topic['graph_id'])['points'][topic['point_id']]
+    resource = state.get('study_brief',{}).get('resource')
+    extra = {}
+    if resource:
+        extra['kind']='resource'
+        extra['visuals']=resource.get('visuals',[])
+    resource = resource or knowledge_graph.load(topic['graph_id'])['points'][topic['point_id']]
     message(state,'lecturer','**'+resource['title']+'**\n\n'+resource['concept']+
             '\n\n**例题**\n\n'+resource['practice']+'\n\n'+resource['answer']+
-            '\n\n**易错点**\n\n'+resource['mistake'],status='local')
+            '\n\n**易错点**\n\n'+resource['mistake'],status='local',**extra)
     if current_node(state):
         current_node(state)['delivered'] = True
 

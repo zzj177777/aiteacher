@@ -94,7 +94,7 @@ export default function ChatApp({initialSession,course,school,libraryToken,onLib
    if(lesson){
      if(state?.working||intakeOpen)return;
      const last=state?.messages.filter(m=>!['receipt','handoff'].includes(m.kind||'')).at(-1);
-     if(last&&last.kind!=='worked'&&last.kind!=='original'){
+     if(last&&last.kind!=='original'&&(last.kind!=='worked'||state?.messages.some(m=>m!==last&&m.kind==='worked'))){
        document.getElementById('lesson-message-'+last.id)?.scrollIntoView({block:'start'});
      }
      return;

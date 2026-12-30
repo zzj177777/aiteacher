@@ -46,3 +46,11 @@
 .eb .eb-lesson .study-start:not(.study-digital){background:#fff;color:#215b46;border:1px solid #abcbbb}
 .eb .eb-lesson .study-start:not(.study-digital):hover{background:#e6f2eb}
 @media(max-width:600px){.eb-lesson>div{flex-basis:100%}.eb .eb-lesson .study-start{flex:1;padding:10px 6px;justify-content:center}}
+
+.eb-question-head{position:sticky;top:0;z-index:2;background:#fff;padding:10px 0;border-bottom:1px solid var(--exam-line)}
+.eb-pager{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-left:auto}
+.eb-pager span{font-size:14px;color:var(--exam-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.eb .eb-pager button{gap:4px;color:var(--purple);background:#f3f1ff;border-color:#ded9ff;min-height:38px;padding:7px 11px}
+.eb .eb-pager button:hover:not(:disabled){background:#e6e2ff}
+.eb .eb-pager button:disabled{opacity:.45;cursor:default}
+@media(max-width:580px){.eb-pager{width:100%}.eb .eb-pager button{min-height:42px}}

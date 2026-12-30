@@ -99,19 +99,26 @@ def attach_demo(state):
     """Also upgrade pre-tool lecture messages, without regenerating any saved lecture or board."""
     if not state.get('exam_lesson') or state['exam_lesson'].get('issue'):
         return
-    source=next((m for m in state['messages'] if m.get('kind')=='worked' and 'visuals' not in m),None)
-    if not source:
-        return
-    brief=state['study_brief']
-    stem=brief['source']['stem']
-    if not matrix_demo.RELEVANT.search(stem+' '+brief['planning']['objective']):
-        return
-    rows=matrix_demo.extract(stem)
-    if rows:
-        visuals,_=drawing_tools.prepare([],{'mode':'auto','matrix':rows})
+    stem=state['study_brief']['source']['stem']
+    for source in state['messages']:
+        if source.get('kind')!='worked':
+            continue
+        items=source.get('visuals') or []
+        old=next((v for v in items if v.get('tool')==matrix_demo.TOOL),None)
+        if old and old.get('demo',{}).get('version')==drawing_tools.matrix_steps.VERSION:
+            continue
+        if source.get('matrix_checked')==drawing_tools.matrix_steps.VERSION:
+            continue
+        request={k:old[k] for k in ('tool','matrix','title','caption','method') if k in old} if old else None
+        visuals,_=drawing_tools.prepare([request] if request else [],
+                    dict(mode='auto',exam_stem=stem,original_walkthrough=True,explanation=source.get('text','')))
         if visuals:
-            visuals[0]['id']='matrix-'+source['id']
-            source['visuals']=visuals
+            if old and not visuals[0]['demo'].get('steps') and old.get('matrix')==visuals[0].get('matrix'):
+                source['matrix_checked']=drawing_tools.matrix_steps.VERSION
+                continue
+            visuals[0]['id']=old['id'] if old else 'matrix-'+source['id']
+        source['visuals']=visuals+[v for v in items if v.get('tool')!=matrix_demo.TOOL][:3-len(visuals)]
+        source['matrix_checked']=drawing_tools.matrix_steps.VERSION
 
 
 def initialize(state):
@@ -163,11 +170,14 @@ def enrich(state):
     classroom['visual_guidance']=guidance
     instruction = (INSTRUCTION+prompt_text('chat_classroom_specialist_1')+prompt_text('chat_classroom_specialist_2')
                    +' visuals 用于原题精讲，method_visuals 仅用于通用方法或对照示例，可为空数组。'
-                   '有题面矩阵时用 matrix_demo 验证原题，正文自然引导观察，不要说工具名。')
+                   '用 matrix_demo 必须保留原题参数和目标，先推导所求表达式，再代入验算。不得拿简化的数值例子代替原题，不要声称有未经确认的演示。')
+    section=state['job'].get('restyle_section')
+    if section:
+        instruction+=' 学生更换了老师，请用新的教学风格重新组织讲解和示范，保持原题、解题依据与结论一致。'
     instruction += teacher_styles.instruction(teacher_styles.turn_definition(state))+boundary()
     result = chat.checked_call(instruction,{'classroom':classroom},schema)
     messages = state['messages']
-    messages[:] = [m for m in messages if m['id']!=state['job']['message_id'] and m.get('kind')!='worked']
+    messages[:] = [m for m in messages if m['id']!=state['job']['message_id'] and (section or m.get('kind')!='worked')]
     if result['issue'].strip(' 。') not in ('无','无矛盾','没有矛盾'):
         state['exam_lesson']['issue'] = True
         chat.message(state,'lecturer','**原题需要核对**\n'+result['issue']+'\n\n请回到题库核对原卷和解析，修订后重新开启小课。',status='ai')
@@ -175,8 +185,13 @@ def enrich(state):
         visuals,error=drawing_tools.prepare(result['visuals'],dict(guidance,explanation=worked(brief,result)))
         state['method_visuals'],state['method_visual_error']=drawing_tools.prepare(result['method_visuals'],{'mode':'auto'})
         state['method_notes'] = method_text(result)
-        chat.message(state,'lecturer',worked(brief,result),kind='worked',status='ai',visuals=visuals,visual_error=error,
-                     node_id=chat.current_node(state)['id'],teacher_style=teacher_styles.for_turn(state))
+        if section=='method':
+            chat.message(state,'lecturer',state['method_notes'],kind='method',status='ai',
+                         visuals=state['method_visuals'],visual_error=state['method_visual_error'],
+                         node_id=chat.current_node(state)['id'],teacher_style=teacher_styles.for_turn(state))
+        else:
+            chat.message(state,'lecturer',worked(brief,result),kind='worked',status='ai',visuals=visuals,visual_error=error,
+                         node_id=chat.current_node(state)['id'],teacher_style=teacher_styles.for_turn(state))
     chat.finish(state)
 
 
@@ -198,7 +213,7 @@ def event(state, kind, payload):
         node['delivered']=True
         chat.message(state,'lecturer',state.get('method_notes') or local_method(state),kind='method',
                      visuals=state.get('method_visuals',[]),visual_error=state.get('method_visual_error'),
-                     status='ai' if state.get('method_notes') else 'local',node_id=node['id'],
+                     status='ai' if state.get('method_notes') else 'local',node_id=node['id'],teacher_style=teacher_styles.selected(state),
                      objective=state['study_brief']['planning']['objective'])
         return {'method_delivered':True}
     if kind=='study_transfer':
@@ -269,5 +284,10 @@ def local_board(source):
         else:
             steps.append(dict(title=title, board=body, narration=title+'。'+body,
                               source_quote=body, visual_ids=[]))
+    if source.get('kind')=='resource':
+        for step in steps:
+            if step['title']=='例题':
+                step['visual_ids']=[v['id'] for v in source.get('visuals',[])]
+                break
     return validate_board({'tool':'design_step_board','arguments':{
         'title':source['exam_context']['stage'], 'steps':steps}},source,presentation_only=True)

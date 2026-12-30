@@ -21,3 +21,11 @@
 .mx-demo .mx-grid .formula-inline{overflow:visible}
 @media(max-width:620px){.mx-demo .mx-tabs{gap:5px;margin:10px 6px}.mx-demo .mx-tabs button{padding:6px;font-size:12px}.mx-pair{gap:7px;font-size:14px}.mx-lesson{padding:4px 8px 12px}.mx-demo .mx-grid td{padding:2px 3px;min-width:21px}}
 .mx-progress{color:#246353;font-weight:600;text-align:center}.mx-controls button:last-child:not(:disabled){color:white;background:#246353}.mx-lesson{overflow-wrap:anywhere}
+.mx-proof progress{display:block;width:100%;height:4px;appearance:none;border:0;accent-color:#247669}
+.mx-proof progress::-webkit-progress-bar{background:#e2efeb}
+.mx-proof progress::-webkit-progress-value{background:#247669}
+.mx-proof .mx-controls{padding:9px 0 4px}
+.mx-proof-body{display:grid;gap:10px;grid-template-columns:minmax(0,1fr);font-size:15px}
+.mx-proof-body>strong{font-size:17px;color:#155a4e}
+.mx-equation{padding:12px 6px;background:#f5f8fc;text-align:center;border-radius:10px;overflow:auto;font-size:17px}
+.mx-proof .mx-equation .formula-inline{overflow:visible;max-width:none;white-space:nowrap}

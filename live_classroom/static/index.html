@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,"><title>实时课堂 · AI 私教</title>
+<link rel="stylesheet" href="/math/katex.min.css"><link rel="stylesheet" href="/style.css">
+<script defer src="/math/katex.min.js"></script>
+</head>
+<body>
+<header><div class="logo"><svg viewBox="0 0 32 32" width="25" fill="white"><path d="M3 7q6-1 12 3v17q-6-4-12-3zm14 3q3-2 5-2l2 5 3-6h2v17q-6-1-12 3zM23 1l1.6 4L29 6.5 25 8l-2 4-1.5-4L17 6.5 21 5z"/></svg></div>
+<b>AI 私教</b><span class="divider"></span>实时课堂 <div class="switch"><a href="/" aria-current="page">A · 教案</a><a href="/?mode=b">B · AI 自主</a></div>
+<select id="pace" aria-label="授课方式"><option value="guided">互动讲解</option><option value="continuous">连续听讲</option></select><button id="reset">重新开始</button></header>
+<main>
+<section id="room">
+  <div class="head"><div><div class="eyebrow">线性代数　 /　 第六章</div><h1>从二次型到对称矩阵</h1></div>
+  <div id="status" role="status">正在连接</div></div>
+  <nav id="route" aria-label="课程进度"></nav>
+  <div id="panel">
+    <div class="boardtop"><span id="heading">教学白板</span><span id="count"></span></div>
+    <div id="board"></div>
+    <div class="teacher"><span class="wave"><i></i><i></i><i></i><i></i><i></i></span><div><b>林老师</b><p id="caption" aria-live="polite"></p></div></div>
+    <div id="choices" hidden></div>
+  </div>
+  <div class="controls">
+   <button id="prev">上一步</button><button id="play" class="primary" disabled>开始上课</button><button id="next">下一步</button>
+   <select id="rate" aria-label="朗读速度"><option value=".8">0.8 倍速</option><option value=".9" selected>0.9 倍速</option><option value="1">1.0 倍速</option><option value="1.25">1.25 倍速</option><option value="1.5">1.5 倍速</option></select>
+  </div>
+</section>
+<aside>
+  <div class="sidehead"><b>随堂对话</b><span id="mode"></span></div>
+  <div class="intro">听到不懂的地方，可以直接打断。答疑结束后，老师会从刚才那句接着讲。</div>
+  <div id="messages" aria-live="polite"></div>
+  <div class="composer">
+    <div id="prompt"></div>
+    <div id="tips"><button>交叉项为什么要取半？</button><button>正定是什么意思？</button></div>
+    <form><textarea id="question" maxlength="400" placeholder="问老师，或输入练习答案…" aria-label="课堂提问"></textarea>
+    <div><button type="button" id="mic" aria-pressed="false">开启麦克风</button><button class="primary" id="send">发送 ↑</button></div></form>
+    <div id="notice" role="status"></div>
+  </div>
+</aside>
+</main>
+<footer><label>老师声音 <select id="voice"><option value="local">浏览器朗读</option><option value="cloud">豆包语音</option><option value="mute">静音字幕</option></select></label><span id="privacy"></span></footer>
+<script type="module" src="/app.js"></script>
+</body></html>

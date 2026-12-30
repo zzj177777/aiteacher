@@ -19,6 +19,8 @@ class Goal(BaseModel):
     mode: Literal['lesson','diagnostic','review','transfer','exam','exam_lesson'] = 'diagnostic'
     evidence_id: str | None = Field(None, max_length=120)
     question: Question | None = None
+    asset_id: str | None = Field(None,max_length=180)
+    asset_version: int | None = None
     paper_id: str | None = None
     item_id: str | None = None
     item_revision: int | None = None
@@ -80,7 +82,16 @@ def prepare(db, lid, goal, profile):
         topic,brief,queue=exam_learning.plan(db,lid,goal,profile)
     else:
         topic, brief = target(goal,profile)
+    if goal.mode=='lesson' and not goal.asset_id:
+        from .content_library import bind_default
+        bind_default(db,topic,brief)
     title = topic.get('point_title') or topic.get('objective') or '专项练习'
+    if goal.asset_id is not None or goal.asset_version is not None:
+        if goal.mode!='lesson' or goal.evidence_id:
+            raise ValueError('讲义只能通过知识点小课打开。')
+        from .content_library import resolve
+        brief['resource']=resolve(db,goal.asset_id,goal.asset_version,topic)
+        title=brief['resource']['title']
     state = chat.new_state()
     state.update(study_target=topic, study_brief=brief)
     state['profile']['goal'] = title
@@ -117,6 +128,8 @@ def prepare(db, lid, goal, profile):
     db.execute('INSERT INTO sessions VALUES(?,?,?,?)',
                (sid,secrets.token_hex(32),json.dumps(state,ensure_ascii=False),timestamp))
     courses.attach(db,sid,lid,None,title)
+    if resource:=brief.get('resource'):
+        db.execute('INSERT INTO asset_uses VALUES(?,?,?,?,?)',(sid,resource['id'],resource['version'],lid,timestamp))
     db.execute('INSERT INTO study_tasks VALUES(?,?,?,?,?)',(sid,lid,title,goal.mode,timestamp))
     return {'session_id':sid, 'title':title}
 

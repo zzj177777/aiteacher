@@ -48,6 +48,8 @@ def initialize():
         initialize_memory(db)
         from . import quality
         quality.initialize(db)
+        from . import content_library
+        content_library.initialize(db)
         teacher_styles.initialize(db)
 
 

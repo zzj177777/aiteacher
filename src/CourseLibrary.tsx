@@ -1,3 +1,4 @@
+import {OverviewStrip} from './ContentHub';
 import {useCallback,useEffect,useRef,useState,type FormEvent} from 'react';
 import {ArrowLeft,ArrowRight,BookOpen,Check,Clock3,FolderOpen,ChevronRight,Layers3,Plus,Sparkles,Upload,X} from 'lucide-react';
 import ChatApp,{type Credential,type CourseContext,type SchoolContext} from './ChatApp';
@@ -170,7 +171,7 @@ export default function CourseLibrary(){
       </div>
      </div>
     </section>
-    <SchoolCourseEntry stageId={schoolStage} onStage={chooseSchoolStage} onOpen={openSchool}/>
+    <OverviewStrip/>
    </>}
    <div className={coursesView?'all-courses':'dashboard-row'}>
     <section className="home-panel my-courses">
@@ -198,6 +199,7 @@ export default function CourseLibrary(){
     </section>
     {!coursesView&&<TodayPanel key={refresh}/>}
    </div>
+   {!coursesView&&<SchoolCourseEntry stageId={schoolStage} onStage={chooseSchoolStage} onOpen={openSchool}/>}
    <section className="library-section loose-lessons"><div className="library-section-heading"><div><h2>未分类的小课 <small>{data?.unassigned_sessions.length||0}</small></h2><p>以前的学习记录在这里，也可以把它们归入课程。</p></div><button className="course-secondary" disabled={!access} onClick={()=>newLesson(null)}><Plus size={15}/>直接开始小课</button></div>{data?.unassigned_sessions.length?lessons(data.unassigned_sessions,null):<div className="library-empty compact"><p>还没有未分类的小课。你也可以先开始学习，再慢慢整理。</p></div>}</section>
   </>}
   <footer className="library-footer"><FolderOpen size={14}/><span>记录保存在本机服务，恢复入口保存在当前浏览器。节点进度表示确认理解，不等同于长期掌握。</span></footer>

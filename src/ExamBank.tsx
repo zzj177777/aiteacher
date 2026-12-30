@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState} from 'react';
-import {ArrowLeft,BookOpen,ChartColumn,FilePenLine,LibraryBig,Search,Sparkles} from 'lucide-react';
+import {ArrowLeft,ChevronLeft,ChevronRight,BookOpen,ChartColumn,FilePenLine,LibraryBig,Search,Sparkles} from 'lucide-react';
 import {ensureLearningLibrary} from './learningLibraryAccess';
 import RichText from './RichText';
 import {StudyButton} from './study';
@@ -95,14 +95,19 @@ function Editor({row,points,run,reload}:{row:Row;points:Record<string,string>;ru
  <Question i={h}/><RichText text={h.analysis?.answer||'无解答'}/><button onClick={()=>{set({...i,...h});load(h.revision);}}>载入编辑</button></details>)}
  </section>}</>;
 }
-function Detail({row,bank,open,run,reload,analyze}:{row:Row;bank:Bank;open:(r:Row)=>void;run:Run;reload:()=>Promise<void>;analyze:()=>void}){
+function Detail({row,position,total,move,bank,open,run,reload,analyze}:{row:Row;position:number;total:number;move:(offset:number)=>void;bank:Bank;open:(r:Row)=>void;run:Run;reload:()=>Promise<void>;analyze:()=>void}){
  const {i,p}=row,a=i.analysis,points=bank.graphs[i.graph]||{};
  const profile=bank.profile.filter(t=>t.graph_id===i.graph);
  const title=(pid:string)=>points[pid]||'待映射';
  const similar=bank.papers.flatMap(y=>y.items.filter(t=>a&&t.id!==i.id&&t.subject===i.subject&&t.analysis?.kind===a.kind).map(t=>({i:t,p:y})));
  return <article className="eb-panel eb-detail">
- <div className="eb-tools"><b>第 {i.label||'?'} 题 · {i.score??'待定'} 分</b><span className="eb-badge">{label(i)}</span>
- <a href={'/exam-analysis?bank='+p.id+'&question='+i.id}>本题链接</a>
+ <div className="eb-tools eb-question-head"><b>第 {i.label||'?'} 题 · {i.score??'待定'} 分</b><span className="eb-badge">{label(i)}</span>
+ <nav className="eb-pager" aria-label="切换题目">
+  <button type="button" disabled={position===0} onClick={()=>move(-1)}><ChevronLeft size={16}/>上一题</button>
+  <span aria-live="polite" aria-atomic="true">{position+1} / {total}</span>
+  <button type="button" disabled={position===total-1} onClick={()=>move(1)}>下一题<ChevronRight size={16}/></button>
+ </nav></div>
+ <div className="eb-tools"><a href={'/exam-analysis?bank='+p.id+'&question='+i.id}>本题链接</a>
  {i.pages.map(n=><a key={n} href={original(p,n)} target="_blank" rel="noreferrer">原卷第 {n} 页 ↗</a>)}</div>
  <small>{p.title} · {i.section}</small>
  <Question i={i}/>
@@ -223,6 +228,21 @@ function MockPanel({bank,p,run,reload,progress,stop}:{bank:Bank;p:Paper;run:Run;
 const tabs=['逐题分析','题型库','历年统计','模拟组卷'];
 export default function ExamBank(){
  const [bank,setBank]=useState<Bank>();
+ const layout=useRef<HTMLDivElement>(null);
+ function selectQuestion(id:string){
+  setQid(id);
+  requestAnimationFrame(()=>{
+   const panel=layout.current?.querySelector('.eb-detail');
+   const list=layout.current?.querySelector('.eb-list');
+   const active=list?.querySelector('button[aria-pressed=true]');
+   if(list&&active){
+    const bounds=list.getBoundingClientRect(),item=active.getBoundingClientRect();
+    if(item.top<bounds.top||item.bottom>bounds.bottom)list.scrollTop+=item.top-bounds.top-8;
+    if(item.left<bounds.left||item.right>bounds.right)list.scrollLeft+=item.left-bounds.left-8;
+   }
+   if(panel&&panel.getBoundingClientRect().top<0)panel.scrollIntoView({block:'start'});
+  });
+ }
  const params=new URLSearchParams(location.search);
  const [pid,pick]=useState(params.get('bank')||'');
  const [qid,setQid]=useState(params.get('question')||'');
@@ -265,7 +285,8 @@ export default function ExamBank(){
   return (!filter||label(i)===filter||(filter==='图谱建议'&&a?.new_points.length)||
     (filter==='新题型'&&a&&!i.approved&&!Object.values(bank.kinds).flat().includes(a.kind)))&&text.toLowerCase().includes(query.trim().toLowerCase());
  });
- const row=listed.find(r=>r.i.id===qid||r.i.sources?.includes(qid))||listed[0];
+ const position=Math.max(0,listed.findIndex(r=>r.i.id===qid||r.i.sources?.includes(qid)));
+ const row=listed[position];
  function open(r:Row){
   if(tab===2){
    const target=new URL(location.href);
@@ -316,11 +337,11 @@ export default function ExamBank(){
  <div className="eb-tools"><Search size={17}/><input className="eb-search" aria-label="搜索题库" placeholder="搜题干、考点、知识点或解法" value={query} onChange={e=>search(e.target.value)}/>
  <select value={filter} aria-label="筛选状态" onChange={e=>setFilter(e.target.value)}><option value="">全部状态</option>{['待分析','待核对','待补全','验算冲突','结果验算通过','已审核','图谱建议','新题型'].map(v=><option key={v}>{v}</option>)}</select>
  <button className="exam-analysis-primary" disabled={!todo.length} onClick={()=>analyze(todo)}><Sparkles size={16}/>分析筛选内未完成题 · {todo.length}</button></div>
- {row?<div className="eb-layout"><aside className="eb-panel eb-list"><small>找到 {listed.length} 题</small>
- {listed.map(r=><button key={r.i.id} aria-pressed={row.i===r.i} onClick={()=>setQid(r.i.id)}>
+ {row?<div className="eb-layout" ref={layout}><aside className="eb-panel eb-list"><small>找到 {listed.length} 题</small>
+ {listed.map(r=><button key={r.i.id} aria-pressed={row.i===r.i} onClick={()=>selectQuestion(r.i.id)}>
  <small>{p?'':(r.p.year||r.p.title)+' · '}第 {r.i.label||'?'} 题　{r.i.score??'?'} 分　{label(r.i)}</small>
  <strong>{r.i.analysis?.kind||r.i.section||r.i.stem.slice(0,22)}</strong></button>)}</aside>
- <Detail key={row.i.id} bank={bank} row={row} open={open} run={run} reload={reload} analyze={()=>analyze([row],!!row.i.analysis)}/></div>:
+ <Detail key={row.i.id} position={position} total={listed.length} move={offset=>selectQuestion(listed[position+offset].i.id)} bank={bank} row={row} open={open} run={run} reload={reload} analyze={()=>analyze([row],!!row.i.analysis)}/></div>:
  <p className="eb-panel">没有符合筛选条件的题目。请调整筛选或先在原卷页完成转录。</p>}</>}
  {tab===1&&<TypeLibrary papers={scope} open={open}/>}
  {tab===2&&<ExamStatistics key={JSON.stringify([school,subject,pid])} papers={scope} open={open} graphs={bank.graphs} profile={bank.profile}/>}
