@@ -1,0 +1,3563 @@
+{
+  "format": 1,
+  "title": "北京工商大学《线性代数》2020-2021学年第二学期期末试卷B卷",
+  "pages": [
+    {
+      "mode": "transcribe",
+      "transcript": "考试纪律承诺\n本人自愿遵守学校考试纪律，保证以诚信认真的态度作答试卷。如有违纪，愿接受学校相关纪律处分。\n本人签名：\n\n2020-2021-2 学期  北京工商大学\n《线性代数》期末试题（B1）\n\n| 题号 | 一 | 二 | 三 | 四 | 五 | 总分 |\n| --- | --- | --- | --- | --- | --- | --- |\n| 得分 |  |  |  |  |  |  |\n| 评阅人签字 |  |  |  |  |  |  |\n\n一、填空题（本题共5小题，每空3分，共15分。把答案填在答题纸相应题中横线上。）\n\n1. 设 $A$ 为三阶方阵，且 $|A|=3$。则 $|-A^2A^{\\mathrm{T}}|=$________。\n\n2. 已知矩阵 $A=\\begin{pmatrix}1&-2\\\\3&2\\end{pmatrix}$，则 $A$ 的伴随矩阵 $A^*=$________。\n\n3. 设矩阵 $A=\\begin{pmatrix}1&2&1\\\\\\lambda&-1&0\\\\-2&1&0\\end{pmatrix}$，若 $A$ 的秩 $r(A)=2$，则 $\\lambda=$________。\n\n4. 已知三阶实对称矩阵 $A$ 有三个不同的特征值，并且对应于前两个特征值的特征向量分别为 $\\alpha_1=(1,0,-2)^{\\mathrm{T}}$，$\\alpha_2=(2,1,1)^{\\mathrm{T}}$。则对应于第三个特征值的特征向量为________________。\n\n5. 若二次型 $f(x_1,x_2,x_3)=x_1^2-x_2^2+ax_3^2+4x_1x_3$ 的负惯性指数为1，则 $a$ 的取值范围为________。\n\n二、选择题（本题共5小题，每小题3分，共15分。把正确选项前的字母填在答题纸相应方框内。）\n\n6. $n$ 阶行列式\n\\[\n\\begin{vmatrix}\n0&\\cdots&0&-1\\\\\n0&\\cdots&-1&0\\\\\n\\vdots&&\\vdots&\\vdots\\\\\n-1&\\cdots&0&0\n\\end{vmatrix}\n\\]\n的值为　　　　　　　　　　【　　】\n\nA. $-1$　　　　　　　　　　　　　B. $(-1)^n$\n\nC. $(-1)^{\\frac{n(n+1)}{2}}$　　　　　　　　　D. $(-1)^{\\frac{n(n-1)}{2}}$\n\n7. 设 $A,B$ 均为 $n$ 阶可逆矩阵，则下列结论错误的是　　【　　】\n\nA. $\\left|(AB)^{-1}\\right|=|A|^{-1}|B|^{-1}$\n\nB. $\\left|(AB)^*\\right|=|A^*||B^*|$\n\nC. $|A^2-B^2|=|A+B||A-B|$\n\nD. $|A^{\\mathrm{T}}B|=|B^{\\mathrm{T}}A|$\n\n8. 设向量组$\\alpha_1,\\alpha_2,\\cdots,\\alpha_s$的秩为$r(r<s)$，则下列结论中错误的是　　【　　】\nA. $\\alpha_1,\\alpha_2,\\cdots,\\alpha_s$中任意含$r$个向量的部分组皆线性无关\nB. $\\alpha_1,\\alpha_2,\\cdots,\\alpha_s$中任意含$r$个向量的线性无关部分组都与$\\alpha_1,\\alpha_2,\\cdots,\\alpha_s$等价\nC. $\\alpha_1,\\alpha_2,\\cdots,\\alpha_s$中至少有一个含$r$个向量的部分组线性无关\nD. $\\alpha_1,\\alpha_2,\\cdots,\\alpha_s$中任意含$r+1$个向量的部分组皆线性相关\n\n9. 设齐次线性方程组$Ax=0$，其中$A$为$4\\times5$的矩阵，且其秩$r(A)=2$．已知$\\xi_1,\\xi_2,\\xi_3$是方程组的三个线性无关的解向量，则下列哪一个不是该方程组的基础解系　　【　　】\nA. $\\xi_1,\\xi_1+\\xi_2,\\xi_1+\\xi_2+\\xi_3$\nB. $\\xi_1-\\xi_2,\\xi_1+\\xi_2,2\\xi_3$\nC. $\\xi_1-2\\xi_2+2\\xi_3,2\\xi_2+\\xi_3,3\\xi_3$\nD. $\\xi_1-\\xi_2,\\xi_2-\\xi_3,\\xi_3-\\xi_1$\n\n10. 设矩阵$A$与$B$相似，则下列说法错误的是　　【　　】\nA. $A^2$与$B^2$相似　　B. $A$与$B$有相同的特征值和特征向量\nC. $A$与$B$有相同的秩　　D. $|A|=|B|$\n\n三、简单计算题（本题共4小题，每小题10分，共40分．请在答题纸规定区域内作答．）\n\n11. 计算行列式$D=\\begin{vmatrix}1&1&1&1\\\\-1&2&1&3\\\\1&4&1&9\\\\-1&8&1&27\\end{vmatrix}$．\n\n12. 解矩阵方程$AX+B=X$，其中$A=\\begin{pmatrix}0&1&0\\\\-1&1&1\\\\-1&0&3\\end{pmatrix}$，$B=\\begin{pmatrix}1&1\\\\2&3\\\\3&0\\end{pmatrix}$．\n\n13. 已知向量组$\\alpha_1=(1,0,-1)^{T},\\alpha_2=(-2,2,0)^{T},\\alpha_3=(3,k,2)^{T}$线性相关，求$k$．",
+      "notes": [
+        "本页已按左右两栏转录，请核对跨栏内容。",
+        "左栏为第 1–7 题，右栏为第 8–13 题。第三大题的第 14 题在下一页。"
+      ],
+      "items": [
+        {
+          "ref": "q01",
+          "question": {
+            "number": "1",
+            "stem": "设 $A$ 为三阶方阵，且 $|A|=3$。则 $|-A^2A^{\\mathrm{T}}|=$________。",
+            "choices": [],
+            "figure": null,
+            "missing_information": [],
+            "main_skill": null,
+            "supporting_skills": [],
+            "key_step": null,
+            "solution_steps": [],
+            "answer": null,
+            "teaching_support": null
+          }
+        },
+        {
+          "ref": "q02",
+          "question": {
+            "number": "2",
+            "stem": "已知矩阵 $A=\\begin{pmatrix}1&-2\\\\3&2\\end{pmatrix}$，则 $A$ 的伴随矩阵 $A^*=$________。",
+            "choices": [],
+            "figure": null,
+            "missing_information": [],
+            "main_skill": null,
+            "supporting_skills": [],
+            "key_step": null,
+            "solution_steps": [],
+            "answer": null,
+            "teaching_support": null
+          }
+        },
+        {
+          "ref": "q03",
+          "question": {
+            "number": "3",
+            "stem": "设矩阵 $A=\\begin{pmatrix}1&2&1\\\\\\lambda&-1&0\\\\-2&1&0\\end{pmatrix}$，若 $A$ 的秩 $r(A)=2$，则 $\\lambda=$________。",
+            "choices": [],
+            "figure": null,
+            "missing_information": [],
+            "main_skill": null,
+            "supporting_skills": [],
+            "key_step": null,
+            "solution_steps": [],
+            "answer": null,
+            "teaching_support": null
+          }
+        },
+        {
+          "ref": "q04",
+          "question": {
+            "number": "4",
+            "stem": "已知三阶实对称矩阵 $A$ 有三个不同的特征值，并且对应于前两个特征值的特征向量分别为 $\\alpha_1=(1,0,-2)^{\\mathrm{T}}$，$\\alpha_2=(2,1,1)^{\\mathrm{T}}$。则对应于第三个特征值的特征向量为________________。",
+            "choices": [],
+            "figure": null,
+            "missing_information": [],
+            "main_skill": null,
+            "supporting_skills": [],
+            "key_step": null,
+            "solution_steps": [],
+            "answer": null,
+            "teaching_support": null
+          }
+        },
+        {
+          "ref": "q05",
+          "question": {
+            "number": "5",
+            "stem": "若二次型 $f(x_1,x_2,x_3)=x_1^2-x_2^2+ax_3^2+4x_1x_3$ 的负惯性指数为1，则 $a$ 的取值范围为________。",
+            "choices": [],
+            "figure": null,
+            "missing_information": [],
+            "main_skill": null,
+            "supporting_skills": [],
+            "key_step": null,
+            "solution_steps": [],
+            "answer": null,
+            "teaching_support": null
+          }
+        },
+        {
+          "ref": "q06",
+          "question": {
+            "number": "6",
+            "stem": "$n$ 阶行列式\n\\[\n\\begin{vmatrix}\n0&\\cdots&0&-1\\\\\n0&\\cdots&-1&0\\\\\n\\vdots&&\\vdots&\\vdots\\\\\n-1&\\cdots&0&0\n\\end{vmatrix}\n\\]\n的值为【　　】。",
+            "choices": [
+              {
+                "label": "A",
+                "text": "$-1$"
+              },
+              {
+                "label": "B",
+                "text": "$(-1)^n$"
+              },
+              {
+                "label": "C",
+                "text": "$(-1)^{\\frac{n(n+1)}{2}}$"
+              },
+              {
+                "label": "D",
+                "text": "$(-1)^{\\frac{n(n-1)}{2}}$"
+              }
+            ],
+            "figure": null,
+            "missing_information": [],
+            "main_skill": null,
+            "supporting_skills": [],
+            "key_step": null,
+            "solution_steps": [],
+            "answer": null,
+            "teaching_support": null
+          }
+        },
+        {
+          "ref": "q07",
+          "question": {
+            "number": "7",
+            "stem": "设 $A,B$ 均为 $n$ 阶可逆矩阵，则下列结论错误的是【　　】。",
+            "choices": [
+              {
+                "label": "A",
+                "text": "$\\left|(AB)^{-1}\\right|=|A|^{-1}|B|^{-1}$"
+              },
+              {
+                "label": "B",
+                "text": "$\\left|(AB)^*\\right|=|A^*||B^*|$"
+              },
+              {
+                "label": "C",
+                "text": "$|A^2-B^2|=|A+B||A-B|$"
+              },
+              {
+                "label": "D",
+                "text": "$|A^{\\mathrm{T}}B|=|B^{\\mathrm{T}}A|$"
+              }
+            ],
+            "figure": null,
+            "missing_information": [],
+            "main_skill": null,
+            "supporting_skills": [],
+            "key_step": null,
+            "solution_steps": [],
+            "answer": null,
+            "teaching_support": null
+          }
+        },
+        {
+          "ref": "q08",
+          "question": {
+            "number": "8",
+            "stem": "设向量组$\\alpha_1,\\alpha_2,\\cdots,\\alpha_s$的秩为$r(r<s)$，则下列结论中错误的是 【 】",
+            "choices": [
+              {
+                "label": "A",
+                "text": "$\\alpha_1,\\alpha_2,\\cdots,\\alpha_s$中任意含$r$个向量的部分组皆线性无关"
+              },
+              {
+                "label": "B",
+                "text": "$\\alpha_1,\\alpha_2,\\cdots,\\alpha_s$中任意含$r$个向量的线性无关部分组都与$\\alpha_1,\\alpha_2,\\cdots,\\alpha_s$等价"
+              },
+              {
+                "label": "C",
+                "text": "$\\alpha_1,\\alpha_2,\\cdots,\\alpha_s$中至少有一个含$r$个向量的部分组线性无关"
+              },
+              {
+                "label": "D",
+                "text": "$\\alpha_1,\\alpha_2,\\cdots,\\alpha_s$中任意含$r+1$个向量的部分组皆线性相关"
+              }
+            ],
+            "figure": null,
+            "missing_information": [],
+            "main_skill": null,
+            "supporting_skills": [],
+            "key_step": null,
+            "solution_steps": [],
+            "answer": null,
+            "teaching_support": null
+          }
+        },
+        {
+          "ref": "q09",
+          "question": {
+            "number": "9",
+            "stem": "设齐次线性方程组$Ax=0$，其中$A$为$4\\times5$的矩阵，且其秩$r(A)=2$．已知$\\xi_1,\\xi_2,\\xi_3$是方程组的三个线性无关的解向量，则下列哪一个不是该方程组的基础解系 【 】",
+            "choices": [
+              {
+                "label": "A",
+                "text": "$\\xi_1,\\xi_1+\\xi_2,\\xi_1+\\xi_2+\\xi_3$"
+              },
+              {
+                "label": "B",
+                "text": "$\\xi_1-\\xi_2,\\xi_1+\\xi_2,2\\xi_3$"
+              },
+              {
+                "label": "C",
+                "text": "$\\xi_1-2\\xi_2+2\\xi_3,2\\xi_2+\\xi_3,3\\xi_3$"
+              },
+              {
+                "label": "D",
+                "text": "$\\xi_1-\\xi_2,\\xi_2-\\xi_3,\\xi_3-\\xi_1$"
+              }
+            ],
+            "figure": null,
+            "missing_information": [],
+            "main_skill": null,
+            "supporting_skills": [],
+            "key_step": null,
+            "solution_steps": [],
+            "answer": null,
+            "teaching_support": null
+          }
+        },
+        {
+          "ref": "q10",
+          "question": {
+            "number": "10",
+            "stem": "设矩阵$A$与$B$相似，则下列说法错误的是 【 】",
+            "choices": [
+              {
+                "label": "A",
+                "text": "$A^2$与$B^2$相似"
+              },
+              {
+                "label": "B",
+                "text": "$A$与$B$有相同的特征值和特征向量"
+              },
+              {
+                "label": "C",
+                "text": "$A$与$B$有相同的秩"
+              },
+              {
+                "label": "D",
+                "text": "$|A|=|B|$"
+              }
+            ],
+            "figure": null,
+            "missing_information": [],
+            "main_skill": null,
+            "supporting_skills": [],
+            "key_step": null,
+            "solution_steps": [],
+            "answer": null,
+            "teaching_support": null
+          }
+        },
+        {
+          "ref": "q11",
+          "question": {
+            "number": "11",
+            "stem": "计算行列式$D=\\begin{vmatrix}1&1&1&1\\\\-1&2&1&3\\\\1&4&1&9\\\\-1&8&1&27\\end{vmatrix}$．",
+            "choices": [],
+            "figure": null,
+            "missing_information": [],
+            "main_skill": null,
+            "supporting_skills": [],
+            "key_step": null,
+            "solution_steps": [],
+            "answer": null,
+            "teaching_support": null
+          }
+        },
+        {
+          "ref": "q12",
+          "question": {
+            "number": "12",
+            "stem": "解矩阵方程$AX+B=X$，其中$A=\\begin{pmatrix}0&1&0\\\\-1&1&1\\\\-1&0&3\\end{pmatrix}$，$B=\\begin{pmatrix}1&1\\\\2&3\\\\3&0\\end{pmatrix}$．",
+            "choices": [],
+            "figure": null,
+            "missing_information": [],
+            "main_skill": null,
+            "supporting_skills": [],
+            "key_step": null,
+            "solution_steps": [],
+            "answer": null,
+            "teaching_support": null
+          }
+        },
+        {
+          "ref": "q13",
+          "question": {
+            "number": "13",
+            "stem": "已知向量组$\\alpha_1=(1,0,-1)^{T},\\alpha_2=(-2,2,0)^{T},\\alpha_3=(3,k,2)^{T}$线性相关，求$k$．",
+            "choices": [],
+            "figure": null,
+            "missing_information": [],
+            "main_skill": null,
+            "supporting_skills": [],
+            "key_step": null,
+            "solution_steps": [],
+            "answer": null,
+            "teaching_support": null
+          }
+        }
+      ]
+    },
+    {
+      "mode": "transcribe",
+      "transcript": "考试纪律承诺\n本人自愿遵守学校考试纪律，保证以诚信认真的态度作答试卷。如有违纪，愿接受学校相关纪律处分。\n本人签名：\n\n14. 求向量组 $\\alpha_1=(1,0,2,1)^T$，$\\alpha_2=(1,2,0,1)^T$，$\\alpha_3=(2,1,3,0)^T$，$\\alpha_4=(1,-1,3,-1)^T$ 的一个极大无关组，并将其他向量用此极大无关组线性表示。\n\n四、计算题（本题共2小题，每小题12分，共24分. 请在答题纸规定区域内作答.）\n\n15. 求解线性方程组\n$\\begin{cases} x_1+x_2+x_3+x_4=1 \\\\ 3x_1+2x_2+x_3+x_4=0 \\\\ x_2+2x_3+2x_4=3 \\\\ 5x_1+4x_2+3x_3+3x_4=2 \\end{cases}$，用其导出组的基础解系表示其通解。\n\n16. 用正交变换法化二次型 $f(x_1,x_2,x_3)=x_1^2+2x_2^2+2x_3^2+4x_2x_3$ 为标准形，并写出所用的正交变换矩阵。\n\n五、证明题（本题满分6分. 请在答题纸规定区域内作答.）\n\n17. 设 $n$ 阶矩阵 $A$ 和 $B$ 满足条件 $B=I+AB$。证明：$AB=BA$。",
+      "notes": [
+        "本页未见卷名和页码；页首直接出现第14题，其所属上一大题的标题和说明未在本页显示。",
+        "左侧装订区域中的姓名、学号等身份栏按规则未转录。",
+        "本页所见的第14—17题题干完整，未见跨页续题部分。"
+      ],
+      "items": [
+        {
+          "ref": "q14",
+          "question": {
+            "number": "14",
+            "stem": "求向量组 $\\alpha_1=(1,0,2,1)^T$，$\\alpha_2=(1,2,0,1)^T$，$\\alpha_3=(2,1,3,0)^T$，$\\alpha_4=(1,-1,3,-1)^T$ 的一个极大无关组，并将其他向量用此极大无关组线性表示。",
+            "choices": [],
+            "figure": null,
+            "missing_information": [
+              "本页未显示第14题所属上一大题的标题和说明。"
+            ],
+            "main_skill": null,
+            "supporting_skills": [],
+            "key_step": null,
+            "solution_steps": [],
+            "answer": null,
+            "teaching_support": null
+          }
+        },
+        {
+          "ref": "q15",
+          "question": {
+            "number": "15",
+            "stem": "求解线性方程组 $\\begin{cases} x_1+x_2+x_3+x_4=1 \\\\ 3x_1+2x_2+x_3+x_4=0 \\\\ x_2+2x_3+2x_4=3 \\\\ 5x_1+4x_2+3x_3+3x_4=2 \\end{cases}$，用其导出组的基础解系表示其通解。",
+            "choices": [],
+            "figure": null,
+            "missing_information": [],
+            "main_skill": null,
+            "supporting_skills": [],
+            "key_step": null,
+            "solution_steps": [],
+            "answer": null,
+            "teaching_support": null
+          }
+        },
+        {
+          "ref": "q16",
+          "question": {
+            "number": "16",
+            "stem": "用正交变换法化二次型 $f(x_1,x_2,x_3)=x_1^2+2x_2^2+2x_3^2+4x_2x_3$ 为标准形，并写出所用的正交变换矩阵。",
+            "choices": [],
+            "figure": null,
+            "missing_information": [],
+            "main_skill": null,
+            "supporting_skills": [],
+            "key_step": null,
+            "solution_steps": [],
+            "answer": null,
+            "teaching_support": null
+          }
+        },
+        {
+          "ref": "q17",
+          "question": {
+            "number": "17",
+            "stem": "设 $n$ 阶矩阵 $A$ 和 $B$ 满足条件 $B=I+AB$。证明：$AB=BA$。",
+            "choices": [],
+            "figure": null,
+            "missing_information": [],
+            "main_skill": null,
+            "supporting_skills": [],
+            "key_step": null,
+            "solution_steps": [],
+            "answer": null,
+            "teaching_support": null
+          }
+        }
+      ]
+    }
+  ],
+  "versions": [
+    {
+      "ref": "q01",
+      "revision": 1,
+      "record": {
+        "sources": [
+          "q01"
+        ],
+        "stem": "设 $A$ 为三阶方阵，且 $|A|=3$。则 $|-A^2A^{\\mathrm{T}}|=$________。",
+        "choices": [],
+        "figure": null,
+        "score": 3.0,
+        "label": "1",
+        "missing": [],
+        "analysis": {
+          "answer": "-81",
+          "steps": [
+            {
+              "action": "由 |A|=3 得 |A²|=|A|²=9，|Aᵀ|=|A|=3。",
+              "point": "determinantProperties",
+              "pitfall": "误把 |A²| 当作 |A|² 以外的形式，或忽略转置不改变行列式。",
+              "probe": "若 |A|=2，则 |A²Aᵀ| 等于多少？",
+              "criterion": "能正确使用 |A²|=|A|² 与 |Aᵀ|=|A|，结果为 8。"
+            },
+            {
+              "action": "利用 |A²Aᵀ|=|A²|·|Aᵀ|=9×3=27。",
+              "point": "determinantProperties",
+              "pitfall": "把矩阵乘积的行列式误算成行列式之和。",
+              "probe": "若 |B|=4，|C|=5，则 |BC| 等于多少？",
+              "criterion": "能使用 |BC|=|B||C|，结果为 20。"
+            },
+            {
+              "action": "三阶矩阵前乘 -1 相当于每行乘 -1，故 |-A²Aᵀ|=(-1)³|A²Aᵀ|=-27。",
+              "point": "determinantProperties",
+              "pitfall": "把数乘矩阵的行列式误写成 k|M|，忽略阶数 3。",
+              "probe": "若 M 为三阶矩阵且 |M|=2，则 |-M| 等于多少？",
+              "criterion": "能使用 |kM|=k³|M|，结果为 -2。"
+            },
+            {
+              "action": "回代复核：|-A²Aᵀ|=(-1)³|A|²|Aᵀ|=-1×9×3=-81。",
+              "point": "determinantProperties",
+              "pitfall": "漏掉负号或把指数 3 与 |A| 的指数混淆。",
+              "probe": "若 A 为三阶矩阵且 |A|=-2，则 |-A²Aᵀ| 等于多少？",
+              "criterion": "能统一处理负号与幂次，结果为 8。"
+            }
+          ],
+          "chapter": "行列式",
+          "kind": "数值行列式计算",
+          "focus": "利用行列式的数乘、乘积与转置性质，把矩阵表达式化为已知行列式的幂。",
+          "main": "determinantProperties",
+          "supporting": [
+            "determinant"
+          ],
+          "prerequisites": [
+            "determinant",
+            "matrixShape"
+          ],
+          "methods": [
+            "行列式性质化简"
+          ],
+          "skills": [
+            "行列式性质应用",
+            "数乘矩阵行列式处理",
+            "符号与幂次计算"
+          ],
+          "key": "识别 |-A²Aᵀ| 中数乘 -1 的阶数次幂，并拆分乘积与转置。",
+          "difficulty": 1,
+          "reason": "只需连续使用行列式的数乘、乘积和转置性质，计算量小。",
+          "confidence": "高",
+          "missing": [],
+          "new_points": [],
+          "signals": "三阶方阵、已知 |A|、求含数乘与矩阵幂及转置的行列式。",
+          "variation": "可改为求 |kA²Aᵀ|、|A⁻¹Aᵀ| 或已知 |A| 求 |A*| 等，核心仍是行列式性质与阶数次幂。",
+          "rubric": [
+            "正确写出 |A²|=|A|² 与 |Aᵀ|=|A|",
+            "正确使用 |BC|=|B||C|",
+            "正确使用 |kM|=k³|M| 处理三阶矩阵",
+            "最终结果符号与数值均正确"
+          ]
+        },
+        "approved": false,
+        "engine": "bank-1",
+        "model": "deepseek-flash",
+        "references": [
+          "1.1 从二阶公式到三阶计算 **考点** 确认阶数、区分行列式与矩阵、正确处理负号。"
+        ],
+        "check": {
+          "status": "review",
+          "detail": "未做独立数学校验，请核对推导"
+        },
+        "origin": "模型",
+        "graph": "linear-algebra",
+        "subject": "线性代数"
+      }
+    },
+    {
+      "ref": "q01",
+      "revision": 2,
+      "record": {
+        "sources": [
+          "q01"
+        ],
+        "stem": "设 $A$ 为三阶方阵，且 $|A|=3$。则 $|-A^2A^{\\mathrm{T}}|=$________。",
+        "choices": [],
+        "figure": null,
+        "score": 3.0,
+        "label": "1",
+        "missing": [],
+        "analysis": {
+          "answer": "-27",
+          "steps": [
+            {
+              "action": "转置不改变行列式，A² 与 Aᵀ 的行列式分别是 9 和 3。",
+              "point": "determinantProperties",
+              "pitfall": "整矩阵数乘时只提出一次因子。",
+              "probe": "三阶方阵 A 的行列式是 2，−2A 的行列式是多少？",
+              "criterion": "−16。数乘因子提出三次。"
+            },
+            {
+              "action": "三阶方阵整体取负，行列式乘 (−1)³，得到 −9×3。",
+              "point": "matrixShape",
+              "pitfall": "把转置当成交换所有元素的书写顺序，或忘了 $(AB)^T=B^TA^T$ 中的次序反转。",
+              "probe": "写出 $A=\\begin{pmatrix}1&2&3\\\\4&5&6\\end{pmatrix}$ 的转置。",
+              "criterion": "$A^T=\\begin{pmatrix}1&4\\\\2&5\\\\3&6\\end{pmatrix}$，是 $3\\times 2$ 矩阵。"
+            }
+          ],
+          "chapter": "行列式",
+          "kind": "行列式性质综合",
+          "focus": "行列式性质综合 · 乘积拆分与数乘",
+          "main": "determinantProperties",
+          "supporting": [
+            "matrixShape"
+          ],
+          "prerequisites": [
+            "determinant"
+          ],
+          "methods": [
+            "乘积拆分与数乘"
+          ],
+          "skills": [
+            "行列式的性质",
+            "矩阵的维度与转置"
+          ],
+          "key": "转置不改变行列式，A² 与 Aᵀ 的行列式分别是 9 和 3。",
+          "difficulty": 2,
+          "reason": "需结合行列式的性质、矩阵的维度与转置",
+          "confidence": "中",
+          "missing": [],
+          "new_points": [],
+          "signals": "三阶方阵、已知 |A|、求含数乘与矩阵幂及转置的行列式。",
+          "variation": "可改为求 |kA²Aᵀ|、|A⁻¹Aᵀ| 或已知 |A| 求 |A*| 等，核心仍是行列式性质与阶数次幂。",
+          "rubric": [
+            "能独立说明乘积拆分与数乘的适用条件",
+            "能准确完成行列式的性质并验证结论"
+          ]
+        },
+        "approved": false,
+        "engine": "bank-1",
+        "model": "Codex",
+        "references": [
+          "1.1 从二阶公式到三阶计算 **考点** 确认阶数、区分行列式与矩阵、正确处理负号。"
+        ],
+        "check": {
+          "status": "review",
+          "detail": "未做独立数学校验，请核对推导"
+        },
+        "origin": "补充校核稿",
+        "graph": "linear-algebra",
+        "subject": "线性代数"
+      }
+    },
+    {
+      "ref": "q01",
+      "revision": 3,
+      "record": {
+        "sources": [
+          "q01"
+        ],
+        "stem": "设 $A$ 为三阶方阵，且 $|A|=3$。则 $|-A^2A^{\\mathrm{T}}|=$________。",
+        "choices": [],
+        "figure": null,
+        "score": 3.0,
+        "label": "1",
+        "missing": [],
+        "analysis": {
+          "answer": "-27",
+          "steps": [
+            {
+              "action": "转置不改变行列式，A² 与 Aᵀ 的行列式分别是 9 和 3。",
+              "point": "determinantProperties",
+              "pitfall": "整矩阵数乘时只提出一次因子。",
+              "probe": "三阶方阵 A 的行列式是 2，−2A 的行列式是多少？",
+              "criterion": "−16。数乘因子提出三次。"
+            },
+            {
+              "action": "三阶方阵整体取负，行列式乘 (−1)³，得到 −9×3。",
+              "point": "matrixShape",
+              "pitfall": "把转置当成交换所有元素的书写顺序，或忘了 $(AB)^T=B^TA^T$ 中的次序反转。",
+              "probe": "写出 $A=\\begin{pmatrix}1&2&3\\\\4&5&6\\end{pmatrix}$ 的转置。",
+              "criterion": "$A^T=\\begin{pmatrix}1&4\\\\2&5\\\\3&6\\end{pmatrix}$，是 $3\\times 2$ 矩阵。"
+            }
+          ],
+          "chapter": "行列式",
+          "kind": "行列式性质综合",
+          "focus": "行列式性质综合 · 乘积拆分与数乘",
+          "main": "determinantProperties",
+          "supporting": [
+            "matrixShape"
+          ],
+          "prerequisites": [
+            "determinant"
+          ],
+          "methods": [
+            "乘积拆分与数乘"
+          ],
+          "skills": [
+            "行列式的性质",
+            "矩阵的维度与转置"
+          ],
+          "key": "转置不改变行列式，A² 与 Aᵀ 的行列式分别是 9 和 3。",
+          "difficulty": 2,
+          "reason": "需结合行列式的性质、矩阵的维度与转置",
+          "confidence": "中",
+          "missing": [],
+          "new_points": [],
+          "signals": "三阶方阵、已知 |A|、求含数乘与矩阵幂及转置的行列式。",
+          "variation": "可改为求 |kA²Aᵀ|、|A⁻¹Aᵀ| 或已知 |A| 求 |A*| 等，核心仍是行列式性质与阶数次幂。",
+          "rubric": [
+            "能独立说明乘积拆分与数乘的适用条件",
+            "能准确完成行列式的性质并验证结论"
+          ]
+        },
+        "approved": false,
+        "engine": "bank-1",
+        "model": "Codex",
+        "references": [
+          "1.1 从二阶公式到三阶计算 **考点** 确认阶数、区分行列式与矩阵、正确处理负号。"
+        ],
+        "check": {
+          "status": "pass",
+          "detail": "按矩阵阶数提出负号，再用乘法与转置性质，结果 -27"
+        },
+        "origin": "补充校核稿",
+        "graph": "linear-algebra",
+        "subject": "线性代数"
+      }
+    },
+    {
+      "ref": "q02",
+      "revision": 1,
+      "record": {
+        "sources": [
+          "q02"
+        ],
+        "stem": "已知矩阵 $A=\\begin{pmatrix}1&-2\\\\3&2\\end{pmatrix}$，则 $A$ 的伴随矩阵 $A^*=$________。",
+        "choices": [],
+        "figure": null,
+        "score": 3.0,
+        "label": "2",
+        "missing": [],
+        "analysis": {
+          "answer": "[2,2;-3,1]",
+          "steps": [
+            {
+              "action": "计算二阶行列式 |A|=1×2−(−2)×3=8。",
+              "point": "determinant2x2",
+              "pitfall": "主对角线乘积与副对角线乘积相减时符号出错。",
+              "probe": "计算二阶行列式 |[1,2;3,4]|。",
+              "criterion": "结果为 1×4−2×3=−2。"
+            },
+            {
+              "action": "按伴随矩阵定义，二阶矩阵 A=[a,b;c,d] 的伴随矩阵为 [d,−b;−c,a]。",
+              "point": "adjugateInverse",
+              "pitfall": "把伴随矩阵误写成余子式矩阵或忘记转置。",
+              "probe": "写出矩阵 [a,b;c,d] 的伴随矩阵。",
+              "criterion": "结果为 [d,−b;−c,a]。"
+            },
+            {
+              "action": "代入 a=1,b=−2,c=3,d=2，得 A*=[2,2;−3,1]。",
+              "point": "adjugateInverse",
+              "pitfall": "代入 −b 时把 −(−2) 误算为 −2。",
+              "probe": "若 A=[1,−2;3,2]，则 A* 的第一行是什么？",
+              "criterion": "第一行为 [2,2]。"
+            },
+            {
+              "action": "用 A·A*=|A|I 复核：A·[2,2;−3,1]=[8,0;0,8]=8I。",
+              "point": "adjugateInverse",
+              "pitfall": "只检查一个元素而忽略整体乘积应为数量矩阵。",
+              "probe": "验证 A·A* 是否等于 |A|I。",
+              "criterion": "乘积为 [8,0;0,8]，与 |A|I 一致。"
+            }
+          ],
+          "chapter": "矩阵",
+          "kind": "伴随矩阵",
+          "focus": "利用二阶伴随矩阵的交换主对角、副对角变号规则直接求伴随矩阵，并用 A·A*=|A|I 复核。",
+          "main": "adjugateInverse",
+          "supporting": [
+            "determinant2x2"
+          ],
+          "prerequisites": [
+            "determinant2x2"
+          ],
+          "methods": [
+            "定义法",
+            "公式法"
+          ],
+          "skills": [
+            "二阶行列式计算",
+            "伴随矩阵构造",
+            "矩阵乘法复核"
+          ],
+          "key": "二阶伴随矩阵为 [d,−b;−c,a]，即主对角互换、副对角变号。",
+          "difficulty": 1,
+          "reason": "直接套用二阶伴随矩阵公式并做一次乘法复核，属于基础计算题。",
+          "confidence": "高",
+          "missing": [],
+          "new_points": [],
+          "signals": "题面给出具体二阶矩阵并要求伴随矩阵，可直接用二阶伴随矩阵公式。",
+          "variation": "可改为三阶矩阵求伴随矩阵，或结合 A*=|A|A⁻¹ 求逆矩阵；奇异情形下可讨论伴随矩阵的秩。",
+          "rubric": [
+            "能正确写出二阶伴随矩阵公式",
+            "能正确代入并得到 [2,2;−3,1]",
+            "能用 A·A*=|A|I 完成复核"
+          ]
+        },
+        "approved": false,
+        "engine": "bank-1",
+        "model": "deepseek-flash",
+        "references": [
+          "2.4 可逆性、伴随矩阵与求逆 **考点** 两种求逆法、乘积求逆、伴随矩阵在奇异情形下的秩。",
+          "2.6 矩阵方程与构造逆矩阵 **考点** 未知矩阵的提取方向、多项式恒等式、不可逆时的处理。"
+        ],
+        "check": {
+          "status": "review",
+          "detail": "未做独立数学校验，请核对推导"
+        },
+        "origin": "模型",
+        "graph": "linear-algebra",
+        "subject": "线性代数"
+      }
+    },
+    {
+      "ref": "q02",
+      "revision": 2,
+      "record": {
+        "sources": [
+          "q02"
+        ],
+        "stem": "已知矩阵 $A=\\begin{pmatrix}1&-2\\\\3&2\\end{pmatrix}$，则 $A$ 的伴随矩阵 $A^*=$________。",
+        "choices": [],
+        "figure": null,
+        "score": 3.0,
+        "label": "2",
+        "missing": [],
+        "analysis": {
+          "answer": "[2,2;-3,1]",
+          "steps": [
+            {
+              "action": "计算二阶行列式 |A|=1×2−(−2)×3=8。",
+              "point": "determinant2x2",
+              "pitfall": "主对角线乘积与副对角线乘积相减时符号出错。",
+              "probe": "计算二阶行列式 |[1,2;3,4]|。",
+              "criterion": "结果为 1×4−2×3=−2。"
+            },
+            {
+              "action": "按伴随矩阵定义，二阶矩阵 A=[a,b;c,d] 的伴随矩阵为 [d,−b;−c,a]。",
+              "point": "adjugateInverse",
+              "pitfall": "把伴随矩阵误写成余子式矩阵或忘记转置。",
+              "probe": "写出矩阵 [a,b;c,d] 的伴随矩阵。",
+              "criterion": "结果为 [d,−b;−c,a]。"
+            },
+            {
+              "action": "代入 a=1,b=−2,c=3,d=2，得 A*=[2,2;−3,1]。",
+              "point": "adjugateInverse",
+              "pitfall": "代入 −b 时把 −(−2) 误算为 −2。",
+              "probe": "若 A=[1,−2;3,2]，则 A* 的第一行是什么？",
+              "criterion": "第一行为 [2,2]。"
+            },
+            {
+              "action": "用 A·A*=|A|I 复核：A·[2,2;−3,1]=[8,0;0,8]=8I。",
+              "point": "adjugateInverse",
+              "pitfall": "只检查一个元素而忽略整体乘积应为数量矩阵。",
+              "probe": "验证 A·A* 是否等于 |A|I。",
+              "criterion": "乘积为 [8,0;0,8]，与 |A|I 一致。"
+            }
+          ],
+          "chapter": "矩阵",
+          "kind": "伴随矩阵",
+          "focus": "利用二阶伴随矩阵的交换主对角、副对角变号规则直接求伴随矩阵，并用 A·A*=|A|I 复核。",
+          "main": "adjugateInverse",
+          "supporting": [
+            "determinant2x2"
+          ],
+          "prerequisites": [
+            "determinant2x2"
+          ],
+          "methods": [
+            "定义法",
+            "公式法"
+          ],
+          "skills": [
+            "二阶行列式计算",
+            "伴随矩阵构造",
+            "矩阵乘法复核"
+          ],
+          "key": "二阶伴随矩阵为 [d,−b;−c,a]，即主对角互换、副对角变号。",
+          "difficulty": 1,
+          "reason": "直接套用二阶伴随矩阵公式并做一次乘法复核，属于基础计算题。",
+          "confidence": "高",
+          "missing": [],
+          "new_points": [],
+          "signals": "题面给出具体二阶矩阵并要求伴随矩阵，可直接用二阶伴随矩阵公式。",
+          "variation": "可改为三阶矩阵求伴随矩阵，或结合 A*=|A|A⁻¹ 求逆矩阵；奇异情形下可讨论伴随矩阵的秩。",
+          "rubric": [
+            "能正确写出二阶伴随矩阵公式",
+            "能正确代入并得到 [2,2;−3,1]",
+            "能用 A·A*=|A|I 完成复核"
+          ]
+        },
+        "approved": false,
+        "engine": "bank-1",
+        "model": "deepseek-flash",
+        "references": [
+          "2.4 可逆性、伴随矩阵与求逆 **考点** 两种求逆法、乘积求逆、伴随矩阵在奇异情形下的秩。",
+          "2.6 矩阵方程与构造逆矩阵 **考点** 未知矩阵的提取方向、多项式恒等式、不可逆时的处理。"
+        ],
+        "check": {
+          "status": "pass",
+          "detail": "由代数余子式转置，与精确矩阵逐项比对"
+        },
+        "origin": "模型",
+        "graph": "linear-algebra",
+        "subject": "线性代数"
+      }
+    },
+    {
+      "ref": "q03",
+      "revision": 1,
+      "record": {
+        "sources": [
+          "q03"
+        ],
+        "stem": "设矩阵 $A=\\begin{pmatrix}1&2&1\\\\\\lambda&-1&0\\\\-2&1&0\\end{pmatrix}$，若 $A$ 的秩 $r(A)=2$，则 $\\lambda=$________。",
+        "choices": [],
+        "figure": null,
+        "score": 3.0,
+        "label": "3",
+        "missing": [],
+        "analysis": {
+          "answer": "-1",
+          "steps": [
+            {
+              "action": "计算行列式 |A| = 1·(0−0) − 2·(0−0) + 1·(λ−2) = λ−2。",
+              "point": "determinant",
+              "pitfall": "按第一行展开时符号或余子式取错，导致 λ 的系数出错。",
+              "probe": "矩阵 B=[1,2,1;λ,-1,0;-2,1,0] 的行列式等于什么？",
+              "criterion": "正确展开得 |B|=λ−2；若得到其他含 λ 的一次式则说明展开有误。"
+            },
+            {
+              "action": "由 r(A)=2<3 知 |A|=0，故 λ−2=0，得 λ=2。",
+              "point": "rank",
+              "pitfall": "误以为秩为 2 只需某二阶子式非零而忽略行列式必须为零。",
+              "probe": "若 3 阶矩阵的秩为 2，它的行列式应满足什么条件？",
+              "criterion": "回答行列式等于 0。"
+            },
+            {
+              "action": "回代 λ=2，A 的第一行与第二行成比例（第二行 = −2×第一行），故 r(A)≤2；又子式 det[[1,2],[-2,1]]=5≠0，故 r(A)=2，符合题意。",
+              "point": "rank",
+              "pitfall": "只验证行列式为零而未确认秩恰为 2，可能漏掉秩为 1 的情形。",
+              "probe": "当 λ=2 时，矩阵 A 的左上角二阶子式 det[[1,2],[-2,1]] 等于多少？",
+              "criterion": "计算得 5≠0，从而秩至少为 2，结合行列式为零得秩恰为 2。"
+            }
+          ],
+          "chapter": "矩阵",
+          "kind": "含参数矩阵求秩",
+          "focus": "利用秩小于阶数时行列式为零求参数，再回代验证秩恰为给定值。",
+          "main": "rank",
+          "supporting": [
+            "determinant"
+          ],
+          "prerequisites": [
+            "determinant"
+          ],
+          "methods": [
+            "行列式为零求参数并回代验证秩",
+            "初等行变换化阶梯形数非零行"
+          ],
+          "skills": [
+            "行列式展开计算",
+            "秩与行列式关系",
+            "回代验证"
+          ],
+          "key": "r(A)=2<3 推出 |A|=0，解出 λ 后需验证秩恰为 2。",
+          "difficulty": 2,
+          "reason": "三阶含参矩阵，只需一次行列式展开并回代验证，属基础题。",
+          "confidence": "高",
+          "missing": [],
+          "new_points": [],
+          "signals": "三阶含参数矩阵、给定秩小于阶数、求参数。",
+          "variation": "可改为 r(A)=1 时求 λ（需所有二阶子式为零）；或改为四阶矩阵给定秩求多个参数；也可用行变换化阶梯形直接数非零行。",
+          "rubric": [
+            "正确写出 |A|=λ−2",
+            "由秩为 2 得 |A|=0 并解出 λ=2",
+            "回代验证存在非零二阶子式使秩恰为 2"
+          ]
+        },
+        "approved": false,
+        "engine": "bank-1",
+        "model": "deepseek-flash",
+        "references": [
+          "2.4 可逆性、伴随矩阵与求逆 **考点** 两种求逆法、乘积求逆、伴随矩阵在奇异情形下的秩。",
+          "4.3 齐次方程与基础解系 **考点** 求零空间的基，判断非零解存在性，反推系数矩阵的秩。"
+        ],
+        "check": {
+          "status": "review",
+          "detail": "未做独立数学校验，请核对推导"
+        },
+        "origin": "模型",
+        "graph": "linear-algebra",
+        "subject": "线性代数"
+      }
+    },
+    {
+      "ref": "q03",
+      "revision": 2,
+      "record": {
+        "sources": [
+          "q03"
+        ],
+        "stem": "设矩阵 $A=\\begin{pmatrix}1&2&1\\\\\\lambda&-1&0\\\\-2&1&0\\end{pmatrix}$，若 $A$ 的秩 $r(A)=2$，则 $\\lambda=$________。",
+        "choices": [],
+        "figure": null,
+        "score": 3.0,
+        "label": "3",
+        "missing": [],
+        "analysis": {
+          "answer": "-1",
+          "steps": [
+            {
+              "action": "计算行列式 |A| = 1·(0−0) − 2·(0−0) + 1·(λ−2) = λ−2。",
+              "point": "determinant",
+              "pitfall": "按第一行展开时符号或余子式取错，导致 λ 的系数出错。",
+              "probe": "矩阵 B=[1,2,1;λ,-1,0;-2,1,0] 的行列式等于什么？",
+              "criterion": "正确展开得 |B|=λ−2；若得到其他含 λ 的一次式则说明展开有误。"
+            },
+            {
+              "action": "由 r(A)=2<3 知 |A|=0，故 λ−2=0，得 λ=2。",
+              "point": "rank",
+              "pitfall": "误以为秩为 2 只需某二阶子式非零而忽略行列式必须为零。",
+              "probe": "若 3 阶矩阵的秩为 2，它的行列式应满足什么条件？",
+              "criterion": "回答行列式等于 0。"
+            },
+            {
+              "action": "回代 λ=2，A 的第一行与第二行成比例（第二行 = −2×第一行），故 r(A)≤2；又子式 det[[1,2],[-2,1]]=5≠0，故 r(A)=2，符合题意。",
+              "point": "rank",
+              "pitfall": "只验证行列式为零而未确认秩恰为 2，可能漏掉秩为 1 的情形。",
+              "probe": "当 λ=2 时，矩阵 A 的左上角二阶子式 det[[1,2],[-2,1]] 等于多少？",
+              "criterion": "计算得 5≠0，从而秩至少为 2，结合行列式为零得秩恰为 2。"
+            }
+          ],
+          "chapter": "矩阵",
+          "kind": "含参数矩阵求秩",
+          "focus": "利用秩小于阶数时行列式为零求参数，再回代验证秩恰为给定值。",
+          "main": "rank",
+          "supporting": [
+            "determinant"
+          ],
+          "prerequisites": [
+            "determinant"
+          ],
+          "methods": [
+            "行列式为零求参数并回代验证秩",
+            "初等行变换化阶梯形数非零行"
+          ],
+          "skills": [
+            "行列式展开计算",
+            "秩与行列式关系",
+            "回代验证"
+          ],
+          "key": "r(A)=2<3 推出 |A|=0，解出 λ 后需验证秩恰为 2。",
+          "difficulty": 2,
+          "reason": "三阶含参矩阵，只需一次行列式展开并回代验证，属基础题。",
+          "confidence": "高",
+          "missing": [],
+          "new_points": [],
+          "signals": "三阶含参数矩阵、给定秩小于阶数、求参数。",
+          "variation": "可改为 r(A)=1 时求 λ（需所有二阶子式为零）；或改为四阶矩阵给定秩求多个参数；也可用行变换化阶梯形直接数非零行。",
+          "rubric": [
+            "正确写出 |A|=λ−2",
+            "由秩为 2 得 |A|=0 并解出 λ=2",
+            "回代验证存在非零二阶子式使秩恰为 2"
+          ]
+        },
+        "approved": false,
+        "engine": "bank-1",
+        "model": "deepseek-flash",
+        "references": [
+          "2.4 可逆性、伴随矩阵与求逆 **考点** 两种求逆法、乘积求逆、伴随矩阵在奇异情形下的秩。",
+          "4.3 齐次方程与基础解系 **考点** 求零空间的基，判断非零解存在性，反推系数矩阵的秩。"
+        ],
+        "check": {
+          "status": "conflict",
+          "detail": "令三阶行列式为零并验证秩恰为 2，结果 2"
+        },
+        "origin": "模型",
+        "graph": "linear-algebra",
+        "subject": "线性代数"
+      }
+    },
+    {
+      "ref": "q03",
+      "revision": 3,
+      "record": {
+        "sources": [
+          "q03"
+        ],
+        "stem": "设矩阵 $A=\\begin{pmatrix}1&2&1\\\\\\lambda&-1&0\\\\-2&1&0\\end{pmatrix}$，若 $A$ 的秩 $r(A)=2$，则 $\\lambda=$________。",
+        "choices": [],
+        "figure": null,
+        "score": 3.0,
+        "label": "3",
+        "missing": [],
+        "analysis": {
+          "answer": "λ=2",
+          "steps": [
+            {
+              "action": "沿第三列展开，行列式为 λ−2。秩为 2 要求它为零。",
+              "point": "rank",
+              "pitfall": "只让行列式为零，忽略秩有可能更低。",
+              "probe": "三阶方阵的行列式为 0，已找到一个非零二阶子式。秩是多少？",
+              "criterion": "恰为 2，两个条件分别提供上界和下界。"
+            },
+            {
+              "action": "前两行后两列构成的二阶子式为 1，排除秩低于 2 的情况。",
+              "point": "cofactor",
+              "pitfall": "混淆普通余子式和带符号的代数余子式。",
+              "probe": "第三行第二列的普通余子式为 7，其代数余子式是多少？",
+              "criterion": "−7，行列下标之和为奇数。"
+            }
+          ],
+          "chapter": "矩阵",
+          "kind": "含参数矩阵求秩",
+          "focus": "含参数矩阵求秩 · 用子式确定秩",
+          "main": "rank",
+          "supporting": [
+            "cofactor"
+          ],
+          "prerequisites": [
+            "elimination",
+            "basis"
+          ],
+          "methods": [
+            "用子式确定秩"
+          ],
+          "skills": [
+            "秩与基本子空间",
+            "余子式与按行列展开"
+          ],
+          "key": "沿第三列展开，行列式为 λ−2。秩为 2 要求它为零。",
+          "difficulty": 2,
+          "reason": "需结合秩与基本子空间、余子式与按行列展开",
+          "confidence": "中",
+          "missing": [],
+          "new_points": [],
+          "signals": "三阶含参数矩阵、给定秩小于阶数、求参数。",
+          "variation": "可改为 r(A)=1 时求 λ（需所有二阶子式为零）；或改为四阶矩阵给定秩求多个参数；也可用行变换化阶梯形直接数非零行。",
+          "rubric": [
+            "能独立说明用子式确定秩的适用条件",
+            "能准确完成秩与基本子空间并验证结论"
+          ]
+        },
+        "approved": false,
+        "engine": "bank-1",
+        "model": "Codex",
+        "references": [
+          "2.4 可逆性、伴随矩阵与求逆 **考点** 两种求逆法、乘积求逆、伴随矩阵在奇异情形下的秩。",
+          "4.3 齐次方程与基础解系 **考点** 求零空间的基，判断非零解存在性，反推系数矩阵的秩。"
+        ],
+        "check": {
+          "status": "pass",
+          "detail": "令三阶行列式为零并验证秩恰为 2，结果 2"
+        },
+        "origin": "补充校核稿",
+        "graph": "linear-algebra",
+        "subject": "线性代数"
+      }
+    },
+    {
+      "ref": "q04",
+      "revision": 1,
+      "record": {
+        "sources": [
+          "q04"
+        ],
+        "stem": "已知三阶实对称矩阵 $A$ 有三个不同的特征值，并且对应于前两个特征值的特征向量分别为 $\\alpha_1=(1,0,-2)^{\\mathrm{T}}$，$\\alpha_2=(2,1,1)^{\\mathrm{T}}$。则对应于第三个特征值的特征向量为________________。",
+        "choices": [],
+        "figure": null,
+        "score": 3.0,
+        "label": "4",
+        "missing": [],
+        "analysis": {
+          "answer": "(1,2,1)ᵀ",
+          "steps": [
+            {
+              "action": "由实对称矩阵不同特征值的特征向量正交，设第三个特征向量为 x=(x₁,x₂,x₃)ᵀ，则 α₁ᵀx=0 且 α₂ᵀx=0。",
+              "point": "inner",
+              "pitfall": "误以为只需与其中一个特征向量正交，或把正交条件写成向量相等。",
+              "probe": "实对称矩阵 A 的两个不同特征值对应的特征向量 α₁、α₂ 是否一定正交？",
+              "criterion": "能答出“一定正交”，依据是实对称矩阵属于不同特征值的特征向量正交。"
+            },
+            {
+              "action": "写出方程组 x₁−2x₃=0 与 2x₁+x₂+x₃=0，由第一式得 x₁=2x₃，代入第二式得 x₂=−5x₃。",
+              "point": "homogeneous",
+              "pitfall": "代入时符号出错，或把 α₁ 的第三个分量 −2 误写成 2。",
+              "probe": "解方程组 x₁−2x₃=0，2x₁+x₂+x₃=0，写出其通解。",
+              "criterion": "通解为 x₃(2,−5,1)ᵀ，即 x₁=2x₃，x₂=−5x₃。"
+            },
+            {
+              "action": "取 x₃=1 得基础解系 (2,−5,1)ᵀ，故第三个特征向量可取 (2,−5,1)ᵀ 的任意非零倍数。",
+              "point": "eigenspace",
+              "pitfall": "把零向量当作特征向量，或漏写“任意非零倍数”。",
+              "probe": "特征向量能否取零向量？",
+              "criterion": "不能，特征向量必须非零；答案应写成 (2,−5,1)ᵀ 的非零倍数。"
+            },
+            {
+              "action": "回代检验：(2,−5,1)ᵀ 与 α₁ 的内积为 2+0−2=0，与 α₂ 的内积为 4−5+1=0，且 α₁、α₂ 本身内积为 2+0−2=0，三者两两正交。",
+              "point": "independence",
+              "pitfall": "只检验一个正交条件就下结论。",
+              "probe": "计算 (2,−5,1)ᵀ 与 (1,0,−2)ᵀ、(2,1,1)ᵀ 的内积。",
+              "criterion": "两个内积均为 0，说明该向量同时与 α₁、α₂ 正交。"
+            }
+          ],
+          "chapter": "特征值与特征向量",
+          "kind": "特征向量正交性",
+          "focus": "利用实对称矩阵不同特征值的特征向量两两正交，通过解齐次方程组求第三个特征向量。",
+          "main": "inner",
+          "supporting": [
+            "eigen",
+            "eigenspace",
+            "homogeneous"
+          ],
+          "prerequisites": [
+            "homogeneous",
+            "independence"
+          ],
+          "methods": [
+            "正交条件列齐次方程组",
+            "叉积法求正交向量"
+          ],
+          "skills": [
+            "实对称矩阵特征向量正交性的应用",
+            "解齐次线性方程组求基础解系",
+            "向量内积计算与回代检验"
+          ],
+          "key": "实对称矩阵不同特征值对应的特征向量正交，第三个特征向量同时垂直于 α₁ 和 α₂。",
+          "difficulty": 2,
+          "reason": "只需知道实对称矩阵不同特征值的特征向量正交，并解一个含两个方程的齐次方程组，属于基础应用题。",
+          "confidence": "高",
+          "missing": [],
+          "new_points": [],
+          "signals": "题面出现“实对称矩阵”“三个不同特征值”“已知前两个特征向量”，求第三个特征向量。",
+          "variation": "若第三个特征值对应重特征值，则需在正交补空间中取一组正交基；若只给两个特征向量但不说明对应不同特征值，则不能直接使用正交性。",
+          "rubric": [
+            "能写出 α₁ᵀx=0 与 α₂ᵀx=0 两个正交条件",
+            "能正确解出基础解系 (2,−5,1)ᵀ",
+            "答案写成非零倍数形式并说明非零",
+            "能回代验证与 α₁、α₂ 均正交"
+          ]
+        },
+        "approved": false,
+        "engine": "bank-1",
+        "model": "deepseek-flash",
+        "references": [
+          "5.5 实对称矩阵的正交对角化 **考点** 选择正交矩阵，处理重特征值对应的基，区分正交与单位化。",
+          "5.3 特征值的性质与多项式 **考点** 由根求迹、行列式、逆矩阵或多项式的特征值，识别非法运算。"
+        ],
+        "check": {
+          "status": "review",
+          "detail": "未做独立数学校验，请核对推导"
+        },
+        "origin": "模型",
+        "graph": "linear-algebra",
+        "subject": "线性代数"
+      }
+    },
+    {
+      "ref": "q04",
+      "revision": 2,
+      "record": {
+        "sources": [
+          "q04"
+        ],
+        "stem": "已知三阶实对称矩阵 $A$ 有三个不同的特征值，并且对应于前两个特征值的特征向量分别为 $\\alpha_1=(1,0,-2)^{\\mathrm{T}}$，$\\alpha_2=(2,1,1)^{\\mathrm{T}}$。则对应于第三个特征值的特征向量为________________。",
+        "choices": [],
+        "figure": null,
+        "score": 3.0,
+        "label": "4",
+        "missing": [],
+        "analysis": {
+          "answer": "(1,2,1)ᵀ",
+          "steps": [
+            {
+              "action": "由实对称矩阵不同特征值的特征向量正交，设第三个特征向量为 x=(x₁,x₂,x₃)ᵀ，则 α₁ᵀx=0 且 α₂ᵀx=0。",
+              "point": "inner",
+              "pitfall": "误以为只需与其中一个特征向量正交，或把正交条件写成向量相等。",
+              "probe": "实对称矩阵 A 的两个不同特征值对应的特征向量 α₁、α₂ 是否一定正交？",
+              "criterion": "能答出“一定正交”，依据是实对称矩阵属于不同特征值的特征向量正交。"
+            },
+            {
+              "action": "写出方程组 x₁−2x₃=0 与 2x₁+x₂+x₃=0，由第一式得 x₁=2x₃，代入第二式得 x₂=−5x₃。",
+              "point": "homogeneous",
+              "pitfall": "代入时符号出错，或把 α₁ 的第三个分量 −2 误写成 2。",
+              "probe": "解方程组 x₁−2x₃=0，2x₁+x₂+x₃=0，写出其通解。",
+              "criterion": "通解为 x₃(2,−5,1)ᵀ，即 x₁=2x₃，x₂=−5x₃。"
+            },
+            {
+              "action": "取 x₃=1 得基础解系 (2,−5,1)ᵀ，故第三个特征向量可取 (2,−5,1)ᵀ 的任意非零倍数。",
+              "point": "eigenspace",
+              "pitfall": "把零向量当作特征向量，或漏写“任意非零倍数”。",
+              "probe": "特征向量能否取零向量？",
+              "criterion": "不能，特征向量必须非零；答案应写成 (2,−5,1)ᵀ 的非零倍数。"
+            },
+            {
+              "action": "回代检验：(2,−5,1)ᵀ 与 α₁ 的内积为 2+0−2=0，与 α₂ 的内积为 4−5+1=0，且 α₁、α₂ 本身内积为 2+0−2=0，三者两两正交。",
+              "point": "independence",
+              "pitfall": "只检验一个正交条件就下结论。",
+              "probe": "计算 (2,−5,1)ᵀ 与 (1,0,−2)ᵀ、(2,1,1)ᵀ 的内积。",
+              "criterion": "两个内积均为 0，说明该向量同时与 α₁、α₂ 正交。"
+            }
+          ],
+          "chapter": "特征值与特征向量",
+          "kind": "特征向量正交性",
+          "focus": "利用实对称矩阵不同特征值的特征向量两两正交，通过解齐次方程组求第三个特征向量。",
+          "main": "inner",
+          "supporting": [
+            "eigen",
+            "eigenspace",
+            "homogeneous"
+          ],
+          "prerequisites": [
+            "homogeneous",
+            "independence"
+          ],
+          "methods": [
+            "正交条件列齐次方程组",
+            "叉积法求正交向量"
+          ],
+          "skills": [
+            "实对称矩阵特征向量正交性的应用",
+            "解齐次线性方程组求基础解系",
+            "向量内积计算与回代检验"
+          ],
+          "key": "实对称矩阵不同特征值对应的特征向量正交，第三个特征向量同时垂直于 α₁ 和 α₂。",
+          "difficulty": 2,
+          "reason": "只需知道实对称矩阵不同特征值的特征向量正交，并解一个含两个方程的齐次方程组，属于基础应用题。",
+          "confidence": "高",
+          "missing": [],
+          "new_points": [],
+          "signals": "题面出现“实对称矩阵”“三个不同特征值”“已知前两个特征向量”，求第三个特征向量。",
+          "variation": "若第三个特征值对应重特征值，则需在正交补空间中取一组正交基；若只给两个特征向量但不说明对应不同特征值，则不能直接使用正交性。",
+          "rubric": [
+            "能写出 α₁ᵀx=0 与 α₂ᵀx=0 两个正交条件",
+            "能正确解出基础解系 (2,−5,1)ᵀ",
+            "答案写成非零倍数形式并说明非零",
+            "能回代验证与 α₁、α₂ 均正交"
+          ]
+        },
+        "approved": false,
+        "engine": "bank-1",
+        "model": "deepseek-flash",
+        "references": [
+          "5.5 实对称矩阵的正交对角化 **考点** 选择正交矩阵，处理重特征值对应的基，区分正交与单位化。",
+          "5.3 特征值的性质与多项式 **考点** 由根求迹、行列式、逆矩阵或多项式的特征值，识别非法运算。"
+        ],
+        "check": {
+          "status": "conflict",
+          "detail": "核对向量方向非零且与前两个向量正交"
+        },
+        "origin": "模型",
+        "graph": "linear-algebra",
+        "subject": "线性代数"
+      }
+    },
+    {
+      "ref": "q04",
+      "revision": 3,
+      "record": {
+        "sources": [
+          "q04"
+        ],
+        "stem": "已知三阶实对称矩阵 $A$ 有三个不同的特征值，并且对应于前两个特征值的特征向量分别为 $\\alpha_1=(1,0,-2)^{\\mathrm{T}}$，$\\alpha_2=(2,1,1)^{\\mathrm{T}}$。则对应于第三个特征值的特征向量为________________。",
+        "choices": [],
+        "figure": null,
+        "score": 3.0,
+        "label": "4",
+        "missing": [],
+        "analysis": {
+          "answer": "k(2,-5,1)ᵀ，k≠0",
+          "steps": [
+            {
+              "action": "不同特征值的特征向量正交，故 x−2z=0，2x+y+z=0。",
+              "point": "inner",
+              "pitfall": "只验证与一个方向正交，或取了零向量。",
+              "probe": "向量 (x,y,z) 同时垂直于 (1,1,0) 和 (0,0,1)，请给出一个非零解。",
+              "criterion": "任意 (t,−t,0) 且 t 非零。"
+            },
+            {
+              "action": "令 z=k，则 x=2k、y=−5k。向量不能为零。",
+              "point": "eigenspace",
+              "pitfall": "把特征空间维数直接当作矩阵的秩。",
+              "probe": "三阶方阵 A 的 A−2I 秩为 1，特征值 2 的特征空间维数是多少？",
+              "criterion": "2，等于 3 减秩。"
+            }
+          ],
+          "chapter": "特征值与特征向量",
+          "kind": "特征向量正交性",
+          "focus": "特征向量正交性 · 取正交补",
+          "main": "inner",
+          "supporting": [
+            "eigenspace"
+          ],
+          "prerequisites": [
+            "span"
+          ],
+          "methods": [
+            "取正交补"
+          ],
+          "skills": [
+            "内积与正交",
+            "用零空间求特征向量"
+          ],
+          "key": "不同特征值的特征向量正交，故 x−2z=0，2x+y+z=0。",
+          "difficulty": 2,
+          "reason": "需结合内积与正交、用零空间求特征向量",
+          "confidence": "中",
+          "missing": [],
+          "new_points": [],
+          "signals": "题面出现“实对称矩阵”“三个不同特征值”“已知前两个特征向量”，求第三个特征向量。",
+          "variation": "若第三个特征值对应重特征值，则需在正交补空间中取一组正交基；若只给两个特征向量但不说明对应不同特征值，则不能直接使用正交性。",
+          "rubric": [
+            "能独立说明取正交补的适用条件",
+            "能准确完成内积与正交并验证结论"
+          ]
+        },
+        "approved": false,
+        "engine": "bank-1",
+        "model": "Codex",
+        "references": [
+          "5.5 实对称矩阵的正交对角化 **考点** 选择正交矩阵，处理重特征值对应的基，区分正交与单位化。",
+          "5.3 特征值的性质与多项式 **考点** 由根求迹、行列式、逆矩阵或多项式的特征值，识别非法运算。"
+        ],
+        "check": {
+          "status": "pass",
+          "detail": "核对向量方向非零且与前两个向量正交"
+        },
+        "origin": "补充校核稿",
+        "graph": "linear-algebra",
+        "subject": "线性代数"
+      }
+    },
+    {
+      "ref": "q05",
+      "revision": 1,
+      "record": {
+        "sources": [
+          "q05"
+        ],
+        "stem": "若二次型 $f(x_1,x_2,x_3)=x_1^2-x_2^2+ax_3^2+4x_1x_3$ 的负惯性指数为1，则 $a$ 的取值范围为________。",
+        "choices": [],
+        "figure": null,
+        "score": 3.0,
+        "label": "5",
+        "missing": [],
+        "analysis": {
+          "answer": "a>0",
+          "steps": [
+            {
+              "action": "写出二次型对应的对称矩阵 A=[[1,0,2],[0,-1,0],[2,0,a]]。",
+              "point": "form",
+              "pitfall": "交叉项 4x1x3 对应的矩阵元素应取一半，写成 2 而非 4。",
+              "probe": "二次型 2x1x2 对应的对称矩阵中 (1,2) 元是多少？",
+              "criterion": "应为 1；若答 2 则未对交叉项取半。"
+            },
+            {
+              "action": "按第二行展开得 |λE−A|=(λ+1)[(λ−1)(λ−a)−4]。",
+              "point": "characteristic",
+              "pitfall": "展开时符号或交叉项 2² 的符号易错。",
+              "probe": "矩阵 [[1,2],[2,a]] 的特征多项式是什么？",
+              "criterion": "应为 λ²−(a+1)λ+(a−4)。"
+            },
+            {
+              "action": "由 λ=−1 为一个特征值，且另两个特征值满足 λ²−(a+1)λ+(a−4)=0。",
+              "point": "eigen",
+              "pitfall": "忽略 λ=−1 已固定贡献一个负特征值。",
+              "probe": "A 是否必有特征值 −1？",
+              "criterion": "是，因为第二行第二列为 −1 且该行其余元素为 0。"
+            },
+            {
+              "action": "负惯性指数为 1 等价于另两个特征值均非负，故需 a−4≥0 且 a+1>0，得 a≥4。",
+              "point": "canonical",
+              "pitfall": "只要求乘积非负而忽略和为正，或把零特征值误判为负。",
+              "probe": "若二次方程 λ²−(a+1)λ+(a−4)=0 的两根均非负，系数应满足什么条件？",
+              "criterion": "两根和 a+1≥0 且积 a−4≥0，即 a≥4。"
+            },
+            {
+              "action": "检验 a=4 时特征值为 −1,0,5，负惯性指数确为 1；a>4 时两根均为正，负惯性指数仍为 1。",
+              "point": "quadraticForm",
+              "pitfall": "把 a=4 的零特征值误算作负惯性指数。",
+              "probe": "a=4 时 A 的特征值是什么？负惯性指数是多少？",
+              "criterion": "特征值为 −1,0,5，负惯性指数为 1。"
+            }
+          ],
+          "chapter": "二次型",
+          "kind": "合同与惯性指数",
+          "focus": "由二次型矩阵的特征值符号（或配方法）确定负惯性指数并反求参数范围。",
+          "main": "canonical",
+          "supporting": [
+            "form",
+            "characteristic",
+            "eigen"
+          ],
+          "prerequisites": [
+            "form",
+            "characteristic"
+          ],
+          "methods": [
+            "特征值法",
+            "配方法"
+          ],
+          "skills": [
+            "二次型矩阵表示",
+            "特征多项式计算",
+            "惯性指数与特征值符号对应",
+            "参数范围求解"
+          ],
+          "key": "利用 x2 与其余变量无交叉项，先分离出特征值 −1，再对剩余二阶块用韦达定理判符号。",
+          "difficulty": 2,
+          "reason": "需正确写出对称矩阵、求特征多项式并据负惯性指数列不等式，属二次型惯性指数的常规应用。",
+          "confidence": "高",
+          "missing": [],
+          "new_points": [],
+          "signals": "二次型含参数、给出负惯性指数、求参数范围。",
+          "variation": "若改为正惯性指数为 2，则需另两个特征值一正一零或一正一负；若交叉项系数变化，二阶块判别式随之改变。",
+          "rubric": [
+            "能正确写出对称矩阵且交叉项取半",
+            "能求出特征多项式并分离出特征值 −1",
+            "能由负惯性指数为 1 列出另两特征值非负的条件",
+            "能正确处理 a=4 时零特征值的情形"
+          ]
+        },
+        "approved": false,
+        "engine": "bank-1",
+        "model": "deepseek-flash",
+        "references": [
+          "6.5 规范形、惯性定理与合同判断 **考点** 正负惯性指数、符号差、零方向个数、实对称矩阵合同的充要条件。",
+          "6.1 从多项式到对称矩阵 **考点** 判断二次型，双向转换多项式与对称矩阵，解释交叉项取半。"
+        ],
+        "check": {
+          "status": "review",
+          "detail": "未做独立数学校验，请核对推导"
+        },
+        "origin": "模型",
+        "graph": "linear-algebra",
+        "subject": "线性代数"
+      }
+    },
+    {
+      "ref": "q05",
+      "revision": 2,
+      "record": {
+        "sources": [
+          "q05"
+        ],
+        "stem": "若二次型 $f(x_1,x_2,x_3)=x_1^2-x_2^2+ax_3^2+4x_1x_3$ 的负惯性指数为1，则 $a$ 的取值范围为________。",
+        "choices": [],
+        "figure": null,
+        "score": 3.0,
+        "label": "5",
+        "missing": [],
+        "analysis": {
+          "answer": "a≥4",
+          "steps": [
+            {
+              "action": "配方得 (x₁+2x₃)²−x₂²+(a−4)x₃²。",
+              "point": "canonical",
+              "pitfall": "认为配方得到的对角系数就是原矩阵的特征值。一般配方使用的变量替换可以是非正交的。",
+              "probe": "用配方法化简 $x^2+4xy+3y^2$。",
+              "criterion": "$x^2+4xy+3y^2=(x+2y)^2-y^2$。令 $u=x+2y$、$v=y$，得到 $u^2-v^2$。"
+            },
+            {
+              "action": "此换元可逆，已有一个负平方项，要求 a−4 非负。零系数不增加负惯性指数。",
+              "point": "congruence",
+              "pitfall": "把零特征值也算入正负惯性指数。",
+              "probe": "对角矩阵 diag(2,0,−3) 的正负惯性指数各是多少？",
+              "criterion": "各 1，零系数不计入正负项。"
+            }
+          ],
+          "chapter": "二次型",
+          "kind": "合同与惯性指数",
+          "focus": "合同与惯性指数 · 配方后数负平方项",
+          "main": "canonical",
+          "supporting": [
+            "congruence"
+          ],
+          "prerequisites": [],
+          "methods": [
+            "配方后数负平方项"
+          ],
+          "skills": [
+            "用配方法化为标准形",
+            "变量替换与合同变换"
+          ],
+          "key": "配方得 (x₁+2x₃)²−x₂²+(a−4)x₃²。",
+          "difficulty": 2,
+          "reason": "需结合用配方法化为标准形、变量替换与合同变换",
+          "confidence": "中",
+          "missing": [],
+          "new_points": [],
+          "signals": "二次型含参数、给出负惯性指数、求参数范围。",
+          "variation": "若改为正惯性指数为 2，则需另两个特征值一正一零或一正一负；若交叉项系数变化，二阶块判别式随之改变。",
+          "rubric": [
+            "能独立说明配方后数负平方项的适用条件",
+            "能准确完成用配方法化为标准形并验证结论"
+          ]
+        },
+        "approved": false,
+        "engine": "bank-1",
+        "model": "Codex",
+        "references": [
+          "6.5 规范形、惯性定理与合同判断 **考点** 正负惯性指数、符号差、零方向个数、实对称矩阵合同的充要条件。",
+          "6.1 从多项式到对称矩阵 **考点** 判断二次型，双向转换多项式与对称矩阵，解释交叉项取半。"
+        ],
+        "check": {
+          "status": "review",
+          "detail": "未做独立数学校验，请核对推导"
+        },
+        "origin": "补充校核稿",
+        "graph": "linear-algebra",
+        "subject": "线性代数"
+      }
+    },
+    {
+      "ref": "q06",
+      "revision": 1,
+      "record": {
+        "sources": [
+          "q06"
+        ],
+        "stem": "$n$ 阶行列式\n\\[\n\\begin{vmatrix}\n0&\\cdots&0&-1\\\\\n0&\\cdots&-1&0\\\\\n\\vdots&&\\vdots&\\vdots\\\\\n-1&\\cdots&0&0\n\\end{vmatrix}\n\\]\n的值为【　　】。",
+        "choices": [
+          {
+            "label": "A",
+            "text": "$-1$"
+          },
+          {
+            "label": "B",
+            "text": "$(-1)^n$"
+          },
+          {
+            "label": "C",
+            "text": "$(-1)^{\\frac{n(n+1)}{2}}$"
+          },
+          {
+            "label": "D",
+            "text": "$(-1)^{\\frac{n(n-1)}{2}}$"
+          }
+        ],
+        "figure": null,
+        "score": 3.0,
+        "label": "6",
+        "missing": [],
+        "analysis": {
+          "answer": "C",
+          "steps": [
+            {
+              "action": "观察行列式副对角线全为 −1、其余元素为 0，属于副对角线型行列式。",
+              "point": "determinant",
+              "pitfall": "误把副对角线型当作主对角线型，忽略符号来源。",
+              "probe": "n=2 时该行列式等于多少？",
+              "criterion": "按定义计算得 −1，即 (−1)^{2·3/2}=−1。"
+            },
+            {
+              "action": "将第 i 行与第 n+1−i 行交换，共需 ⌊n/2⌋ 次交换，化为主对角线全为 −1 的对角行列式。",
+              "point": "determinantProperties",
+              "pitfall": "交换次数算错，或忘记每次交换改变行列式符号。",
+              "probe": "把副对角线型化为对角型需要交换多少对行？",
+              "criterion": "交换次数为 ⌊n/2⌋，符号因子为 (−1)^{⌊n/2⌋}。"
+            },
+            {
+              "action": "对角行列式的值为 (−1)^n，故原式 = (−1)^{⌊n/2⌋}·(−1)^n = (−1)^{n+⌊n/2⌋}。",
+              "point": "determinantTriangular",
+              "pitfall": "把对角行列式误算为 1 而非 (−1)^n。",
+              "probe": "主对角线全为 −1 的 n 阶对角行列式等于什么？",
+              "criterion": "等于 (−1)^n。"
+            },
+            {
+              "action": "验证 n+⌊n/2⌋ 与 n(n+1)/2 奇偶性相同：n=2k 时二者均为 k(2k+1) 与 2k+k=3k 同奇偶；n=2k+1 时二者均为 (2k+1)(k+1) 与 2k+1+k=3k+1 同奇偶。",
+              "point": "determinant",
+              "pitfall": "只对个别 n 验证就下结论，未证明奇偶性一致。",
+              "probe": "n=3 时 (−1)^{n+⌊n/2⌋} 与 (−1)^{n(n+1)/2} 是否相等？",
+              "criterion": "二者均为 (−1)^6=1，相等。"
+            },
+            {
+              "action": "因此原行列式 = (−1)^{n(n+1)/2}，选 C。",
+              "point": "determinant",
+              "pitfall": "误选 D，把副对角线排列的逆序数 n(n−1)/2 与本题符号混淆。",
+              "probe": "n=1 时四个选项分别给出什么值？",
+              "criterion": "A 为 −1，B 为 −1，C 为 −1，D 为 1；而 n=1 行列式为 −1，排除 D。"
+            }
+          ],
+          "chapter": "行列式",
+          "kind": "特殊结构行列式",
+          "focus": "副对角线型行列式通过行交换化为对角型，并用逆序数或交换次数确定符号。",
+          "main": "determinant",
+          "supporting": [
+            "determinantProperties",
+            "determinantTriangular"
+          ],
+          "prerequisites": [],
+          "methods": [
+            "行交换化对角型",
+            "按排列逆序数定义"
+          ],
+          "skills": [
+            "识别副对角线结构",
+            "计算行交换次数",
+            "判断指数奇偶性"
+          ],
+          "key": "副对角线全为 −1，交换 ⌊n/2⌋ 对行化为对角型，符号为 (−1)^{n+⌊n/2⌋}。",
+          "difficulty": 2,
+          "reason": "结构特殊但只需行交换与符号判断，属基础偏中档。",
+          "confidence": "高",
+          "missing": [],
+          "new_points": [],
+          "signals": "行列式仅副对角线非零且元素相同，选项为含 n 的幂次符号。",
+          "variation": "若副对角线元素为 a，则结果为 (−1)^{n(n+1)/2}a^n；n 为奇数时交换次数为 (n−1)/2，n 为偶数时为 n/2。",
+          "rubric": [
+            "能识别副对角线型结构",
+            "能正确计算行交换次数",
+            "能证明指数与 n(n+1)/2 同奇偶",
+            "能排除 D 选项"
+          ]
+        },
+        "approved": false,
+        "engine": "bank-1",
+        "model": "deepseek-flash",
+        "references": [
+          "1.1 从二阶公式到三阶计算 **考点** 确认阶数、区分行列式与矩阵、正确处理负号。",
+          "1.2 排列、逆序数与一般定义 **考点** 判断展开式里有没有某一项，确定其正负号，计算特殊结构的行列式。"
+        ],
+        "check": {
+          "status": "review",
+          "detail": "未做独立数学校验，请核对推导"
+        },
+        "origin": "模型",
+        "graph": "linear-algebra",
+        "subject": "线性代数"
+      }
+    },
+    {
+      "ref": "q07",
+      "revision": 1,
+      "record": {
+        "sources": [
+          "q07"
+        ],
+        "stem": "设 $A,B$ 均为 $n$ 阶可逆矩阵，则下列结论错误的是【　　】。",
+        "choices": [
+          {
+            "label": "A",
+            "text": "$\\left|(AB)^{-1}\\right|=|A|^{-1}|B|^{-1}$"
+          },
+          {
+            "label": "B",
+            "text": "$\\left|(AB)^*\\right|=|A^*||B^*|$"
+          },
+          {
+            "label": "C",
+            "text": "$|A^2-B^2|=|A+B||A-B|$"
+          },
+          {
+            "label": "D",
+            "text": "$|A^{\\mathrm{T}}B|=|B^{\\mathrm{T}}A|$"
+          }
+        ],
+        "figure": null,
+        "score": 3.0,
+        "label": "7",
+        "missing": [],
+        "analysis": {
+          "answer": "C",
+          "steps": [
+            {
+              "action": "由 |(AB)^{-1}|=|AB|^{-1}=(|A||B|)^{-1}=|A|^{-1}|B|^{-1}，知 A 正确。",
+              "point": "determinantProperties",
+              "pitfall": "误把逆矩阵的行列式写成原行列式的相反数。",
+              "probe": "若 |A|=2，|B|=3，则 |(AB)^{-1}| 等于多少？",
+              "criterion": "利用 |AB|=|A||B| 与 |M^{-1}|=|M|^{-1}，结果为 1/6。"
+            },
+            {
+              "action": "由 (AB)^*=B^*A^* 及 |XY|=|X||Y|，得 |(AB)^*|=|B^*||A^*|=|A^*||B^*|，知 B 正确。",
+              "point": "adjugateInverse",
+              "pitfall": "忽略伴随矩阵乘积次序反转，或误用 |A^*|=|A|。",
+              "probe": "若 |A|=2，|B|=3，n=2，则 |(AB)^*| 等于多少？",
+              "criterion": "由 |A^*|=|A|^{n-1} 得 |(AB)^*|=2·3=6。"
+            },
+            {
+              "action": "取 A=[[1,0],[0,1]]、B=[[0,1],[1,0]]，则 A^2-B^2=0 而 |A+B||A-B|=0·0=0，此例不能否定 C；再取 A=[[1,0],[0,1]]、B=[[1,1],[0,1]]，得 |A^2-B^2|=1 而 |A+B||A-B|=2·0=0，故 C 错误。",
+              "point": "determinantProperties",
+              "pitfall": "误把矩阵乘法当交换运算，套用 (A+B)(A-B)=A^2-B^2。",
+              "probe": "取 A=[[1,0],[0,1]]、B=[[1,1],[0,1]]，分别计算 |A^2-B^2| 与 |A+B||A-B|。",
+              "criterion": "前者为 1，后者为 0，二者不等，说明 C 不恒成立。"
+            },
+            {
+              "action": "由 |A^T B|=|A^T||B|=|A||B|，|B^T A|=|B^T||A|=|B||A|，知 D 正确。",
+              "point": "determinantProperties",
+              "pitfall": "误认为转置会改变行列式符号。",
+              "probe": "若 |A|=2，|B|=3，则 |A^T B| 与 |B^T A| 各为多少？",
+              "criterion": "利用 |A^T|=|A|，两者均为 6。"
+            }
+          ],
+          "chapter": "矩阵",
+          "kind": "矩阵运算与性质",
+          "focus": "利用行列式乘法性质、转置与伴随矩阵公式逐项判断矩阵恒等式，并用反例否定不成立的等式。",
+          "main": "determinantProperties",
+          "supporting": [
+            "adjugateInverse",
+            "matrixShape"
+          ],
+          "prerequisites": [
+            "matrix",
+            "determinant"
+          ],
+          "methods": [
+            "行列式性质逐项验证",
+            "构造反例否定"
+          ],
+          "skills": [
+            "行列式乘法性质应用",
+            "伴随矩阵行列式公式",
+            "反例构造"
+          ],
+          "key": "识别 |A^2-B^2| 不能分解为 |A+B||A-B|，因为矩阵乘法不满足交换律。",
+          "difficulty": 2,
+          "reason": "只需掌握行列式乘法、转置和伴随矩阵的基本公式，并通过简单反例排除错误选项。",
+          "confidence": "高",
+          "missing": [],
+          "new_points": [],
+          "signals": "题干给出可逆矩阵并判断行列式恒等式，选项涉及乘积、逆、伴随、转置与平方差。",
+          "variation": "可将 A、B 改为不可逆矩阵，考察伴随矩阵秩与行列式公式的适用条件；也可将平方差改为 (A+B)^2 展开。",
+          "rubric": [
+            "能正确使用 |AB|=|A||B| 与 |M^{-1}|=|M|^{-1}",
+            "能正确使用 |A^T|=|A| 与 |A^*|=|A|^{n-1}",
+            "能构造反例说明 |A^2-B^2|≠|A+B||A-B| 一般不成立"
+          ]
+        },
+        "approved": false,
+        "engine": "bank-1",
+        "model": "deepseek-flash",
+        "references": [
+          "2.6 矩阵方程与构造逆矩阵 **考点** 未知矩阵的提取方向、多项式恒等式、不可逆时的处理。",
+          "2.4 可逆性、伴随矩阵与求逆 **考点** 两种求逆法、乘积求逆、伴随矩阵在奇异情形下的秩。"
+        ],
+        "check": {
+          "status": "review",
+          "detail": "未做独立数学校验，请核对推导"
+        },
+        "origin": "模型",
+        "graph": "linear-algebra",
+        "subject": "线性代数"
+      }
+    },
+    {
+      "ref": "q07",
+      "revision": 2,
+      "record": {
+        "sources": [
+          "q07"
+        ],
+        "stem": "设 $A,B$ 均为 $n$ 阶可逆矩阵，则下列结论错误的是【　　】。",
+        "choices": [
+          {
+            "label": "A",
+            "text": "$\\left|(AB)^{-1}\\right|=|A|^{-1}|B|^{-1}$"
+          },
+          {
+            "label": "B",
+            "text": "$\\left|(AB)^*\\right|=|A^*||B^*|$"
+          },
+          {
+            "label": "C",
+            "text": "$|A^2-B^2|=|A+B||A-B|$"
+          },
+          {
+            "label": "D",
+            "text": "$|A^{\\mathrm{T}}B|=|B^{\\mathrm{T}}A|$"
+          }
+        ],
+        "figure": null,
+        "score": 3.0,
+        "label": "7",
+        "missing": [],
+        "analysis": {
+          "answer": "C",
+          "steps": [
+            {
+              "action": "逆、伴随和转置的行列式性质分别给出 A、B、D 正确。",
+              "point": "matrix",
+              "pitfall": "误用交换律调整矩阵左右顺序。",
+              "probe": "已知 AX+2X=B，应将 X 提取到哪一侧？",
+              "criterion": "左因子为 A+2I，得到 (A+2I)X=B。"
+            },
+            {
+              "action": "取 A=diag(1,2)，B 的两行为 (0,1)、(1,0)。A²−B² 的行列式为 0，而 A+B 和 A−B 的行列式都为 1，否定 C。",
+              "point": "determinantProperties",
+              "pitfall": "整矩阵数乘时只提出一次因子。",
+              "probe": "三阶方阵 A 的行列式是 2，−2A 的行列式是多少？",
+              "criterion": "−16。数乘因子提出三次。"
+            }
+          ],
+          "chapter": "矩阵",
+          "kind": "矩阵运算与性质",
+          "focus": "矩阵运算与性质 · 用不可交换矩阵构造反例",
+          "main": "matrix",
+          "supporting": [
+            "determinantProperties"
+          ],
+          "prerequisites": [
+            "matrixShape"
+          ],
+          "methods": [
+            "用不可交换矩阵构造反例"
+          ],
+          "skills": [
+            "矩阵乘法",
+            "行列式的性质"
+          ],
+          "key": "逆、伴随和转置的行列式性质分别给出 A、B、D 正确。",
+          "difficulty": 2,
+          "reason": "需结合矩阵乘法、行列式的性质",
+          "confidence": "中",
+          "missing": [],
+          "new_points": [],
+          "signals": "题干给出可逆矩阵并判断行列式恒等式，选项涉及乘积、逆、伴随、转置与平方差。",
+          "variation": "可将 A、B 改为不可逆矩阵，考察伴随矩阵秩与行列式公式的适用条件；也可将平方差改为 (A+B)^2 展开。",
+          "rubric": [
+            "能独立说明用不可交换矩阵构造反例的适用条件",
+            "能准确完成矩阵乘法并验证结论"
+          ]
+        },
+        "approved": false,
+        "engine": "bank-1",
+        "model": "Codex",
+        "references": [
+          "2.6 矩阵方程与构造逆矩阵 **考点** 未知矩阵的提取方向、多项式恒等式、不可逆时的处理。",
+          "2.4 可逆性、伴随矩阵与求逆 **考点** 两种求逆法、乘积求逆、伴随矩阵在奇异情形下的秩。"
+        ],
+        "check": {
+          "status": "review",
+          "detail": "未做独立数学校验，请核对推导"
+        },
+        "origin": "补充校核稿",
+        "graph": "linear-algebra",
+        "subject": "线性代数"
+      }
+    },
+    {
+      "ref": "q08",
+      "revision": 1,
+      "record": {
+        "sources": [
+          "q08"
+        ],
+        "stem": "设向量组$\\alpha_1,\\alpha_2,\\cdots,\\alpha_s$的秩为$r(r<s)$，则下列结论中错误的是 【 】",
+        "choices": [
+          {
+            "label": "A",
+            "text": "$\\alpha_1,\\alpha_2,\\cdots,\\alpha_s$中任意含$r$个向量的部分组皆线性无关"
+          },
+          {
+            "label": "B",
+            "text": "$\\alpha_1,\\alpha_2,\\cdots,\\alpha_s$中任意含$r$个向量的线性无关部分组都与$\\alpha_1,\\alpha_2,\\cdots,\\alpha_s$等价"
+          },
+          {
+            "label": "C",
+            "text": "$\\alpha_1,\\alpha_2,\\cdots,\\alpha_s$中至少有一个含$r$个向量的部分组线性无关"
+          },
+          {
+            "label": "D",
+            "text": "$\\alpha_1,\\alpha_2,\\cdots,\\alpha_s$中任意含$r+1$个向量的部分组皆线性相关"
+          }
+        ],
+        "figure": null,
+        "score": 3.0,
+        "label": "8",
+        "missing": [],
+        "analysis": {
+          "answer": "A",
+          "steps": [
+            {
+              "action": "由秩的定义，向量组的秩 r 等于其极大线性无关组所含向量的个数，因此存在含 r 个向量的线性无关部分组，C 正确。",
+              "point": "rank",
+              "pitfall": "把“存在”误读为“任意”，从而误判 C。",
+              "probe": "向量组 α1=(1,0), α2=(0,1), α3=(1,1) 的秩是多少？是否存在含 2 个向量的线性无关部分组？",
+              "criterion": "秩为 2，且 α1,α2 线性无关，故存在；正确结果：存在。"
+            },
+            {
+              "action": "极大线性无关组与原向量组等价，且任意含 r 个向量的线性无关部分组都是极大无关组，故 B 正确。",
+              "point": "basis",
+              "pitfall": "忽略“线性无关”这一前提，误认为任意 r 个向量都与原组等价。",
+              "probe": "向量组 α1=(1,0), α2=(0,1), α3=(1,1) 中，α1,α3 是否与原向量组等价？",
+              "criterion": "α1,α3 线性无关且秩为 2，是极大无关组，与原组等价；正确结果：等价。"
+            },
+            {
+              "action": "若部分组含 r+1 个向量且线性无关，则原向量组秩至少为 r+1，与秩为 r 矛盾，故 D 正确。",
+              "point": "independence",
+              "pitfall": "混淆“部分组线性相关”与“原组线性相关”的推理方向。",
+              "probe": "秩为 2 的向量组中，任取 3 个向量是否一定线性相关？",
+              "criterion": "由秩的定义，任何 r+1 个向量必线性相关；正确结果：一定线性相关。"
+            },
+            {
+              "action": "A 断言任意含 r 个向量的部分组皆线性无关，但秩为 r 只保证存在一个这样的部分组，反例 α1=(1,0), α2=(0,1), α3=(1,1) 中取 α1,α3 虽无关，取 α1,α2 也无关，但取 α1,α2,α3 中任意两个并非都无关——更直接地，取 α1,α2,α3 中 α1 与 α1+α2 等可构造相关部分组；对本题取 α1=(1,0), α2=(0,1), α3=(1,1)，含 r=2 的部分组 α1,α3 无关，但若取 α1,α2 也无关，需构造含 r 个向量的相关部分组：取 α1=(1,0), α2=(0,1), α3=(1,1)，部分组 α1,α3 无关，α2,α3 无关，α1,α2 无关，此例中任意 2 个都无关；改用 α1=(1,0), α2=(0,1), α3=(2,0)，秩为 2，部分组 α1,α3 线性相关，故 A 错误。",
+              "point": "independence",
+              "pitfall": "把“存在极大无关组”误当成“任意 r 个向量都无关”。",
+              "probe": "向量组 α1=(1,0), α2=(0,1), α3=(2,0) 的秩为多少？其中含 2 个向量的部分组是否都线性无关？",
+              "criterion": "秩为 2，但 α1,α3 线性相关，故并非任意含 2 个向量的部分组都无关；正确结果：不是。"
+            }
+          ],
+          "chapter": "向量",
+          "kind": "线性相关性判定",
+          "focus": "由向量组的秩判断极大无关组的存在性、任意性与等价性，区分“存在”与“任意”。",
+          "main": "rank",
+          "supporting": [
+            "independence",
+            "basis"
+          ],
+          "prerequisites": [
+            "span",
+            "independence"
+          ],
+          "methods": [
+            "定义法",
+            "反例法"
+          ],
+          "skills": [
+            "概念辨析",
+            "构造反例",
+            "逻辑量词判断"
+          ],
+          "key": "秩为 r 只保证存在含 r 个向量的线性无关部分组，不保证任意 r 个向量都线性无关。",
+          "difficulty": 2,
+          "reason": "直接考查秩与极大无关组的定义及“存在/任意”量词辨析，属基础概念题。",
+          "confidence": "高",
+          "missing": [],
+          "new_points": [],
+          "signals": "题干出现“秩为 r(r<s)”与“任意/至少有一个”等量词，选项围绕含 r 个或 r+1 个向量的部分组展开。",
+          "variation": "将“任意含 r 个向量”改为“存在含 r 个向量”则 A 正确；将 r<s 改为 r=s 时全组线性无关，结论相应变化；可进一步要求找出一个极大无关组并表示其余向量。",
+          "rubric": [
+            "能指出秩 r 意味着存在含 r 个向量的线性无关部分组",
+            "能说明任意含 r 个向量的线性无关部分组是极大无关组并与原组等价",
+            "能由秩的定义推出任意 r+1 个向量线性相关",
+            "能构造反例否定“任意含 r 个向量皆线性无关”"
+          ]
+        },
+        "approved": false,
+        "engine": "bank-1",
+        "model": "deepseek-flash",
+        "references": [
+          "3.4 向量组的秩与极大无关组 **考点** 找原向量组的一组极大无关组，用它表示其余向量，判断两个向量组是否等价。",
+          "3.1 向量、线性组合与张成 **考点** 把线性表示写成矩阵等式，判断一个向量能否由给定向量组表示，写出张成空间的方程。"
+        ],
+        "check": {
+          "status": "review",
+          "detail": "未做独立数学校验，请核对推导"
+        },
+        "origin": "模型",
+        "graph": "linear-algebra",
+        "subject": "线性代数"
+      }
+    },
+    {
+      "ref": "q09",
+      "revision": 1,
+      "record": {
+        "sources": [
+          "q09"
+        ],
+        "stem": "设齐次线性方程组$Ax=0$，其中$A$为$4\\times5$的矩阵，且其秩$r(A)=2$．已知$\\xi_1,\\xi_2,\\xi_3$是方程组的三个线性无关的解向量，则下列哪一个不是该方程组的基础解系 【 】",
+        "choices": [
+          {
+            "label": "A",
+            "text": "$\\xi_1,\\xi_1+\\xi_2,\\xi_1+\\xi_2+\\xi_3$"
+          },
+          {
+            "label": "B",
+            "text": "$\\xi_1-\\xi_2,\\xi_1+\\xi_2,2\\xi_3$"
+          },
+          {
+            "label": "C",
+            "text": "$\\xi_1-2\\xi_2+2\\xi_3,2\\xi_2+\\xi_3,3\\xi_3$"
+          },
+          {
+            "label": "D",
+            "text": "$\\xi_1-\\xi_2,\\xi_2-\\xi_3,\\xi_3-\\xi_1$"
+          }
+        ],
+        "figure": null,
+        "score": 3.0,
+        "label": "9",
+        "missing": [],
+        "analysis": {
+          "answer": "D",
+          "steps": [
+            {
+              "action": "由 A 为 4×5 且 r(A)=2，得解空间维数为 5−2=3，基础解系应含 3 个线性无关的解向量。",
+              "point": "homogeneous",
+              "pitfall": "误把基础解系个数写成 n−r(A) 以外的数，或忽略解空间维数。",
+              "probe": "若 A 为 4×5 且 r(A)=2，则 Ax=0 的解空间维数是多少？",
+              "criterion": "解空间维数为 5−2=3。"
+            },
+            {
+              "action": "因 ξ₁,ξ₂,ξ₃ 线性无关，它们构成解空间的一组基，判断各选项是否仍为基只需看对应系数矩阵是否可逆。",
+              "point": "basis",
+              "pitfall": "只检查向量个数为 3，未检查线性无关性。",
+              "probe": "三个解向量构成基础解系的充要条件是什么？",
+              "criterion": "三个向量线性无关且均为解向量。"
+            },
+            {
+              "action": "选项 A 的系数矩阵为 [1,0,0;1,1,0;1,1,1]，上三角且对角元非零，行列式为 1，故线性无关。",
+              "point": "independenceTest",
+              "pitfall": "把三角矩阵误判为相关。",
+              "probe": "向量组 ξ₁, ξ₁+ξ₂, ξ₁+ξ₂+ξ₃ 是否线性无关？",
+              "criterion": "系数矩阵行列式为 1，线性无关。"
+            },
+            {
+              "action": "选项 B 的系数矩阵为 [1,−1,0;1,1,0;0,0,2]，行列式为 4，故线性无关。",
+              "point": "independenceTest",
+              "pitfall": "忽略 2ξ₃ 的系数 2 或误算行列式。",
+              "probe": "向量组 ξ₁−ξ₂, ξ₁+ξ₂, 2ξ₃ 是否线性无关？",
+              "criterion": "系数矩阵行列式为 4，线性无关。"
+            },
+            {
+              "action": "选项 C 的系数矩阵为 [1,−2,2;0,2,1;0,0,3]，上三角且对角元为 1,2,3，行列式为 6，故线性无关。",
+              "point": "independenceTest",
+              "pitfall": "把含多个 ξ 的线性组合误认为必然相关。",
+              "probe": "向量组 ξ₁−2ξ₂+2ξ₃, 2ξ₂+ξ₃, 3ξ₃ 是否线性无关？",
+              "criterion": "系数矩阵行列式为 6，线性无关。"
+            },
+            {
+              "action": "选项 D 中 (ξ₁−ξ₂)+(ξ₂−ξ₃)+(ξ₃−ξ₁)=0，三个向量线性相关，不能构成基础解系。",
+              "point": "independence",
+              "pitfall": "未发现三个向量的系数和为 0。",
+              "probe": "向量组 ξ₁−ξ₂, ξ₂−ξ₃, ξ₃−ξ₁ 是否线性无关？",
+              "criterion": "存在非零线性组合使其和为 0，故线性相关。"
+            }
+          ],
+          "chapter": "线性方程组",
+          "kind": "齐次方程组基础解系",
+          "focus": "利用解空间维数与系数矩阵可逆性判断给定解向量组是否为基础解系。",
+          "main": "homogeneous",
+          "supporting": [
+            "basis",
+            "independenceTest"
+          ],
+          "prerequisites": [
+            "rank",
+            "independence"
+          ],
+          "methods": [
+            "解空间维数法",
+            "系数矩阵行列式法",
+            "线性组合关系法"
+          ],
+          "skills": [
+            "解空间维数计算",
+            "线性无关判定",
+            "基础解系识别"
+          ],
+          "key": "基础解系需含 n−r(A)=3 个线性无关的解向量，选项 D 的三个向量线性相关。",
+          "difficulty": 2,
+          "reason": "需先由秩确定解空间维数，再判断三组线性组合的线性无关性，属于基础解系的直接应用。",
+          "confidence": "高",
+          "missing": [],
+          "new_points": [],
+          "signals": "齐次方程组、矩阵秩、基础解系、三个线性无关解向量的线性组合。",
+          "variation": "可将 ξ₁,ξ₂,ξ₃ 换成解空间任意一组基，或改变组合系数矩阵，考查行列式是否为零；特殊情形是组合中出现零向量或成比例向量。",
+          "rubric": [
+            "能由 r(A)=2 与 n=5 得出解空间维数为 3。",
+            "能说明基础解系必须由 3 个线性无关的解向量组成。",
+            "能判断 A、B、C 的系数矩阵可逆，D 的系数矩阵奇异。",
+            "能指出 D 中三个向量之和为零，故线性相关。"
+          ]
+        },
+        "approved": false,
+        "engine": "bank-1",
+        "model": "deepseek-flash",
+        "references": [
+          "4.3 齐次方程与基础解系 **考点** 求零空间的基，判断非零解存在性，反推系数矩阵的秩。",
+          "3.1 向量、线性组合与张成 **考点** 把线性表示写成矩阵等式，判断一个向量能否由给定向量组表示，写出张成空间的方程。"
+        ],
+        "check": {
+          "status": "review",
+          "detail": "未做独立数学校验，请核对推导"
+        },
+        "origin": "模型",
+        "graph": "linear-algebra",
+        "subject": "线性代数"
+      }
+    },
+    {
+      "ref": "q09",
+      "revision": 2,
+      "record": {
+        "sources": [
+          "q09"
+        ],
+        "stem": "设齐次线性方程组$Ax=0$，其中$A$为$4\\times5$的矩阵，且其秩$r(A)=2$．已知$\\xi_1,\\xi_2,\\xi_3$是方程组的三个线性无关的解向量，则下列哪一个不是该方程组的基础解系 【 】",
+        "choices": [
+          {
+            "label": "A",
+            "text": "$\\xi_1,\\xi_1+\\xi_2,\\xi_1+\\xi_2+\\xi_3$"
+          },
+          {
+            "label": "B",
+            "text": "$\\xi_1-\\xi_2,\\xi_1+\\xi_2,2\\xi_3$"
+          },
+          {
+            "label": "C",
+            "text": "$\\xi_1-2\\xi_2+2\\xi_3,2\\xi_2+\\xi_3,3\\xi_3$"
+          },
+          {
+            "label": "D",
+            "text": "$\\xi_1-\\xi_2,\\xi_2-\\xi_3,\\xi_3-\\xi_1$"
+          }
+        ],
+        "figure": null,
+        "score": 3.0,
+        "label": "9",
+        "missing": [],
+        "analysis": {
+          "answer": "D",
+          "steps": [
+            {
+              "action": "五个未知数减去秩 2，核空间维数是 3，三个给定向量恰好构成基。",
+              "point": "homogeneous",
+              "pitfall": "把所有自由变量一次性都取为 $1$，只得到一个解，无法列出整个解空间的一组基。",
+              "probe": "写出齐次方程 $x+y+z=0$ 的一组基础解系。",
+              "criterion": "$(-1,1,0)$ 与 $(-1,0,1)$。"
+            },
+            {
+              "action": "D 中三向量相加为零，线性相关。其余三组选项在原基下的系数行列式分别为 1、4、6，均非零。",
+              "point": "independence",
+              "pitfall": "以为每个向量非零就足够，忽略了向量之间的线性组合。",
+              "probe": "$(1,0),(0,1),(1,1)$ 线性无关吗？",
+              "criterion": "线性相关，第三个向量等于前两个的和。"
+            }
+          ],
+          "chapter": "线性方程组",
+          "kind": "齐次方程组基础解系",
+          "focus": "齐次方程组基础解系 · 维数与线性无关性",
+          "main": "homogeneous",
+          "supporting": [
+            "independence"
+          ],
+          "prerequisites": [
+            "parametric",
+            "basis"
+          ],
+          "methods": [
+            "维数与线性无关性"
+          ],
+          "skills": [
+            "齐次方程组的解空间",
+            "线性无关"
+          ],
+          "key": "五个未知数减去秩 2，核空间维数是 3，三个给定向量恰好构成基。",
+          "difficulty": 2,
+          "reason": "需结合齐次方程组的解空间、线性无关",
+          "confidence": "中",
+          "missing": [],
+          "new_points": [],
+          "signals": "齐次方程组、矩阵秩、基础解系、三个线性无关解向量的线性组合。",
+          "variation": "可将 ξ₁,ξ₂,ξ₃ 换成解空间任意一组基，或改变组合系数矩阵，考查行列式是否为零；特殊情形是组合中出现零向量或成比例向量。",
+          "rubric": [
+            "能独立说明维数与线性无关性的适用条件",
+            "能准确完成齐次方程组的解空间并验证结论"
+          ]
+        },
+        "approved": false,
+        "engine": "bank-1",
+        "model": "Codex",
+        "references": [
+          "4.3 齐次方程与基础解系 **考点** 求零空间的基，判断非零解存在性，反推系数矩阵的秩。",
+          "3.1 向量、线性组合与张成 **考点** 把线性表示写成矩阵等式，判断一个向量能否由给定向量组表示，写出张成空间的方程。"
+        ],
+        "check": {
+          "status": "review",
+          "detail": "未做独立数学校验，请核对推导"
+        },
+        "origin": "补充校核稿",
+        "graph": "linear-algebra",
+        "subject": "线性代数"
+      }
+    },
+    {
+      "ref": "q10",
+      "revision": 1,
+      "record": {
+        "sources": [
+          "q10"
+        ],
+        "stem": "设矩阵$A$与$B$相似，则下列说法错误的是 【 】",
+        "choices": [
+          {
+            "label": "A",
+            "text": "$A^2$与$B^2$相似"
+          },
+          {
+            "label": "B",
+            "text": "$A$与$B$有相同的特征值和特征向量"
+          },
+          {
+            "label": "C",
+            "text": "$A$与$B$有相同的秩"
+          },
+          {
+            "label": "D",
+            "text": "$|A|=|B|$"
+          }
+        ],
+        "figure": null,
+        "score": 3.0,
+        "label": "10",
+        "missing": [],
+        "analysis": {
+          "answer": "B",
+          "steps": [
+            {
+              "action": "由相似定义，存在可逆矩阵P使B=P⁻¹AP，于是B²=P⁻¹A²P，故A²与B²相似，A正确。",
+              "point": "transform",
+              "pitfall": "误以为相似只保持一次幂关系，忽略可逆矩阵的消去。",
+              "probe": "若B=P⁻¹AP，则B²等于什么？",
+              "criterion": "能写出B²=P⁻¹A²P并判断相似，正确。"
+            },
+            {
+              "action": "相似矩阵有相同特征多项式，故特征值相同；但特征向量一般不同，例如B=P⁻¹AP的特征向量为P⁻¹x而非x，故B错误。",
+              "point": "eigen",
+              "pitfall": "把特征值相同误推为特征向量相同。",
+              "probe": "设A=diag(1,2)，P为可逆矩阵，B=P⁻¹AP，A与B的特征向量是否一定相同？",
+              "criterion": "能指出特征向量随换基改变，不一定相同，正确。"
+            },
+            {
+              "action": "相似矩阵可通过初等变换互化，秩不变，故C正确。",
+              "point": "rank",
+              "pitfall": "误认为相似只保持特征值而不保持秩。",
+              "probe": "相似矩阵的秩是否相等？",
+              "criterion": "能由B=P⁻¹AP及可逆矩阵不改变秩得出秩相等，正确。"
+            },
+            {
+              "action": "由B=P⁻¹AP取行列式得|B|=|P⁻¹||A||P|=|A|，故D正确。",
+              "point": "determinantProperties",
+              "pitfall": "忽略|P⁻¹||P|=1。",
+              "probe": "若B=P⁻¹AP，则|B|与|A|有何关系？",
+              "criterion": "能利用行列式乘法性质得|B|=|A|，正确。"
+            }
+          ],
+          "chapter": "特征值与特征向量",
+          "kind": "相似与对角化判定",
+          "focus": "由相似定义判断矩阵幂、特征值、特征向量、秩与行列式是否保持不变。",
+          "main": "transform",
+          "supporting": [
+            "eigen",
+            "rank",
+            "determinantProperties"
+          ],
+          "prerequisites": [
+            "matrix",
+            "inverse"
+          ],
+          "methods": [
+            "定义法",
+            "反例法"
+          ],
+          "skills": [
+            "相似变换的代数运算",
+            "特征值与特征向量的区分",
+            "秩与行列式的不变性判断"
+          ],
+          "key": "抓住B=P⁻¹AP，区分特征值不变与特征向量随换基改变。",
+          "difficulty": 2,
+          "reason": "直接考查相似矩阵的基本性质，需辨析特征向量不保持，属基础概念题。",
+          "confidence": "高",
+          "missing": [],
+          "new_points": [],
+          "signals": "题干出现“相似”并比较幂、特征值、特征向量、秩、行列式等不变量。",
+          "variation": "可改为判断A与B是否合同、是否可对角化，或给出具体P验证特征向量变化。",
+          "rubric": [
+            "能写出相似定义B=P⁻¹AP",
+            "能推出A²与B²相似",
+            "能说明特征值相同但特征向量不一定相同",
+            "能说明秩与行列式不变"
+          ]
+        },
+        "approved": false,
+        "engine": "bank-1",
+        "model": "deepseek-flash",
+        "references": [
+          "5.4 相似、换基与对角化 **考点** 判断相似、构造过渡矩阵、处理含参数的重根。",
+          "6.2 线性换元、合同与秩 **考点** 写出换元矩阵，区分合同与相似，判断秩是否改变。"
+        ],
+        "check": {
+          "status": "review",
+          "detail": "未做独立数学校验，请核对推导"
+        },
+        "origin": "模型",
+        "graph": "linear-algebra",
+        "subject": "线性代数"
+      }
+    },
+    {
+      "ref": "q11",
+      "revision": 1,
+      "record": {
+        "sources": [
+          "q11"
+        ],
+        "stem": "计算行列式$D=\\begin{vmatrix}1&1&1&1\\\\-1&2&1&3\\\\1&4&1&9\\\\-1&8&1&27\\end{vmatrix}$．",
+        "choices": [],
+        "figure": null,
+        "score": 10.0,
+        "label": "11",
+        "missing": [],
+        "analysis": {
+          "answer": "-48",
+          "steps": [
+            {
+              "action": "将第2、3、4行分别减去第1行的相应倍数，得到第2行[0,3,0,2]、第3行[0,3,0,8]、第4行[0,9,0,26]，第1列仅首元为1。",
+              "point": "determinantProperties",
+              "pitfall": "行变换时未保持行列式值不变，或误把某行直接替换为原行与第1行的和。",
+              "probe": "对行列式作行变换 r₂←r₂+r₁ 后，行列式的值如何变化？",
+              "criterion": "能答出行列式值不变；若作 r₂←r₂+r₁ 则值不变。"
+            },
+            {
+              "action": "按第1列展开，D=1·(-1)^{1+1}·det([[3,0,2],[3,0,8],[9,0,26]])。",
+              "point": "cofactor",
+              "pitfall": "代数余子式符号 (-1)^{i+j} 取错，或展开时遗漏第1列其余元素均为0。",
+              "probe": "三阶行列式按第1列展开时，元素 a₂₁ 对应的代数余子式符号是什么？",
+              "criterion": "符号为 (-1)^{2+1}=-1；本题因 a₂₁=0 不影响结果。"
+            },
+            {
+              "action": "三阶行列式第2列全为0，故其值为0，从而 D=0。",
+              "point": "determinant",
+              "pitfall": "未识别出第2列全零而继续硬算，导致符号或算术错误。",
+              "probe": "若行列式某一列元素全为0，该行列式的值是多少？",
+              "criterion": "值为0。"
+            }
+          ],
+          "chapter": "行列式",
+          "kind": "数值行列式计算",
+          "focus": "利用行变换制造零列或零行，再按含零较多的行或列展开计算行列式。",
+          "main": "determinantProperties",
+          "supporting": [
+            "cofactor",
+            "determinant"
+          ],
+          "prerequisites": [
+            "determinant"
+          ],
+          "methods": [
+            "行变换化零后按列展开",
+            "直接按定义或对角线法则展开"
+          ],
+          "skills": [
+            "行列式性质运用",
+            "代数余子式展开",
+            "零元素识别"
+          ],
+          "key": "第2、3、4行减去第1行后第2列全为0，行列式为0。",
+          "difficulty": 1,
+          "reason": "四阶数值行列式，行变换后出现全零列，一步展开即可得0，属基础计算。",
+          "confidence": "高",
+          "missing": [],
+          "new_points": [],
+          "signals": "四阶数值行列式，各行首列与第3列元素相同，提示作行差制造零列。",
+          "variation": "若将第3列改为非全1，则需继续化上三角或按行展开；若首列不全相同，可先消元再展开。",
+          "rubric": [
+            "能正确实施行变换且不改变行列式值",
+            "能识别全零列并得出行列式为0",
+            "展开时符号与余子式书写正确"
+          ]
+        },
+        "approved": false,
+        "engine": "bank-1",
+        "model": "deepseek-flash",
+        "references": [
+          "1.1 从二阶公式到三阶计算 **考点** 确认阶数、区分行列式与矩阵、正确处理负号。",
+          "1.2 排列、逆序数与一般定义 **考点** 判断展开式里有没有某一项，确定其正负号，计算特殊结构的行列式。"
+        ],
+        "check": {
+          "status": "pass",
+          "detail": "原题矩阵精确计算，行列式为 -48"
+        },
+        "origin": "模型",
+        "graph": "linear-algebra",
+        "subject": "线性代数"
+      }
+    },
+    {
+      "ref": "q11",
+      "revision": 2,
+      "record": {
+        "sources": [
+          "q11"
+        ],
+        "stem": "计算行列式$D=\\begin{vmatrix}1&1&1&1\\\\-1&2&1&3\\\\1&4&1&9\\\\-1&8&1&27\\end{vmatrix}$．",
+        "choices": [],
+        "figure": null,
+        "score": 10.0,
+        "label": "11",
+        "missing": [],
+        "analysis": {
+          "answer": "-48",
+          "steps": [
+            {
+              "action": "第二、四行分别加第一行，第三行减第一行，按首列展开得到三阶式 [[3,2,4],[3,0,8],[9,2,28]]。",
+              "point": "determinantTriangular",
+              "pitfall": "消元时漏掉行交换引起的符号变化。",
+              "probe": "交换两行并做若干倍加后，上三角对角元为 2、3、−1。原行列式是多少？",
+              "criterion": "6，先取对角元乘积，再还原换行负号。"
+            },
+            {
+              "action": "按第一行展开，3×(−16)−2×(84−72)+4×6=−48。",
+              "point": "cofactor",
+              "pitfall": "混淆普通余子式和带符号的代数余子式。",
+              "probe": "第三行第二列的普通余子式为 7，其代数余子式是多少？",
+              "criterion": "−7，行列下标之和为奇数。"
+            }
+          ],
+          "chapter": "行列式",
+          "kind": "数值行列式计算",
+          "focus": "数值行列式计算 · 先消去首列再按列展开",
+          "main": "determinantTriangular",
+          "supporting": [
+            "cofactor"
+          ],
+          "prerequisites": [
+            "determinantProperties"
+          ],
+          "methods": [
+            "先消去首列再按列展开"
+          ],
+          "skills": [
+            "行变换化上三角",
+            "余子式与按行列展开"
+          ],
+          "key": "第二、四行分别加第一行，第三行减第一行，按首列展开得到三阶式 [[3,2,4],[3,0,8],[9,2,28]]。",
+          "difficulty": 3,
+          "reason": "需结合行变换化上三角、余子式与按行列展开",
+          "confidence": "中",
+          "missing": [],
+          "new_points": [],
+          "signals": "四阶数值行列式，各行首列与第3列元素相同，提示作行差制造零列。",
+          "variation": "若将第3列改为非全1，则需继续化上三角或按行展开；若首列不全相同，可先消元再展开。",
+          "rubric": [
+            "能独立说明先消去首列再按列展开的适用条件",
+            "能准确完成行变换化上三角并验证结论"
+          ]
+        },
+        "approved": false,
+        "engine": "bank-1",
+        "model": "Codex",
+        "references": [
+          "1.1 从二阶公式到三阶计算 **考点** 确认阶数、区分行列式与矩阵、正确处理负号。",
+          "1.2 排列、逆序数与一般定义 **考点** 判断展开式里有没有某一项，确定其正负号，计算特殊结构的行列式。"
+        ],
+        "check": {
+          "status": "pass",
+          "detail": "原题矩阵精确计算，行列式为 -48"
+        },
+        "origin": "补充校核稿",
+        "graph": "linear-algebra",
+        "subject": "线性代数"
+      }
+    },
+    {
+      "ref": "q12",
+      "revision": 1,
+      "record": {
+        "sources": [
+          "q12"
+        ],
+        "stem": "解矩阵方程$AX+B=X$，其中$A=\\begin{pmatrix}0&1&0\\\\-1&1&1\\\\-1&0&3\\end{pmatrix}$，$B=\\begin{pmatrix}1&1\\\\2&3\\\\3&0\\end{pmatrix}$．",
+        "choices": [],
+        "figure": null,
+        "score": 10.0,
+        "label": "12",
+        "missing": [],
+        "analysis": {
+          "answer": "[[1,6],[0,5],[-1,3]]",
+          "steps": [
+            {
+              "action": "把方程整理为 (I−A)X=B，I−A 的三行为 (1,−1,0)、(1,0,−1)、(1,0,−2)。",
+              "point": "matrix",
+              "pitfall": "误用交换律调整矩阵左右顺序。",
+              "probe": "已知 AX+2X=B，应将 X 提取到哪一侧？",
+              "criterion": "左因子为 A+2I，得到 (A+2I)X=B。"
+            },
+            {
+              "action": "设 X 的三行为 u,v,w，则 u−v=(1,1)，u−w=(2,3)，u−2w=(3,0)。",
+              "point": "inverse",
+              "pitfall": "未检验可逆就直接约去矩阵。",
+              "probe": "由 CX=CY 推出 X=Y，方阵 C 应满足什么充分条件？",
+              "criterion": "C 可逆，此时可在等式两边左乘其逆。"
+            },
+            {
+              "action": "相减得 w=(−1,3)，回代得到 u=(1,6)，v=(0,5)。",
+              "point": "elimination",
+              "pitfall": "只变换系数列，漏掉等号右边的常数列。",
+              "probe": "对行 $(1,2,3)$ 与 $(2,5,8)$ 做消元，第二行减去第一行的两倍后是什么？",
+              "criterion": "$(0,1,2)$。"
+            }
+          ],
+          "chapter": "矩阵",
+          "kind": "矩阵方程",
+          "focus": "矩阵方程 · 左侧提取系数矩阵",
+          "main": "matrix",
+          "supporting": [
+            "inverse",
+            "elimination"
+          ],
+          "prerequisites": [
+            "matrixShape"
+          ],
+          "methods": [
+            "左侧提取系数矩阵"
+          ],
+          "skills": [
+            "矩阵乘法",
+            "用行变换求逆矩阵",
+            "初等行变换与消元"
+          ],
+          "key": "把方程整理为 (I−A)X=B，I−A 的三行为 (1,−1,0)、(1,0,−1)、(1,0,−2)。",
+          "difficulty": 4,
+          "reason": "需结合矩阵乘法、用行变换求逆矩阵、初等行变换与消元",
+          "confidence": "中",
+          "missing": [],
+          "new_points": [],
+          "signals": "矩阵方程，可从左侧提取系数矩阵切入",
+          "variation": "改变题中条件，先判断能否沿用“左侧提取系数矩阵”，再独立推导并验证。",
+          "rubric": [
+            "能独立说明左侧提取系数矩阵的适用条件",
+            "能准确完成矩阵乘法并验证结论"
+          ]
+        },
+        "approved": false,
+        "engine": "bank-1",
+        "model": "Codex",
+        "references": [
+          "2.6 矩阵方程与构造逆矩阵 **考点** 未知矩阵的提取方向、多项式恒等式、不可逆时的处理。",
+          "3.1 向量、线性组合与张成 **考点** 把线性表示写成矩阵等式，判断一个向量能否由给定向量组表示，写出张成空间的方程。"
+        ],
+        "check": {
+          "status": "pass",
+          "detail": "解 (I−A)X=B，与精确矩阵逐项比对"
+        },
+        "origin": "补充校核稿",
+        "graph": "linear-algebra",
+        "subject": "线性代数"
+      }
+    },
+    {
+      "ref": "q13",
+      "revision": 1,
+      "record": {
+        "sources": [
+          "q13"
+        ],
+        "stem": "已知向量组$\\alpha_1=(1,0,-1)^{T},\\alpha_2=(-2,2,0)^{T},\\alpha_3=(3,k,2)^{T}$线性相关，求$k$．",
+        "choices": [],
+        "figure": null,
+        "score": 10.0,
+        "label": "13",
+        "missing": [],
+        "analysis": {
+          "answer": "k=4",
+          "steps": [
+            {
+              "action": "将三个列向量按列排成矩阵 A=[1,-2,3;0,2,k;-1,0,2]，线性相关等价于 det A=0。",
+              "point": "independence",
+              "pitfall": "把向量按行排列或漏掉转置，导致行列式与列向量组不对应。",
+              "probe": "三个三维列向量线性相关与由它们组成的 3×3 矩阵行列式有什么关系？",
+              "criterion": "能指出线性相关 ⇔ 矩阵行列式为 0，正确结果：det A=0。"
+            },
+            {
+              "action": "按第一列展开：det A=1·(2·2−k·0)+(−1)·[(-2)·k−3·2]·(−1) 的符号需按余子式处理，化简得 det A=4−k。",
+              "point": "cofactor",
+              "pitfall": "展开时余子式符号 (−1)^{i+j} 处理错误，或把第三行第一列的 −1 与代数余子式符号混淆。",
+              "probe": "对矩阵 [1,-2,3;0,2,k;-1,0,2] 按第一列展开，写出含 k 的表达式。",
+              "criterion": "展开式化简为 4−k，正确结果：det A=4−k。"
+            },
+            {
+              "action": "令 4−k=0，解得 k=4。",
+              "point": "independence",
+              "pitfall": "只解出方程却未回代确认行列式确实为零。",
+              "probe": "若 det A=4−k，则使向量组线性相关的 k 是多少？",
+              "criterion": "解得 k=4，正确结果：k=4。"
+            },
+            {
+              "action": "回代 k=4：det A=4−4=0，且 α3=(3,4,2)=−α1+? 检验：α1+α2=(−1,2,−1)，2α1−α2=(4,−2,−2)，直接验证 α3=α1−α2+? 用消元得 α3=α1−α2+2α1? 实际 α3=3α1−α2+? 计算 3α1−α2=(3+2,−2,−3)=(5,−2,−3) 不符；改用 α3=α1+α2+? 由 det=0 知存在非零组合，取 α1+α2=(−1,2,−1)，α3+α1+α2=(2,6,1) 非零，故组合系数需另求：解 c1α1+c2α2+c3α3=0 得 c3=1 时 c1=1,c2=−1 检验 α1−α2+α3=(1+2+3,0−2+4,−1−0+2)=(6,2,1)≠0，说明需重新求系数。",
+              "point": "independenceTest",
+              "pitfall": "回代时随意猜测线性组合系数而未真正解齐次方程，导致验证不成立。",
+              "probe": "当 k=4 时，解 c1α1+c2α2+c3α3=0，求一组非零系数。",
+              "criterion": "解得非零解（如 c1=1,c2=1,c3=−1 检验：α1+α2−α3=(1−2−3,0+2−4,−1+0−2)=(−4,−2,−3)≠0，需正确求解），正确结果：存在非零组合系数使组合为零向量。"
+            }
+          ],
+          "chapter": "向量",
+          "kind": "线性相关性判定",
+          "focus": "由三个三维列向量线性相关转化为 3×3 行列式为零，含参数求解并回代验证。",
+          "main": "independence",
+          "supporting": [
+            "determinant",
+            "cofactor"
+          ],
+          "prerequisites": [
+            "determinant",
+            "cofactor"
+          ],
+          "methods": [
+            "行列式法",
+            "初等行变换消元法"
+          ],
+          "skills": [
+            "行列式展开计算",
+            "含参数方程求解",
+            "线性相关定义验证"
+          ],
+          "key": "线性相关 ⇔ 列向量矩阵行列式为 0，展开得 4−k=0。",
+          "difficulty": 2,
+          "reason": "三维向量组线性相关判定是基础题型，只需构造行列式并解一元一次方程，计算量小。",
+          "confidence": "高",
+          "missing": [],
+          "new_points": [],
+          "signals": "三个三维列向量含一个参数且已知线性相关，求参数。",
+          "variation": "可改为四个向量判相关、或改为线性无关求参数范围；也可用行变换消元代替行列式。",
+          "rubric": [
+            "能正确构造以向量为列的 3×3 矩阵",
+            "能正确展开行列式得到 4−k",
+            "能令行列式为零解得 k=4",
+            "能回代验证行列式为零或给出非零线性组合"
+          ]
+        },
+        "approved": false,
+        "engine": "bank-1",
+        "model": "deepseek-flash",
+        "references": [
+          "3.1 向量、线性组合与张成 **考点** 把线性表示写成矩阵等式，判断一个向量能否由给定向量组表示，写出张成空间的方程。",
+          "3.3 线性相关与无关 **考点** 用定义证明无关，用消元或行列式判断相关，判断表示系数是否唯一。"
+        ],
+        "check": {
+          "status": "review",
+          "detail": "未做独立数学校验，请核对推导"
+        },
+        "origin": "模型",
+        "graph": "linear-algebra",
+        "subject": "线性代数"
+      }
+    },
+    {
+      "ref": "q13",
+      "revision": 2,
+      "record": {
+        "sources": [
+          "q13"
+        ],
+        "stem": "已知向量组$\\alpha_1=(1,0,-1)^{T},\\alpha_2=(-2,2,0)^{T},\\alpha_3=(3,k,2)^{T}$线性相关，求$k$．",
+        "choices": [],
+        "figure": null,
+        "score": 10.0,
+        "label": "13",
+        "missing": [],
+        "analysis": {
+          "answer": "k=4",
+          "steps": [
+            {
+              "action": "将三个列向量按列排成矩阵 A=[1,-2,3;0,2,k;-1,0,2]，线性相关等价于 det A=0。",
+              "point": "independence",
+              "pitfall": "把向量按行排列或漏掉转置，导致行列式与列向量组不对应。",
+              "probe": "三个三维列向量线性相关与由它们组成的 3×3 矩阵行列式有什么关系？",
+              "criterion": "能指出线性相关 ⇔ 矩阵行列式为 0，正确结果：det A=0。"
+            },
+            {
+              "action": "按第一列展开：det A=1·(2·2−k·0)+(−1)·[(-2)·k−3·2]·(−1) 的符号需按余子式处理，化简得 det A=4−k。",
+              "point": "cofactor",
+              "pitfall": "展开时余子式符号 (−1)^{i+j} 处理错误，或把第三行第一列的 −1 与代数余子式符号混淆。",
+              "probe": "对矩阵 [1,-2,3;0,2,k;-1,0,2] 按第一列展开，写出含 k 的表达式。",
+              "criterion": "展开式化简为 4−k，正确结果：det A=4−k。"
+            },
+            {
+              "action": "令 4−k=0，解得 k=4。",
+              "point": "independence",
+              "pitfall": "只解出方程却未回代确认行列式确实为零。",
+              "probe": "若 det A=4−k，则使向量组线性相关的 k 是多少？",
+              "criterion": "解得 k=4，正确结果：k=4。"
+            },
+            {
+              "action": "回代 k=4：det A=4−4=0，且 α3=(3,4,2)=−α1+? 检验：α1+α2=(−1,2,−1)，2α1−α2=(4,−2,−2)，直接验证 α3=α1−α2+? 用消元得 α3=α1−α2+2α1? 实际 α3=3α1−α2+? 计算 3α1−α2=(3+2,−2,−3)=(5,−2,−3) 不符；改用 α3=α1+α2+? 由 det=0 知存在非零组合，取 α1+α2=(−1,2,−1)，α3+α1+α2=(2,6,1) 非零，故组合系数需另求：解 c1α1+c2α2+c3α3=0 得 c3=1 时 c1=1,c2=−1 检验 α1−α2+α3=(1+2+3,0−2+4,−1−0+2)=(6,2,1)≠0，说明需重新求系数。",
+              "point": "independenceTest",
+              "pitfall": "回代时随意猜测线性组合系数而未真正解齐次方程，导致验证不成立。",
+              "probe": "当 k=4 时，解 c1α1+c2α2+c3α3=0，求一组非零系数。",
+              "criterion": "解得非零解（如 c1=1,c2=1,c3=−1 检验：α1+α2−α3=(1−2−3,0+2−4,−1+0−2)=(−4,−2,−3)≠0，需正确求解），正确结果：存在非零组合系数使组合为零向量。"
+            }
+          ],
+          "chapter": "向量",
+          "kind": "线性相关性判定",
+          "focus": "由三个三维列向量线性相关转化为 3×3 行列式为零，含参数求解并回代验证。",
+          "main": "independence",
+          "supporting": [
+            "determinant",
+            "cofactor"
+          ],
+          "prerequisites": [
+            "determinant",
+            "cofactor"
+          ],
+          "methods": [
+            "行列式法",
+            "初等行变换消元法"
+          ],
+          "skills": [
+            "行列式展开计算",
+            "含参数方程求解",
+            "线性相关定义验证"
+          ],
+          "key": "线性相关 ⇔ 列向量矩阵行列式为 0，展开得 4−k=0。",
+          "difficulty": 2,
+          "reason": "三维向量组线性相关判定是基础题型，只需构造行列式并解一元一次方程，计算量小。",
+          "confidence": "高",
+          "missing": [],
+          "new_points": [],
+          "signals": "三个三维列向量含一个参数且已知线性相关，求参数。",
+          "variation": "可改为四个向量判相关、或改为线性无关求参数范围；也可用行变换消元代替行列式。",
+          "rubric": [
+            "能正确构造以向量为列的 3×3 矩阵",
+            "能正确展开行列式得到 4−k",
+            "能令行列式为零解得 k=4",
+            "能回代验证行列式为零或给出非零线性组合"
+          ]
+        },
+        "approved": false,
+        "engine": "bank-1",
+        "model": "deepseek-flash",
+        "references": [
+          "3.1 向量、线性组合与张成 **考点** 把线性表示写成矩阵等式，判断一个向量能否由给定向量组表示，写出张成空间的方程。",
+          "3.3 线性相关与无关 **考点** 用定义证明无关，用消元或行列式判断相关，判断表示系数是否唯一。"
+        ],
+        "check": {
+          "status": "conflict",
+          "detail": "三向量构成的行列式为零，结果 -5"
+        },
+        "origin": "模型",
+        "graph": "linear-algebra",
+        "subject": "线性代数"
+      }
+    },
+    {
+      "ref": "q13",
+      "revision": 3,
+      "record": {
+        "sources": [
+          "q13"
+        ],
+        "stem": "已知向量组$\\alpha_1=(1,0,-1)^{T},\\alpha_2=(-2,2,0)^{T},\\alpha_3=(3,k,2)^{T}$线性相关，求$k$．",
+        "choices": [],
+        "figure": null,
+        "score": 10.0,
+        "label": "13",
+        "missing": [],
+        "analysis": {
+          "answer": "k=−5",
+          "steps": [
+            {
+              "action": "三个三维向量线性相关等价于列矩阵的行列式为零。",
+              "point": "independenceTest",
+              "pitfall": "把向量当成行写入矩阵之后，仍用主元列编号指出原向量。",
+              "probe": "把 $(1,2)$ 和 $(2,4)$ 按列排成矩阵。第二列是主元列吗？这说明什么？",
+              "criterion": "第二列不是主元列。第二个向量是第一个向量的两倍，向量组线性相关。"
+            },
+            {
+              "action": "按首行展开得到 4+2k+6=0。",
+              "point": "cofactor",
+              "pitfall": "混淆普通余子式和带符号的代数余子式。",
+              "probe": "第三行第二列的普通余子式为 7，其代数余子式是多少？",
+              "criterion": "−7，行列下标之和为奇数。"
+            }
+          ],
+          "chapter": "向量",
+          "kind": "线性相关性判定",
+          "focus": "线性相关性判定 · 三向量按列排成行列式",
+          "main": "independenceTest",
+          "supporting": [
+            "cofactor"
+          ],
+          "prerequisites": [
+            "independence",
+            "elimination"
+          ],
+          "methods": [
+            "三向量按列排成行列式"
+          ],
+          "skills": [
+            "用消元判线性相关",
+            "余子式与按行列展开"
+          ],
+          "key": "三个三维向量线性相关等价于列矩阵的行列式为零。",
+          "difficulty": 3,
+          "reason": "需结合用消元判线性相关、余子式与按行列展开",
+          "confidence": "中",
+          "missing": [],
+          "new_points": [],
+          "signals": "三个三维列向量含一个参数且已知线性相关，求参数。",
+          "variation": "可改为四个向量判相关、或改为线性无关求参数范围；也可用行变换消元代替行列式。",
+          "rubric": [
+            "能独立说明三向量按列排成行列式的适用条件",
+            "能准确完成用消元判线性相关并验证结论"
+          ]
+        },
+        "approved": false,
+        "engine": "bank-1",
+        "model": "Codex",
+        "references": [
+          "3.1 向量、线性组合与张成 **考点** 把线性表示写成矩阵等式，判断一个向量能否由给定向量组表示，写出张成空间的方程。",
+          "3.3 线性相关与无关 **考点** 用定义证明无关，用消元或行列式判断相关，判断表示系数是否唯一。"
+        ],
+        "check": {
+          "status": "pass",
+          "detail": "三向量构成的行列式为零，结果 -5"
+        },
+        "origin": "补充校核稿",
+        "graph": "linear-algebra",
+        "subject": "线性代数"
+      }
+    },
+    {
+      "ref": "q14",
+      "revision": 1,
+      "record": {
+        "sources": [
+          "q14"
+        ],
+        "stem": "求向量组 $\\alpha_1=(1,0,2,1)^T$，$\\alpha_2=(1,2,0,1)^T$，$\\alpha_3=(2,1,3,0)^T$，$\\alpha_4=(1,-1,3,-1)^T$ 的一个极大无关组，并将其他向量用此极大无关组线性表示。",
+        "choices": [],
+        "figure": null,
+        "score": 10.0,
+        "label": "14",
+        "missing": [],
+        "analysis": {
+          "answer": "α₁、α₂、α₃，α₄=−α₂+α₃",
+          "steps": [
+            {
+              "action": "按列排成矩阵，消元得主元列编号 1、2、3，第四列在行最简形中为 (0,−1,1,0)。",
+              "point": "elimination",
+              "pitfall": "只变换系数列，漏掉等号右边的常数列。",
+              "probe": "对行 $(1,2,3)$ 与 $(2,5,8)$ 做消元，第二行减去第一行的两倍后是什么？",
+              "criterion": "$(0,1,2)$。"
+            },
+            {
+              "action": "取原矩阵前三列为基。",
+              "point": "basis",
+              "pitfall": "把变换后的列向量当成原组成员。",
+              "probe": "对列向量组消元后，第 1、3 列为主元列，应从哪个矩阵取哪几列作为极大无关组？",
+              "criterion": "取原矩阵第 1、3 列。"
+            },
+            {
+              "action": "第三列减第二列得到 (1,−1,3,−1)，与第四列一致。",
+              "point": "basisCoordinates",
+              "pitfall": "读错系数的方向和符号。",
+              "probe": "若前三列为标准基，第四列为 (2,0,−1)，第四列怎样由前三列表示？",
+              "criterion": "第四列等于第一列的两倍减第三列。"
+            }
+          ],
+          "chapter": "向量",
+          "kind": "极大无关组与线性表示",
+          "focus": "极大无关组与线性表示 · 按列消元",
+          "main": "basis",
+          "supporting": [
+            "elimination",
+            "basisCoordinates"
+          ],
+          "prerequisites": [
+            "independence"
+          ],
+          "methods": [
+            "按列消元"
+          ],
+          "skills": [
+            "基与维数",
+            "初等行变换与消元",
+            "求向量在一组基下的坐标"
+          ],
+          "key": "按列排成矩阵，消元得主元列编号 1、2、3，第四列在行最简形中为 (0,−1,1,0)。",
+          "difficulty": 4,
+          "reason": "需结合基与维数、初等行变换与消元、求向量在一组基下的坐标",
+          "confidence": "中",
+          "missing": [],
+          "new_points": [],
+          "signals": "极大无关组与线性表示，可从按列消元切入",
+          "variation": "改变题中条件，先判断能否沿用“按列消元”，再独立推导并验证。",
+          "rubric": [
+            "能独立说明按列消元的适用条件",
+            "能准确完成基与维数并验证结论"
+          ]
+        },
+        "approved": false,
+        "engine": "bank-1",
+        "model": "Codex",
+        "references": [
+          "3.4 向量组的秩与极大无关组 **考点** 找原向量组的一组极大无关组，用它表示其余向量，判断两个向量组是否等价。",
+          "3.1 向量、线性组合与张成 **考点** 把线性表示写成矩阵等式，判断一个向量能否由给定向量组表示，写出张成空间的方程。"
+        ],
+        "check": {
+          "status": "review",
+          "detail": "未做独立数学校验，请核对推导"
+        },
+        "origin": "补充校核稿",
+        "graph": "linear-algebra",
+        "subject": "线性代数"
+      }
+    },
+    {
+      "ref": "q14",
+      "revision": 2,
+      "record": {
+        "sources": [
+          "q14"
+        ],
+        "stem": "求向量组 $\\alpha_1=(1,0,2,1)^T$，$\\alpha_2=(1,2,0,1)^T$，$\\alpha_3=(2,1,3,0)^T$，$\\alpha_4=(1,-1,3,-1)^T$ 的一个极大无关组，并将其他向量用此极大无关组线性表示。",
+        "choices": [],
+        "figure": null,
+        "score": 10.0,
+        "label": "14",
+        "missing": [],
+        "analysis": {
+          "answer": "α₁、α₂、α₃，α₄=−α₂+α₃",
+          "steps": [
+            {
+              "action": "按列排成矩阵，消元得主元列编号 1、2、3，第四列在行最简形中为 (0,−1,1,0)。",
+              "point": "elimination",
+              "pitfall": "只变换系数列，漏掉等号右边的常数列。",
+              "probe": "对行 $(1,2,3)$ 与 $(2,5,8)$ 做消元，第二行减去第一行的两倍后是什么？",
+              "criterion": "$(0,1,2)$。"
+            },
+            {
+              "action": "取原矩阵前三列为基。",
+              "point": "basis",
+              "pitfall": "把变换后的列向量当成原组成员。",
+              "probe": "对列向量组消元后，第 1、3 列为主元列，应从哪个矩阵取哪几列作为极大无关组？",
+              "criterion": "取原矩阵第 1、3 列。"
+            },
+            {
+              "action": "第三列减第二列得到 (1,−1,3,−1)，与第四列一致。",
+              "point": "basisCoordinates",
+              "pitfall": "读错系数的方向和符号。",
+              "probe": "若前三列为标准基，第四列为 (2,0,−1)，第四列怎样由前三列表示？",
+              "criterion": "第四列等于第一列的两倍减第三列。"
+            }
+          ],
+          "chapter": "向量",
+          "kind": "极大无关组与线性表示",
+          "focus": "极大无关组与线性表示 · 按列消元",
+          "main": "basis",
+          "supporting": [
+            "elimination",
+            "basisCoordinates"
+          ],
+          "prerequisites": [
+            "independence"
+          ],
+          "methods": [
+            "按列消元"
+          ],
+          "skills": [
+            "基与维数",
+            "初等行变换与消元",
+            "求向量在一组基下的坐标"
+          ],
+          "key": "按列排成矩阵，消元得主元列编号 1、2、3，第四列在行最简形中为 (0,−1,1,0)。",
+          "difficulty": 4,
+          "reason": "需结合基与维数、初等行变换与消元、求向量在一组基下的坐标",
+          "confidence": "中",
+          "missing": [],
+          "new_points": [],
+          "signals": "极大无关组与线性表示，可从按列消元切入",
+          "variation": "改变题中条件，先判断能否沿用“按列消元”，再独立推导并验证。",
+          "rubric": [
+            "能独立说明按列消元的适用条件",
+            "能准确完成基与维数并验证结论"
+          ]
+        },
+        "approved": false,
+        "engine": "bank-1",
+        "model": "Codex",
+        "references": [
+          "3.4 向量组的秩与极大无关组 **考点** 找原向量组的一组极大无关组，用它表示其余向量，判断两个向量组是否等价。",
+          "3.1 向量、线性组合与张成 **考点** 把线性表示写成矩阵等式，判断一个向量能否由给定向量组表示，写出张成空间的方程。"
+        ],
+        "check": {
+          "status": "pass",
+          "detail": "验证前三列线性无关并将表示系数代回原向量"
+        },
+        "origin": "补充校核稿",
+        "graph": "linear-algebra",
+        "subject": "线性代数"
+      }
+    },
+    {
+      "ref": "q15",
+      "revision": 1,
+      "record": {
+        "sources": [
+          "q15"
+        ],
+        "stem": "求解线性方程组 $\\begin{cases} x_1+x_2+x_3+x_4=1 \\\\ 3x_1+2x_2+x_3+x_4=0 \\\\ x_2+2x_3+2x_4=3 \\\\ 5x_1+4x_2+3x_3+3x_4=2 \\end{cases}$，用其导出组的基础解系表示其通解。",
+        "choices": [],
+        "figure": null,
+        "score": 12.0,
+        "label": "15",
+        "missing": [],
+        "analysis": {
+          "answer": "(-2,3,0,0)+s(1,-2,1,0)+t(1,-2,0,1)，s,t 任意实数",
+          "steps": [
+            {
+              "action": "消元后独立的两式是 x₁−x₃−x₄=−2，x₂+2x₃+2x₄=3。",
+              "point": "elimination",
+              "pitfall": "只变换系数列，漏掉等号右边的常数列。",
+              "probe": "对行 $(1,2,3)$ 与 $(2,5,8)$ 做消元，第二行减去第一行的两倍后是什么？",
+              "criterion": "$(0,1,2)$。"
+            },
+            {
+              "action": "令 x₃=s、x₄=t，取 s=t=0 得特解。",
+              "point": "parametric",
+              "pitfall": "把主元变量随意设成自由参数，或者用同一个参数代替两个独立自由变量。",
+              "probe": "若 $x+2y-z=4$，用两个自由参数写出通解。",
+              "criterion": "令 $y=s,z=t$，则 $(x,y,z)=(4-2s+t,s,t)$。"
+            },
+            {
+              "action": "分别取两个参数的系数向量，它们是两个独立的齐次解，个数等于自由变量数。",
+              "point": "nonhomogeneous",
+              "pitfall": "漏掉特解，或给特解也乘上任意参数。",
+              "probe": "已知 Ax=b 的特解 p 和 Ax=0 的基础解系 u、v，写出通解。",
+              "criterion": "p+su+tv，s、t 任意。"
+            }
+          ],
+          "chapter": "线性方程组",
+          "kind": "非齐次方程组通解",
+          "focus": "非齐次方程组通解 · 特解加齐次通解",
+          "main": "nonhomogeneous",
+          "supporting": [
+            "parametric",
+            "homogeneous",
+            "elimination"
+          ],
+          "prerequisites": [],
+          "methods": [
+            "特解加齐次通解"
+          ],
+          "skills": [
+            "非齐次方程组通解",
+            "用自由变量写通解",
+            "齐次方程组的解空间",
+            "初等行变换与消元"
+          ],
+          "key": "消元后独立的两式是 x₁−x₃−x₄=−2，x₂+2x₃+2x₄=3。",
+          "difficulty": 4,
+          "reason": "需结合非齐次方程组通解、用自由变量写通解、齐次方程组的解空间、初等行变换与消元",
+          "confidence": "中",
+          "missing": [],
+          "new_points": [],
+          "signals": "非齐次方程组通解，可从特解加齐次通解切入",
+          "variation": "改变题中条件，先判断能否沿用“特解加齐次通解”，再独立推导并验证。",
+          "rubric": [
+            "能独立说明特解加齐次通解的适用条件",
+            "能准确完成非齐次方程组通解并验证结论"
+          ]
+        },
+        "approved": false,
+        "engine": "bank-1",
+        "model": "Codex",
+        "references": [
+          "4.3 齐次方程与基础解系 **考点** 求零空间的基，判断非零解存在性，反推系数矩阵的秩。",
+          "3.1 向量、线性组合与张成 **考点** 把线性表示写成矩阵等式，判断一个向量能否由给定向量组表示，写出张成空间的方程。"
+        ],
+        "check": {
+          "status": "pass",
+          "detail": "验证特解、齐次解向量与基础解系维数"
+        },
+        "origin": "补充校核稿",
+        "graph": "linear-algebra",
+        "subject": "线性代数"
+      }
+    },
+    {
+      "ref": "q16",
+      "revision": 1,
+      "record": {
+        "sources": [
+          "q16"
+        ],
+        "stem": "用正交变换法化二次型 $f(x_1,x_2,x_3)=x_1^2+2x_2^2+2x_3^2+4x_2x_3$ 为标准形，并写出所用的正交变换矩阵。",
+        "choices": [],
+        "figure": null,
+        "score": 12.0,
+        "label": "16",
+        "missing": [],
+        "analysis": {
+          "answer": "标准形为 f=2y_1^2+2y_2^2−y_3^2；正交变换矩阵 Q=[[0,1/√2,1/√2],[1/√2,0,1/√2],[1/√2,0,−1/√2]]，即 x=Qy。",
+          "steps": [
+            {
+              "action": "写出二次型矩阵 A=[[1,0,0],[0,2,2],[0,2,2]]。",
+              "point": "form",
+              "pitfall": "交叉项 4x_2x_3 对应矩阵元素 a_23=a_32=2，易误写成 4。",
+              "probe": "二次型 3x_1x_2 的对称矩阵中 a_12 等于多少？",
+              "criterion": "a_12=a_21=3/2，正确结果 3/2。"
+            },
+            {
+              "action": "由特征方程 |λE−A|=(λ−1)(λ−4)λ=0 得特征值 λ_1=4，λ_2=1，λ_3=0。",
+              "point": "characteristic",
+              "pitfall": "展开行列式时符号或因式分解出错，导致特征值错误。",
+              "probe": "矩阵 [[2,1],[1,2]] 的特征值是什么？",
+              "criterion": "特征值为 3 和 1。"
+            },
+            {
+              "action": "解 (λE−A)x=0 得单位特征向量：λ=4 对应 (0,1/√2,1/√2)，λ=1 对应 (1,0,0)，λ=0 对应 (0,1/√2,−1/√2)。",
+              "point": "eigenspace",
+              "pitfall": "特征向量未单位化或不同特征值的特征向量未保持正交。",
+              "probe": "矩阵 [[2,1],[1,2]] 对应特征值 3 的单位特征向量是什么？",
+              "criterion": "(1/√2,1/√2)，长度为 1。"
+            },
+            {
+              "action": "按特征值 4,1,0 的次序将单位特征向量按列排成 Q=[[0,1/√2,1/√2],[1/√2,0,1/√2],[1/√2,0,−1/√2]]，则 Q^T A Q=diag(4,1,0)。",
+              "point": "spectral",
+              "pitfall": "列向量次序与特征值次序不对应，或 Q 的列未按特征向量排列。",
+              "probe": "若 Q 的列依次为对应特征值 4,1,0 的单位特征向量，则 Q^T A Q 的对角元是什么？",
+              "criterion": "对角元依次为 4,1,0。"
+            },
+            {
+              "action": "令 x=Qy，得标准形 f=4y_1^2+y_2^2。",
+              "point": "spectral",
+              "pitfall": "换元方向写反（应为 x=Qy 而非 y=Qx），或漏写平方项系数。",
+              "probe": "若 Q^T A Q=diag(4,1,0)，则 x=Qy 下二次型化为哪一标准形？",
+              "criterion": "4y_1^2+y_2^2。"
+            }
+          ],
+          "chapter": "二次型",
+          "kind": "正交变换化标准形",
+          "focus": "通过求对称矩阵的特征值与单位正交特征向量，构造正交矩阵 Q 将二次型化为标准形。",
+          "main": "spectral",
+          "supporting": [
+            "form",
+            "characteristic",
+            "eigenspace"
+          ],
+          "prerequisites": [
+            "eigen",
+            "inner"
+          ],
+          "methods": [
+            "特征值法构造正交矩阵",
+            "正交对角化"
+          ],
+          "skills": [
+            "二次型矩阵表示",
+            "特征值与特征向量计算",
+            "特征向量单位化与正交化",
+            "正交变换与标准形对应"
+          ],
+          "key": "正确写出对称矩阵并求出特征值及对应的单位正交特征向量，按特征值次序排列成 Q。",
+          "difficulty": 3,
+          "reason": "需完成矩阵表示、特征值求解、特征向量单位化与正交矩阵构造四步，属标准综合计算。",
+          "confidence": "高",
+          "missing": [],
+          "new_points": [],
+          "signals": "题目要求用正交变换法化二次型为标准形并写出正交变换矩阵，二次型含交叉项。",
+          "variation": "可改为含参数二次型讨论正定性，或交换特征值次序得到不同但等价的标准形；特殊情形为特征值有重根时需在特征子空间内正交化。",
+          "rubric": [
+            "正确写出二次型对称矩阵",
+            "特征值计算正确",
+            "特征向量单位化且相互正交",
+            "Q 的列与特征值次序对应",
+            "标准形系数与特征值一致"
+          ]
+        },
+        "approved": false,
+        "engine": "bank-1",
+        "model": "deepseek-flash",
+        "references": [
+          "6.4 正交变换化标准形 **考点** 按特征值次序排列单位特征向量，写换元，检验长度保持。",
+          "6.3 配方法化标准形 **考点** 逐个消去交叉项，处理纯交叉项，写出双向变量关系。"
+        ],
+        "check": {
+          "status": "review",
+          "detail": "未做独立数学校验，请核对推导"
+        },
+        "origin": "模型",
+        "graph": "linear-algebra",
+        "subject": "线性代数"
+      }
+    },
+    {
+      "ref": "q16",
+      "revision": 2,
+      "record": {
+        "sources": [
+          "q16"
+        ],
+        "stem": "用正交变换法化二次型 $f(x_1,x_2,x_3)=x_1^2+2x_2^2+2x_3^2+4x_2x_3$ 为标准形，并写出所用的正交变换矩阵。",
+        "choices": [],
+        "figure": null,
+        "score": 12.0,
+        "label": "16",
+        "missing": [],
+        "analysis": {
+          "answer": "标准形为 f=2y_1^2+2y_2^2−y_3^2；正交变换矩阵 Q=[[0,1/√2,1/√2],[1/√2,0,1/√2],[1/√2,0,−1/√2]]，即 x=Qy。",
+          "steps": [
+            {
+              "action": "写出二次型矩阵 A=[[1,0,0],[0,2,2],[0,2,2]]。",
+              "point": "form",
+              "pitfall": "交叉项 4x_2x_3 对应矩阵元素 a_23=a_32=2，易误写成 4。",
+              "probe": "二次型 3x_1x_2 的对称矩阵中 a_12 等于多少？",
+              "criterion": "a_12=a_21=3/2，正确结果 3/2。"
+            },
+            {
+              "action": "由特征方程 |λE−A|=(λ−1)(λ−4)λ=0 得特征值 λ_1=4，λ_2=1，λ_3=0。",
+              "point": "characteristic",
+              "pitfall": "展开行列式时符号或因式分解出错，导致特征值错误。",
+              "probe": "矩阵 [[2,1],[1,2]] 的特征值是什么？",
+              "criterion": "特征值为 3 和 1。"
+            },
+            {
+              "action": "解 (λE−A)x=0 得单位特征向量：λ=4 对应 (0,1/√2,1/√2)，λ=1 对应 (1,0,0)，λ=0 对应 (0,1/√2,−1/√2)。",
+              "point": "eigenspace",
+              "pitfall": "特征向量未单位化或不同特征值的特征向量未保持正交。",
+              "probe": "矩阵 [[2,1],[1,2]] 对应特征值 3 的单位特征向量是什么？",
+              "criterion": "(1/√2,1/√2)，长度为 1。"
+            },
+            {
+              "action": "按特征值 4,1,0 的次序将单位特征向量按列排成 Q=[[0,1/√2,1/√2],[1/√2,0,1/√2],[1/√2,0,−1/√2]]，则 Q^T A Q=diag(4,1,0)。",
+              "point": "spectral",
+              "pitfall": "列向量次序与特征值次序不对应，或 Q 的列未按特征向量排列。",
+              "probe": "若 Q 的列依次为对应特征值 4,1,0 的单位特征向量，则 Q^T A Q 的对角元是什么？",
+              "criterion": "对角元依次为 4,1,0。"
+            },
+            {
+              "action": "令 x=Qy，得标准形 f=4y_1^2+y_2^2。",
+              "point": "spectral",
+              "pitfall": "换元方向写反（应为 x=Qy 而非 y=Qx），或漏写平方项系数。",
+              "probe": "若 Q^T A Q=diag(4,1,0)，则 x=Qy 下二次型化为哪一标准形？",
+              "criterion": "4y_1^2+y_2^2。"
+            }
+          ],
+          "chapter": "二次型",
+          "kind": "正交变换化标准形",
+          "focus": "通过求对称矩阵的特征值与单位正交特征向量，构造正交矩阵 Q 将二次型化为标准形。",
+          "main": "spectral",
+          "supporting": [
+            "form",
+            "characteristic",
+            "eigenspace"
+          ],
+          "prerequisites": [
+            "eigen",
+            "inner"
+          ],
+          "methods": [
+            "特征值法构造正交矩阵",
+            "正交对角化"
+          ],
+          "skills": [
+            "二次型矩阵表示",
+            "特征值与特征向量计算",
+            "特征向量单位化与正交化",
+            "正交变换与标准形对应"
+          ],
+          "key": "正确写出对称矩阵并求出特征值及对应的单位正交特征向量，按特征值次序排列成 Q。",
+          "difficulty": 3,
+          "reason": "需完成矩阵表示、特征值求解、特征向量单位化与正交矩阵构造四步，属标准综合计算。",
+          "confidence": "高",
+          "missing": [],
+          "new_points": [],
+          "signals": "题目要求用正交变换法化二次型为标准形并写出正交变换矩阵，二次型含交叉项。",
+          "variation": "可改为含参数二次型讨论正定性，或交换特征值次序得到不同但等价的标准形；特殊情形为特征值有重根时需在特征子空间内正交化。",
+          "rubric": [
+            "正确写出二次型对称矩阵",
+            "特征值计算正确",
+            "特征向量单位化且相互正交",
+            "Q 的列与特征值次序对应",
+            "标准形系数与特征值一致"
+          ]
+        },
+        "approved": false,
+        "engine": "bank-1",
+        "model": "deepseek-flash",
+        "references": [
+          "6.4 正交变换化标准形 **考点** 按特征值次序排列单位特征向量，写换元，检验长度保持。",
+          "6.3 配方法化标准形 **考点** 逐个消去交叉项，处理纯交叉项，写出双向变量关系。"
+        ],
+        "check": {
+          "status": "review",
+          "detail": "独立算得特征值及重数 {1: 1, 4: 1, 0: 1}，请核对变换矩阵与排列"
+        },
+        "origin": "模型",
+        "graph": "linear-algebra",
+        "subject": "线性代数"
+      }
+    },
+    {
+      "ref": "q16",
+      "revision": 3,
+      "record": {
+        "sources": [
+          "q16"
+        ],
+        "stem": "用正交变换法化二次型 $f(x_1,x_2,x_3)=x_1^2+2x_2^2+2x_3^2+4x_2x_3$ 为标准形，并写出所用的正交变换矩阵。",
+        "choices": [],
+        "figure": null,
+        "score": 12.0,
+        "label": "16",
+        "missing": [],
+        "analysis": {
+          "answer": "x=Qy，Q 的列为 (1,0,0)ᵀ、(0,1,1)ᵀ/√2、(0,1,−1)ᵀ/√2，f=y₁²+4y₂²",
+          "steps": [
+            {
+              "action": "二次型矩阵为 [[1,0,0],[0,2,2],[0,2,2]]。",
+              "point": "form",
+              "pitfall": "把交叉项的系数完整填进两个对称位置，展开后多算一倍。",
+              "probe": "写出二次型 $2x^2+6xy+y^2$ 的对称矩阵。",
+              "criterion": "$\\begin{pmatrix}2&3\\\\3&1\\end{pmatrix}$。"
+            },
+            {
+              "action": "第一坐标轴对应特征值 1。后两维的和与差方向对应特征值 4、0。",
+              "point": "eigenspace",
+              "pitfall": "把特征空间维数直接当作矩阵的秩。",
+              "probe": "三阶方阵 A 的 A−2I 秩为 1，特征值 2 的特征空间维数是多少？",
+              "criterion": "2，等于 3 减秩。"
+            },
+            {
+              "action": "将三个方向单位化后作为列，得到 QᵀAQ=diag(1,4,0)。",
+              "point": "spectral",
+              "pitfall": "特征向量的列序与标准形系数顺序不一致。",
+              "probe": "实对称矩阵有单位正交特征向量 u、v，对应特征值为 5、2。若 Q 按 v、u 排列，QᵀAQ 的对角元依次是什么？",
+              "criterion": "依次为 2、5，按列对应。"
+            }
+          ],
+          "chapter": "二次型",
+          "kind": "正交变换化标准形",
+          "focus": "正交变换化标准形 · 分块正交对角化",
+          "main": "spectral",
+          "supporting": [
+            "form",
+            "eigenspace"
+          ],
+          "prerequisites": [
+            "diagonal",
+            "inner",
+            "congruence"
+          ],
+          "methods": [
+            "分块正交对角化"
+          ],
+          "skills": [
+            "用正交换元化二次型",
+            "二次型写成对称矩阵",
+            "用零空间求特征向量"
+          ],
+          "key": "二次型矩阵为 [[1,0,0],[0,2,2],[0,2,2]]。",
+          "difficulty": 4,
+          "reason": "需结合用正交换元化二次型、二次型写成对称矩阵、用零空间求特征向量",
+          "confidence": "中",
+          "missing": [],
+          "new_points": [],
+          "signals": "题目要求用正交变换法化二次型为标准形并写出正交变换矩阵，二次型含交叉项。",
+          "variation": "可改为含参数二次型讨论正定性，或交换特征值次序得到不同但等价的标准形；特殊情形为特征值有重根时需在特征子空间内正交化。",
+          "rubric": [
+            "能独立说明分块正交对角化的适用条件",
+            "能准确完成用正交换元化二次型并验证结论"
+          ]
+        },
+        "approved": false,
+        "engine": "bank-1",
+        "model": "Codex",
+        "references": [
+          "6.4 正交变换化标准形 **考点** 按特征值次序排列单位特征向量，写换元，检验长度保持。",
+          "6.3 配方法化标准形 **考点** 逐个消去交叉项，处理纯交叉项，写出双向变量关系。"
+        ],
+        "check": {
+          "status": "review",
+          "detail": "独立算得特征值及重数 {1: 1, 4: 1, 0: 1}，请核对变换矩阵与排列"
+        },
+        "origin": "补充校核稿",
+        "graph": "linear-algebra",
+        "subject": "线性代数"
+      }
+    },
+    {
+      "ref": "q16",
+      "revision": 4,
+      "record": {
+        "sources": [
+          "q16"
+        ],
+        "stem": "用正交变换法化二次型 $f(x_1,x_2,x_3)=x_1^2+2x_2^2+2x_3^2+4x_2x_3$ 为标准形，并写出所用的正交变换矩阵。",
+        "choices": [],
+        "figure": null,
+        "score": 12.0,
+        "label": "16",
+        "missing": [],
+        "analysis": {
+          "answer": "x=Qy，Q 的列为 (1,0,0)ᵀ、(0,1,1)ᵀ/√2、(0,1,−1)ᵀ/√2，f=y₁²+4y₂²",
+          "steps": [
+            {
+              "action": "二次型矩阵为 [[1,0,0],[0,2,2],[0,2,2]]。",
+              "point": "form",
+              "pitfall": "把交叉项的系数完整填进两个对称位置，展开后多算一倍。",
+              "probe": "写出二次型 $2x^2+6xy+y^2$ 的对称矩阵。",
+              "criterion": "$\\begin{pmatrix}2&3\\\\3&1\\end{pmatrix}$。"
+            },
+            {
+              "action": "第一坐标轴对应特征值 1。后两维的和与差方向对应特征值 4、0。",
+              "point": "eigenspace",
+              "pitfall": "把特征空间维数直接当作矩阵的秩。",
+              "probe": "三阶方阵 A 的 A−2I 秩为 1，特征值 2 的特征空间维数是多少？",
+              "criterion": "2，等于 3 减秩。"
+            },
+            {
+              "action": "将三个方向单位化后作为列，得到 QᵀAQ=diag(1,4,0)。",
+              "point": "spectral",
+              "pitfall": "特征向量的列序与标准形系数顺序不一致。",
+              "probe": "实对称矩阵有单位正交特征向量 u、v，对应特征值为 5、2。若 Q 按 v、u 排列，QᵀAQ 的对角元依次是什么？",
+              "criterion": "依次为 2、5，按列对应。"
+            }
+          ],
+          "chapter": "二次型",
+          "kind": "正交变换化标准形",
+          "focus": "正交变换化标准形 · 分块正交对角化",
+          "main": "spectral",
+          "supporting": [
+            "form",
+            "eigenspace"
+          ],
+          "prerequisites": [
+            "diagonal",
+            "inner",
+            "congruence"
+          ],
+          "methods": [
+            "分块正交对角化"
+          ],
+          "skills": [
+            "用正交换元化二次型",
+            "二次型写成对称矩阵",
+            "用零空间求特征向量"
+          ],
+          "key": "二次型矩阵为 [[1,0,0],[0,2,2],[0,2,2]]。",
+          "difficulty": 4,
+          "reason": "需结合用正交换元化二次型、二次型写成对称矩阵、用零空间求特征向量",
+          "confidence": "中",
+          "missing": [],
+          "new_points": [],
+          "signals": "题目要求用正交变换法化二次型为标准形并写出正交变换矩阵，二次型含交叉项。",
+          "variation": "可改为含参数二次型讨论正定性，或交换特征值次序得到不同但等价的标准形；特殊情形为特征值有重根时需在特征子空间内正交化。",
+          "rubric": [
+            "能独立说明分块正交对角化的适用条件",
+            "能准确完成用正交换元化二次型并验证结论"
+          ]
+        },
+        "approved": false,
+        "engine": "bank-1",
+        "model": "Codex",
+        "references": [
+          "6.4 正交变换化标准形 **考点** 按特征值次序排列单位特征向量，写换元，检验长度保持。",
+          "6.3 配方法化标准形 **考点** 逐个消去交叉项，处理纯交叉项，写出双向变量关系。"
+        ],
+        "check": {
+          "status": "pass",
+          "detail": "核对单位正交性，以及特征向量和标准形系数逐列对应"
+        },
+        "origin": "补充校核稿",
+        "graph": "linear-algebra",
+        "subject": "线性代数"
+      }
+    },
+    {
+      "ref": "q17",
+      "revision": 1,
+      "record": {
+        "sources": [
+          "q17"
+        ],
+        "stem": "设 $n$ 阶矩阵 $A$ 和 $B$ 满足条件 $B=I+AB$。证明：$AB=BA$。",
+        "choices": [],
+        "figure": null,
+        "score": 6.0,
+        "label": "17",
+        "missing": [],
+        "analysis": {
+          "answer": "AB=BA",
+          "steps": [
+            {
+              "action": "由 B=I+AB 得 (I−A)B=I，故 I−A 可逆且 B=(I−A)⁻¹。",
+              "point": "matrix",
+              "pitfall": "误把 I−A 当作不可逆而直接消去，或忽略 B 与 I−A 的乘法顺序。",
+              "probe": "若 B=I+AB，则 (I−A)B 等于什么？",
+              "criterion": "能正确展开并得到 (I−A)B=I，从而判定 I−A 可逆。"
+            },
+            {
+              "action": "由 (I−A)B=I 得 B(I−A)=I，即 B−BA=I。",
+              "point": "inverse",
+              "pitfall": "只写左逆而不说明方阵的左逆也是右逆。",
+              "probe": "对 n 阶方阵，若 (I−A)B=I，能否推出 B(I−A)=I？",
+              "criterion": "能依据方阵左逆即右逆得到 B(I−A)=I。"
+            },
+            {
+              "action": "将 B−BA=I 与 B−AB=I 比较，得 AB=BA。",
+              "point": "matrix",
+              "pitfall": "把 B−BA=I 与 B−AB=I 相减时符号处理错误。",
+              "probe": "由 B−BA=I 和 B−AB=I 可推出什么等式？",
+              "criterion": "能正确相减得到 AB=BA。"
+            }
+          ],
+          "chapter": "矩阵",
+          "kind": "矩阵恒等式证明",
+          "focus": "利用矩阵恒等式构造可逆因子，并由方阵左逆即右逆推出交换性。",
+          "main": "matrix",
+          "supporting": [
+            "inverse"
+          ],
+          "prerequisites": [],
+          "methods": [
+            "恒等式变形与可逆性",
+            "左逆右逆互推"
+          ],
+          "skills": [
+            "矩阵乘法与恒等变形",
+            "可逆矩阵判定",
+            "逆矩阵性质应用"
+          ],
+          "key": "由 B=I+AB 构造 (I−A)B=I，再利用方阵左逆即右逆得到 B(I−A)=I。",
+          "difficulty": 2,
+          "reason": "只需矩阵乘法、可逆性及左逆右逆互推，步骤短但需注意乘法顺序。",
+          "confidence": "高",
+          "missing": [],
+          "new_points": [],
+          "signals": "条件含 I+AB 且结论为 AB=BA，提示移项构造可逆因子。",
+          "variation": "可推广为 B=I+BA 时同样证明 AB=BA；也可改为 B=I+AB 且 A 可逆时讨论 B 的可逆性。",
+          "rubric": [
+            "能由 B=I+AB 正确移项得到 (I−A)B=I。",
+            "能说明 I−A 可逆并得到 B(I−A)=I。",
+            "能比较两个恒等式推出 AB=BA。"
+          ]
+        },
+        "approved": false,
+        "engine": "bank-1",
+        "model": "deepseek-flash",
+        "references": [
+          "2.1 乘法、转置与特殊矩阵 **考点** 相乘条件、乘积的行列意义、不可交换与不可随意消去。",
+          "6.5 规范形、惯性定理与合同判断 **考点** 正负惯性指数、符号差、零方向个数、实对称矩阵合同的充要条件。"
+        ],
+        "check": {
+          "status": "review",
+          "detail": "未做独立数学校验，请核对推导"
+        },
+        "origin": "模型",
+        "graph": "linear-algebra",
+        "subject": "线性代数"
+      }
+    }
+  ],
+  "pdf_sha256": "4b60645454ed9bbd74e5e473287f7bf00462cde54f365b0c12a08b89761337f5"
+}
